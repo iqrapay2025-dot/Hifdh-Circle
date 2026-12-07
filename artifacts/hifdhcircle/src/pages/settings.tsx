@@ -4,6 +4,7 @@ import { LogOut } from 'lucide-react';
 import { useGetLearning } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { ErrorState, PageHeader, PageSkeleton, Panel, PanelTitle } from '@/components/brand';
+import { CopyCode } from '@/components/copy-code';
 import { ProfileForm } from '@/components/profile-form';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -24,6 +25,13 @@ export default function Settings() {
             <PanelTitle>Account</PanelTitle>
             <p className="text-sm text-muted-foreground">Signed in as</p>
             <p className="font-semibold" data-testid="text-account-email">{user?.primaryEmailAddress?.emailAddress ?? 'your account'}</p>
+            {user?.id && (
+              <div className="mt-4 border-t border-border pt-4">
+                <p className="text-sm font-semibold">Clerk user ID</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Use this account ID when configuring report-review access. It is not a password or access token.</p>
+                <CopyCode code={user.id} codeTestId="text-clerk-user-id" buttonTestId="button-copy-clerk-user-id" />
+              </div>
+            )}
             <Button variant="outline" className="press mt-5 w-full" onClick={() => signOut({ redirectUrl: basePath || '/' })} data-testid="button-logout"><LogOut className="mr-2 h-4 w-4" /> Sign out</Button>
           </Panel>
           <Panel>
