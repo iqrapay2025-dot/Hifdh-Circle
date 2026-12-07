@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
-import { ExternalLink, Flag, Pause, Play, RotateCcw } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, Flag, Pause, Play, RotateCcw } from 'lucide-react';
 import { getGetPassageQueryKey, useCreateReport, useGetChapters, useGetPassage } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,27 +12,29 @@ import { selectClass } from '@/components/plan-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { errorMessage } from '@/lib/hifdh';
 import { cn } from '@/lib/utils';
-
-const MAX_SPAN = 50;
+import { readerPage, READER_PAGE_SIZE, validateReaderRange } from '@/lib/reader-range';
 
 export default function Quran() {
   const search = useSearch();
   const [, setLocation] = useLocation();
   const qs = new URLSearchParams(search);
-  const surah = Math.min(114, Math.max(1, Number(qs.get('surah')) || 1));
-  const from = Math.max(1, Number(qs.get('from')) || 1);
-  const to = Math.max(from, Number(qs.get('to')) || from + 6);
+  const surah = Math.min(114, Math.max(1, Math.trunc(Number(qs.get('surah'))) || 1));
 
-  const { data: chapters } = useGetChapters();
+  const { data: chapters, isLoading: chaptersLoading, isError: chaptersError, refetch: refetchChapters } = useGetChapters();
   const chapter = chapters?.find((c) => c.id === surah);
+  const from = Math.min(chapter?.versesCount ?? 286, Math.max(1, Math.trunc(Number(qs.get('from'))) || 1));
+  const to = Math.min(chapter?.versesCount ?? 286, Math.max(from, Math.trunc(Number(qs.get('to'))) || from + 6));
+  const range = readerPage(from, to, Number(qs.get('page')) || 1);
 
   const [dSurah, setDSurah] = useState(surah);
-  const [dFrom, setDFrom] = useState(from);
-  const [dTo, setDTo] = useState(to);
-  useEffect(() => { setDSurah(surah); setDFrom(from); setDTo(to); }, [surah, from, to]);
+  const [dFrom, setDFrom] = useState(String(from));
+  const [dTo, setDTo] = useState(String(to));
+  const [selectorOpen, setSelectorOpen] = useState(true);
+  const [rangeError, setRangeError] = useState('');
+  useEffect(() => { setDSurah(surah); setDFrom(String(from)); setDTo(String(to)); setRangeError(''); }, [surah, from, to]);
 
-  const params = { surah, from, to: chapter ? Math.min(to, chapter.versesCount) : to };
-  const { data: passage, isLoading, isError, refetch } = useGetPassage(params, { query: { queryKey: getGetPassageQueryKey(params) } });
+  const params = { surah, from: range.from, to: range.to };
+  const { data: passage, isLoading, isError, refetch } = useGetPassage(params, { query: { queryKey: getGetPassageQueryKey(params), enabled: !!chapter } });
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export default function Quran() {
   versesRef.current = passage?.verses ?? [];
 
   useEffect(() => () => { audioRef.current?.pause(); }, []);
-  useEffect(() => { audioRef.current?.pause(); setPlaying(null); setCurrent(null); }, [surah, from, to]);
+  useEffect(() => { audioRef.current?.pause(); setPlaying(null); setCurrent(null); }, [surah, from, to, range.page]);
 
   const playVerse = (key: string, url: string, restart = false) => {
     if (!audioRef.current) {
@@ -82,40 +84,72 @@ export default function Quran() {
   const [reportMsg, setReportMsg] = useState('');
 
   const apply = () => {
-    const max = chapters?.find((c) => c.id === dSurah)?.versesCount ?? 286;
-    const f = Math.min(Math.max(1, dFrom), max);
-    const t = Math.min(Math.max(f, dTo), max, f + MAX_SPAN - 1);
-    setLocation(`/quran?surah=${dSurah}&from=${f}&to=${t}`);
+    const max = chapters?.find((c) => c.id === dSurah)?.versesCount;
+    if (!max) return;
+    const error = validateReaderRange(dFrom, dTo, max);
+    setRangeError(error);
+    if (error) return;
+    setLocation(`/quran?surah=${dSurah}&from=${Number(dFrom)}&to=${Number(dTo)}`);
+    setSelectorOpen(false);
   };
 
   const dMax = chapters?.find((c) => c.id === dSurah)?.versesCount ?? 286;
+  const changePage = (page: number) => {
+    setLocation(`/quran?surah=${surah}&from=${from}&to=${to}&page=${page}`);
+    requestAnimationFrame(() => document.getElementById('reader-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+  const pagination = range.pages > 1 ? (
+    <nav aria-label="Passage pages" className="my-5 flex flex-wrap items-center justify-between gap-3">
+      <Button variant="outline" disabled={range.page <= 1} onClick={() => changePage(range.page - 1)} data-testid="button-reader-previous">Previous ayahs</Button>
+      <span className="text-sm text-muted-foreground" aria-live="polite">{range.page} / {range.pages} · Ayahs {range.from}–{range.to}</span>
+      <Button variant="outline" disabled={range.page >= range.pages} onClick={() => changePage(range.page + 1)} data-testid="button-reader-next">Next ayahs</Button>
+    </nav>
+  ) : null;
 
   return (
     <div>
-      <PageHeader eyebrow="Reader" title={chapter ? chapter.name : 'Quran reader'} sub={chapter ? `${chapter.revelation} · ${chapter.versesCount} ayahs · showing ${from}–${params.to}` : 'Choose a surah and a range to read and listen.'} />
+      <PageHeader eyebrow="Reader" title={chapter ? chapter.name : 'Quran reader'} sub={chapter ? `${chapter.revelation} · ${chapter.versesCount} ayahs · showing ${params.from}–${params.to}` : 'Choose a surah and a range to read and listen.'} />
 
-      <div className="sticky top-16 z-20 mb-8 rounded-2xl border border-card-border bg-card/90 p-4 shadow-sm backdrop-blur md:top-4">
-        <div className="grid items-end gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
-          <div className="space-y-1"><Label htmlFor="r-surah" className="text-xs">Surah</Label>
-            <select id="r-surah" className={selectClass} value={dSurah} onChange={(e) => { const id = Number(e.target.value); setDSurah(id); setDFrom(1); setDTo(Math.min(7, chapters?.find((c) => c.id === id)?.versesCount ?? 7)); }} data-testid="select-reader-surah">
+      <div className="mb-6 rounded-2xl border border-card-border bg-card p-4" data-testid="reader-selector">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-medium">{chapter?.name ?? 'Choose a passage'} · Ayahs {from}–{to}</p>
+          <Button type="button" variant="ghost" size="sm" aria-expanded={selectorOpen} aria-controls="reader-passage-form" onClick={() => setSelectorOpen(!selectorOpen)} data-testid="button-toggle-reader-selector">
+            {selectorOpen ? <>Hide controls <ChevronUp className="ml-2 h-4 w-4" /></> : <>Change passage <ChevronDown className="ml-2 h-4 w-4" /></>}
+          </Button>
+        </div>
+        {selectorOpen && <form id="reader-passage-form" className="mt-4" onSubmit={(e) => { e.preventDefault(); apply(); }} noValidate>
+        <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
+          <div className="col-span-2 space-y-1 sm:col-span-1">
+            <Label htmlFor="r-surah" className="text-xs">Surah</Label>
+            <select id="r-surah" className={selectClass} value={dSurah} disabled={!chapters} onChange={(e) => { const id = Number(e.target.value); setDSurah(id); setDFrom('1'); setDTo(String(Math.min(7, chapters?.find((c) => c.id === id)?.versesCount ?? 7))); setRangeError(''); }} data-testid="select-reader-surah">
               {(chapters ?? [{ id: surah, name: `Surah ${surah}`, versesCount: 0 }]).map((c) => <option key={c.id} value={c.id}>{c.id}. {c.name}</option>)}
             </select></div>
-          <div className="space-y-1"><Label htmlFor="r-from" className="text-xs">From</Label><Input id="r-from" type="number" min={1} max={dMax} value={dFrom} onChange={(e) => setDFrom(Number(e.target.value))} data-testid="input-reader-from" /></div>
-          <div className="space-y-1"><Label htmlFor="r-to" className="text-xs">To</Label><Input id="r-to" type="number" min={dFrom} max={dMax} value={dTo} onChange={(e) => setDTo(Number(e.target.value))} data-testid="input-reader-to" /></div>
-          <Button className="press" onClick={apply} data-testid="button-reader-load">Show</Button>
+          <div className="space-y-1"><Label htmlFor="r-from" className="text-xs">From ayah</Label><Input id="r-from" type="number" inputMode="numeric" step={1} min={1} max={dMax} value={dFrom} onChange={(e) => { setDFrom(e.target.value); setRangeError(''); }} aria-invalid={!!rangeError} aria-describedby={rangeError ? 'reader-range-error' : undefined} data-testid="input-reader-from" /></div>
+          <div className="space-y-1"><Label htmlFor="r-to" className="text-xs">To ayah</Label><Input id="r-to" type="number" inputMode="numeric" step={1} min={Number(dFrom) || 1} max={dMax} value={dTo} onChange={(e) => { setDTo(e.target.value); setRangeError(''); }} aria-invalid={!!rangeError} aria-describedby={rangeError ? 'reader-range-error' : undefined} data-testid="input-reader-to" /></div>
+          <Button type="submit" className="press col-span-2 sm:col-span-1" disabled={!chapters} data-testid="button-reader-load">Show passage</Button>
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Button type="button" variant="outline" size="sm" disabled={!chapters} onClick={() => { setDTo(String(dMax)); setRangeError(''); }} data-testid="button-reader-to-end">To end of surah · {dMax}</Button>
+          <span className="text-xs text-muted-foreground">Type any ayah number from 1 to {dMax}.</span>
+        </div>
+        {rangeError && <p id="reader-range-error" role="alert" className="mt-3 text-sm text-destructive">{rangeError}</p>}
+        </form>}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>Up to {MAX_SPAN} ayahs at a time.</span>
+          <span>Long passages are split into pages of {READER_PAGE_SIZE} ayahs.</span>
           <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={autoNext} onChange={(e) => setAutoNext(e.target.checked)} className="accent-[hsl(var(--primary))]" data-testid="checkbox-autoplay" /> Continue to next ayah</label>
         </div>
       </div>
 
-      {isLoading ? (
+      <section id="reader-content" className="scroll-mt-20 md:scroll-mt-4" aria-label="Quran passage">
+      {chaptersLoading || isLoading ? (
         <div className="space-y-4">{[0, 1, 2].map((i) => <SkeletonBlock key={i} className="h-40" />)}</div>
+      ) : chaptersError ? (
+        <ErrorState onRetry={() => refetchChapters()} message="The surah list could not be loaded. Please try again." />
       ) : isError || !passage ? (
         <ErrorState onRetry={() => refetch()} message="The passage could not be fetched from the source." />
       ) : (
         <>
+          {pagination}
           <ol className="space-y-4">
             {passage.verses.map((v) => {
               const isPlaying = playing === v.key;
@@ -142,6 +176,7 @@ export default function Quran() {
             })}
           </ol>
           {passage.verses.length === 0 && <p className="text-center text-muted-foreground">No verses returned for this range.</p>}
+          {pagination}
 
           <aside className="mt-10 rounded-2xl border border-border bg-secondary/50 p-6 text-sm" data-testid="text-source-attribution">
             <p className="font-display text-lg">Source and credits</p>
@@ -151,10 +186,11 @@ export default function Quran() {
             </p>
             <p className="mt-2 text-muted-foreground">Surah names and verse counts are provided by the Quranic Universal Library (QUL) API. Arabic verses and translations come from quran.ai; audio comes from Quran Foundation.
               <a href="https://qul.tarteel.ai/" target="_blank" rel="noreferrer" className="ml-1 inline-flex items-center gap-1 font-semibold text-primary hover:underline" data-testid="link-qul-reader">QUL <ExternalLink className="h-3 w-3" /></a></p>
-            <Button variant="outline" size="sm" className="press mt-4" onClick={() => { setReportRef(`${surah}:${from}-${params.to}`); setReportMsg(''); setReportOpen(true); }} data-testid="button-report-passage"><Flag className="mr-1.5 h-3.5 w-3.5" /> Report an issue with this passage</Button>
+            <Button variant="outline" size="sm" className="press mt-4" onClick={() => { setReportRef(`${surah}:${params.from}-${params.to}`); setReportMsg(''); setReportOpen(true); }} data-testid="button-report-passage"><Flag className="mr-1.5 h-3.5 w-3.5" /> Report an issue with this passage</Button>
           </aside>
         </>
       )}
+      </section>
 
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
         <DialogContent className="sm:max-w-md">
