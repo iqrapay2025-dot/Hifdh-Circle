@@ -719,3 +719,49 @@ export const CreateReportResponse = zod.object({
 })
 
 
+export const GetAdminAccessResponse = zod.object({
+  "isAdmin": zod.boolean()
+})
+
+
+export const getAdminReportsQueryStatusDefault = `open`;
+export const getAdminReportsQueryLimitDefault = 100;
+export const getAdminReportsQueryLimitMax = 100;
+
+
+
+export const GetAdminReportsQueryParams = zod.object({
+  "status": zod.enum(['open', 'reviewed', 'all']).default(getAdminReportsQueryStatusDefault),
+  "limit": zod.coerce.number().int().min(1).max(getAdminReportsQueryLimitMax).default(getAdminReportsQueryLimitDefault)
+})
+
+export const GetAdminReportsResponseItem = zod.object({
+  "id": zod.string(),
+  "reference": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "reviewedAt": zod.coerce.date().nullable()
+})
+export const GetAdminReportsResponse = zod.array(GetAdminReportsResponseItem)
+
+
+
+
+
+export const UpdateAdminReportReviewParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const UpdateAdminReportReviewBody = zod.object({
+  "reviewed": zod.boolean()
+})
+
+export const UpdateAdminReportReviewResponse = zod.object({
+  "id": zod.string(),
+  "reference": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "reviewedAt": zod.coerce.date().nullable()
+})
+
+

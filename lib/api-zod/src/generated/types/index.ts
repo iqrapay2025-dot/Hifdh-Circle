@@ -6,6 +6,8 @@
  */
 
 export * from './activity';
+export * from './adminAccess';
+export * from './adminReport';
 export * from './chapter';
 export * from './circle';
 export * from './circleInput';
@@ -15,6 +17,8 @@ export * from './feedbackInvitation';
 export * from './feedbackInviteInput';
 export * from './feedbackShare';
 export * from './feedbackShareInput';
+export * from './getAdminReportsParams';
+export * from './getAdminReportsStatus';
 export * from './getPassageParams';
 export * from './healthStatus';
 export * from './inviteInput';
@@ -29,6 +33,7 @@ export * from './planUpdateStatus';
 export * from './profileInput';
 export * from './reciter';
 export * from './reportInput';
+export * from './reportReviewUpdate';
 export * from './review';
 export * from './reviewInput';
 export * from './reviewInputOutcome';

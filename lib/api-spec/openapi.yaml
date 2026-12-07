@@ -258,6 +258,56 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/HealthStatus" }
+  /admin/access:
+    get:
+      operationId: getAdminAccess
+      responses:
+        "200":
+          description: Whether the signed-in account is allowlisted for report review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAccess" }
+  /admin/reports:
+    get:
+      operationId: getAdminReports
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [open, reviewed, all], default: open }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 100 }
+      responses:
+        "200":
+          description: User-submitted reports for authorized review
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminReport" }
+  /admin/reports/{id}/review:
+    patch:
+      operationId: updateAdminReportReview
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportReviewUpdate" }
+      responses:
+        "200":
+          description: Updated report review state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminReport" }
+        "404":
+          description: Report not found
 components:
   schemas:
     FeedbackShareInput:
@@ -501,3 +551,22 @@ components:
       properties:
         reference: { type: string, maxLength: 100 }
         message: { type: string, minLength: 5, maxLength: 2000 }
+    AdminAccess:
+      type: object
+      required: [isAdmin]
+      properties:
+        isAdmin: { type: boolean }
+    AdminReport:
+      type: object
+      required: [id, reference, message, createdAt, reviewedAt]
+      properties:
+        id: { type: string }
+        reference: { type: string }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+        reviewedAt: { type: ["string", "null"], format: date-time }
+    ReportReviewUpdate:
+      type: object
+      required: [reviewed]
+      properties:
+        reviewed: { type: boolean }

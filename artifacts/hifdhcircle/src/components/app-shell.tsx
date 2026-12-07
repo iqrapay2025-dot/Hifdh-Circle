@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useClerk, useUser } from '@clerk/react';
-import { BookOpen, CalendarRange, LayoutGrid, LineChart, LogOut, Menu, MessageSquareText, RefreshCcw, Settings, Users, X } from 'lucide-react';
-import { useGetLearning } from '@workspace/api-client-react';
+import { BookOpen, CalendarRange, ClipboardList, LayoutGrid, LineChart, LogOut, Menu, MessageSquareText, RefreshCcw, Settings, Users, X } from 'lucide-react';
+import { useGetAdminAccess, useGetLearning } from '@workspace/api-client-react';
 import { Wordmark } from '@/components/brand';
 import { isDue, safeTz } from '@/lib/hifdh';
 import { cn } from '@/lib/utils';
@@ -26,12 +26,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { signOut } = useClerk();
   const { user } = useUser();
   const { data } = useGetLearning();
+  const { data: adminAccess } = useGetAdminAccess();
   const dueCount = (data?.revisions ?? []).filter((r) => isDue(r.dueAt, safeTz(data?.profile.timezone))).length;
   const name = data?.profile.displayName || user?.firstName || 'Learner';
+  const navItems = adminAccess?.isAdmin
+    ? [...NAV.slice(0, -1), { href: '/admin/reports', label: 'Report review', icon: ClipboardList }, NAV[NAV.length - 1]]
+    : NAV;
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-1">
-      {NAV.map(({ href, label, icon: Icon }) => {
+      {navItems.map(({ href, label, icon: Icon }) => {
         const active = location === href || location.startsWith(href + '/');
         return (
           <Link

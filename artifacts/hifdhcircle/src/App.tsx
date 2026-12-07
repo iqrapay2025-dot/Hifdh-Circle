@@ -21,6 +21,7 @@ import Circles from '@/pages/circles';
 import CircleDetail from '@/pages/circle-detail';
 import Settings from '@/pages/settings';
 import Feedback from '@/pages/feedback';
+import AdminReports from '@/pages/admin-reports';
 import { PageMeta } from '@/hooks/use-page-meta';
 import Onboarding from '@/pages/onboarding';
 import { Privacy, Terms } from '@/pages/legal';
@@ -165,6 +166,7 @@ const PCircles = protect(Circles);
 const PCircleDetail = protect(CircleDetail);
 const PSettings = protect(Settings);
 const PFeedback = protect(Feedback);
+const PAdminReports = protect(AdminReports);
 const POnboarding = protect(Onboarding, false);
 
 function ClerkQueryClientCacheInvalidator() {
@@ -229,6 +231,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/circles" component={PCircles} />
               <Route path="/circles/:id" component={PCircleDetail} />
               <Route path="/feedback" component={PFeedback} />
+              <Route path="/admin/reports" component={PAdminReports} />
               <Route path="/settings" component={PSettings} />
               <Route component={NotFound} />
             </Switch>

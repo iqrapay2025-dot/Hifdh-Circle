@@ -22,3 +22,11 @@ Use Muslim-centered imagery across genders on the website and project deck. Incl
 **Why:** The user explicitly requested this visual direction for HifdhCircle.
 
 **How to apply:** Review existing and generated photos before adding them to the website, deck, or related promotional assets; avoid women-only representation across the full set.
+
+## Operator access
+
+Provide a narrow report-review queue only; do not add a general user-management dashboard or operator access to learner plans, notes, progress, or full history. Review state may be reopened, and every admin action must be enforced server-side.
+
+**Why:** The user chose the report-only console recommendation instead of a broad admin panel.
+
+**How to apply:** Keep report access limited to an explicit, server-configured Clerk allowlist and only the report details needed for review.

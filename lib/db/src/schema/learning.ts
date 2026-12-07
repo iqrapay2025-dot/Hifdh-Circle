@@ -33,6 +33,8 @@ export const reportsTable = pgTable("hc_reports", {
   reference: text("reference").notNull(),
   message: text("message").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  reviewedBy: text("reviewed_by"),
 }, table => [
   pgPolicy("report_self", {
     for: "all",

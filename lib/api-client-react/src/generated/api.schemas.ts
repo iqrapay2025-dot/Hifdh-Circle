@@ -307,6 +307,23 @@ export interface ReportInput {
   message: string;
 }
 
+export interface AdminAccess {
+  isAdmin: boolean;
+}
+
+export interface AdminReport {
+  id: string;
+  reference: string;
+  message: string;
+  createdAt: string;
+  /** @nullable */
+  reviewedAt: string | null;
+}
+
+export interface ReportReviewUpdate {
+  reviewed: boolean;
+}
+
 export type GetPassageParams = {
 /**
  * @minimum 1
@@ -327,4 +344,22 @@ to: number;
  */
 reciterId?: number;
 };
+
+export type GetAdminReportsParams = {
+status?: GetAdminReportsStatus;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+};
+
+export type GetAdminReportsStatus = typeof GetAdminReportsStatus[keyof typeof GetAdminReportsStatus];
+
+
+export const GetAdminReportsStatus = {
+  open: 'open',
+  reviewed: 'reviewed',
+  all: 'all',
+} as const;
 
