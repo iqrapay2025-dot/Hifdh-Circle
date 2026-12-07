@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
-import { ChevronDown, ChevronUp, ExternalLink, Flag, Pause, Play, RotateCcw } from 'lucide-react';
-import { getGetPassageQueryKey, useCreateReport, useGetChapters, useGetPassage } from '@workspace/api-client-react';
+import { ChevronDown, ChevronUp, ExternalLink, Flag, Pause, Play, Repeat2, RotateCcw } from 'lucide-react';
+import { getGetPassageQueryKey, getGetRecitersQueryKey, useCreateReport, useGetChapters, useGetPassage, useGetReciters } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { errorMessage } from '@/lib/hifdh';
 import { cn } from '@/lib/utils';
 import { readerPage, READER_PAGE_SIZE, validateReaderRange } from '@/lib/reader-range';
+import { DEFAULT_RECITER_ID, parseReciterPreference, parseRepeatPreference, RECITER_PREFERENCE_KEY, REPEAT_MODES, REPEAT_PREFERENCE_KEY, shouldRepeatAyah, type RepeatMode } from '@/lib/reader-audio';
 
 export default function Quran() {
   const search = useSearch();
@@ -33,8 +34,29 @@ export default function Quran() {
   const [rangeError, setRangeError] = useState('');
   useEffect(() => { setDSurah(surah); setDFrom(String(from)); setDTo(String(to)); setRangeError(''); }, [surah, from, to]);
 
-  const params = { surah, from: range.from, to: range.to };
-  const { data: passage, isLoading, isError, refetch } = useGetPassage(params, { query: { queryKey: getGetPassageQueryKey(params), enabled: !!chapter } });
+  const [reciterId, setReciterId] = useState(() => {
+    try { return parseReciterPreference(localStorage.getItem(RECITER_PREFERENCE_KEY)); } catch { return DEFAULT_RECITER_ID; }
+  });
+  const [repeatMode, setRepeatMode] = useState<RepeatMode>(() => {
+    try { return parseRepeatPreference(localStorage.getItem(REPEAT_PREFERENCE_KEY)); } catch { return 'once'; }
+  });
+  const repeatModeRef = useRef(repeatMode);
+  repeatModeRef.current = repeatMode;
+  const completedPlaysRef = useRef(0);
+  const { data: reciters, isLoading: recitersLoading, isError: recitersError, refetch: refetchReciters } = useGetReciters({
+    query: { queryKey: getGetRecitersQueryKey(), staleTime: 6 * 60 * 60 * 1000 },
+  });
+  const selectedReciter = reciters?.find((reciter) => reciter.id === reciterId);
+  const availableReciter = selectedReciter ?? reciters?.find((reciter) => reciter.id === DEFAULT_RECITER_ID) ?? reciters?.[0];
+  const [reciterNotice, setReciterNotice] = useState('');
+  useEffect(() => {
+    if (!reciters?.length || selectedReciter || !availableReciter) return;
+    setReciterId(availableReciter.id);
+    setReciterNotice(`Your saved reciter is no longer available. Switched to ${availableReciter.name}.`);
+  }, [reciters, selectedReciter, availableReciter]);
+
+  const params = { surah, from: range.from, to: range.to, reciterId: availableReciter?.id ?? reciterId };
+  const { data: passage, isLoading, isError, refetch } = useGetPassage(params, { query: { queryKey: getGetPassageQueryKey(params), enabled: !!chapter && (!reciters || recitersLoading || recitersError || !!availableReciter) } });
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -46,19 +68,32 @@ export default function Quran() {
   versesRef.current = passage?.verses ?? [];
 
   useEffect(() => () => { audioRef.current?.pause(); }, []);
-  useEffect(() => { audioRef.current?.pause(); setPlaying(null); setCurrent(null); }, [surah, from, to, range.page]);
+  useEffect(() => { audioRef.current?.pause(); setPlaying(null); setCurrent(null); completedPlaysRef.current = 0; }, [surah, from, to, range.page, reciterId]);
+  useEffect(() => {
+    try { localStorage.setItem(RECITER_PREFERENCE_KEY, String(reciterId)); } catch { /* Audio still works when storage is blocked. */ }
+  }, [reciterId]);
+  useEffect(() => {
+    try { localStorage.setItem(REPEAT_PREFERENCE_KEY, repeatMode); } catch { /* The control remains usable for this visit. */ }
+  }, [repeatMode]);
 
   const playVerse = (key: string, url: string, restart = false) => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
       audioRef.current.onended = () => {
         const list = versesRef.current;
-        const idx = list.findIndex((v) => v.key === audioRef.current?.dataset.key);
+        const audio = audioRef.current;
+        const key = audio?.dataset.key;
+        const idx = list.findIndex((v) => v.key === key);
+        if (key && shouldRepeatAyah(repeatModeRef.current, completedPlaysRef.current)) {
+          completedPlaysRef.current += 1;
+          startVerse(key, audio?.src ?? list[idx]?.audioUrl ?? '', true);
+          return;
+        }
         const nxt = list[idx + 1];
         if (autoRef.current && nxt?.audioUrl) startVerse(nxt.key, nxt.audioUrl);
         else setPlaying(null);
       };
-      audioRef.current.onerror = () => { setPlaying(null); toast({ title: 'Audio unavailable', description: 'This recitation could not be loaded.', variant: 'destructive' }); };
+      audioRef.current.onerror = () => { completedPlaysRef.current = 0; setPlaying(null); toast({ title: 'Audio unavailable', description: 'This recitation could not be loaded.', variant: 'destructive' }); };
     }
     const a = audioRef.current;
     if (a.dataset.key === key && !restart) {
@@ -67,8 +102,9 @@ export default function Quran() {
     }
     startVerse(key, url);
   };
-  const startVerse = (key: string, url: string) => {
+  const startVerse = (key: string, url: string, preserveRepeatCount = false) => {
     const a = audioRef.current!;
+    if (!preserveRepeatCount) completedPlaysRef.current = 1;
     a.src = url;
     a.dataset.key = key;
     a.currentTime = 0;
@@ -140,8 +176,52 @@ export default function Quran() {
         </div>
       </div>
 
+      <section aria-label="Audio preferences" className="mb-6 grid gap-4 rounded-2xl border border-card-border bg-card p-4 sm:grid-cols-2" data-testid="reader-audio-preferences">
+        <div className="space-y-1.5">
+          <Label htmlFor="reader-reciter">Reciter</Label>
+          <select
+            id="reader-reciter"
+            className={selectClass}
+            value={availableReciter?.id ?? reciterId}
+            disabled={recitersLoading || !reciters?.length}
+            onChange={(event) => {
+              const nextId = Number(event.target.value);
+              if (!Number.isInteger(nextId) || nextId <= 0) return;
+              audioRef.current?.pause();
+              setPlaying(null);
+              setCurrent(null);
+              completedPlaysRef.current = 0;
+              setReciterNotice('');
+              setReciterId(nextId);
+            }}
+            data-testid="select-reader-reciter"
+          >
+            {recitersLoading && <option value={reciterId}>Loading reciters…</option>}
+            {reciters?.map((reciter) => (
+              <option key={reciter.id} value={reciter.id}>{reciter.name}{reciter.style ? ` · ${reciter.style}` : ''}</option>
+            ))}
+          </select>
+          {recitersError ? (
+            <p className="text-xs text-destructive" role="alert">
+              Reciter choices couldn’t load. <button type="button" className="font-semibold underline" onClick={() => void refetchReciters()}>Try again</button>
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground">{reciterNotice || (availableReciter ? `Audio by ${availableReciter.name}${availableReciter.style ? ` · ${availableReciter.style}` : ''}. Your choice is saved on this device.` : 'Choose a Quran.com reciter for verse-by-verse audio.')}</p>
+          )}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="reader-repeat"><Repeat2 className="mr-1.5 inline h-4 w-4" />Ayah playback</Label>
+          <select id="reader-repeat" className={selectClass} value={repeatMode} onChange={(event) => setRepeatMode(event.target.value as RepeatMode)} data-testid="select-reader-repeat">
+            {REPEAT_MODES.map((mode) => (
+              <option key={mode} value={mode}>{mode === 'once' ? 'Play once' : mode === 'twice' ? 'Play twice' : mode === 'thrice' ? 'Play 3 times' : 'Repeat until stopped'}</option>
+            ))}
+          </select>
+          <p className="text-xs text-muted-foreground">Repeat each played ayah before moving on. Pause anytime to stop.</p>
+        </div>
+      </section>
+
       <section id="reader-content" className="scroll-mt-20 md:scroll-mt-4" aria-label="Quran passage">
-      {chaptersLoading || isLoading ? (
+      {chaptersLoading || isLoading || (!recitersLoading && !recitersError && !availableReciter) ? (
         <BrandLoader label="Loading Quran text" />
       ) : chaptersError ? (
         <ErrorState onRetry={() => refetchChapters()} message="The surah list could not be loaded. Please try again." />
@@ -182,7 +262,7 @@ export default function Quran() {
             <p className="font-display text-lg">Source and credits</p>
             <p className="mt-2 text-muted-foreground">
               Text provided by <strong className="text-foreground">{passage.source || 'quran.ai'}</strong>{passage.script ? <> ({passage.script} script)</> : null}, fetched through our server with Quran Foundation data, and shown exactly as returned. It is read-only here.
-              English translation: M. A. S. Abdel Haleem. Recitation: Mishary Rashid Alafasy.
+              English translation: M. A. S. Abdel Haleem.
             </p>
             <p className="mt-2 text-muted-foreground">Surah names and verse counts are provided by the Quranic Universal Library (QUL) API. Arabic verses and translations come from quran.ai; audio comes from Quran Foundation.
               <a href="https://qul.tarteel.ai/" target="_blank" rel="noreferrer" className="ml-1 inline-flex items-center gap-1 font-semibold text-primary hover:underline" data-testid="link-qul-reader">QUL <ExternalLink className="h-3 w-3" /></a></p>

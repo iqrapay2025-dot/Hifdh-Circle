@@ -512,16 +512,32 @@ export const GetChaptersResponseItem = zod.object({
 export const GetChaptersResponse = zod.array(GetChaptersResponseItem)
 
 
+
+
+
+
+export const GetRecitersResponseItem = zod.object({
+  "id": zod.int().min(1),
+  "name": zod.string().min(1),
+  "style": zod.string().nullable()
+})
+export const GetRecitersResponse = zod.array(GetRecitersResponseItem)
+
+
 export const getPassageQuerySurahMax = 114;
 
 
+
+export const getPassageQueryReciterIdDefault = 7;
+export const getPassageQueryReciterIdMax = 10000;
 
 
 
 export const GetPassageQueryParams = zod.object({
   "surah": zod.coerce.number().int().min(1).max(getPassageQuerySurahMax),
   "from": zod.coerce.number().int().min(1),
-  "to": zod.coerce.number().int().min(1)
+  "to": zod.coerce.number().int().min(1),
+  "reciterId": zod.coerce.number().int().min(1).max(getPassageQueryReciterIdMax).default(getPassageQueryReciterIdDefault)
 })
 
 export const GetPassageResponse = zod.object({

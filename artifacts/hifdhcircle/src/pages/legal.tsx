@@ -21,7 +21,7 @@ function LegalShell({ title, children }: { title: string; children: ReactNode })
 const SourceCredit = () => (
   <>
     <h2>Quran text, translation and audio</h2>
-    <p>Arabic text and translation are fetched by our server from the quran.ai MCP service (Quran Foundation source) and displayed exactly as returned, read-only. Recitation audio is played directly from Quran.com. The English translation is by M. A. S. Abdel Haleem and the recitation is by Mishary Rashid Alafasy. HifdhCircle does not type, edit or generate Quran text, and no AI-generated text is presented as Quran or translation. If something looks wrong, use the report action in the reader.</p>
+    <p>Arabic text and translation are fetched by our server from the quran.ai MCP service (Quran Foundation source) and displayed exactly as returned, read-only. Recitation audio is played directly from Quran.com; choose from the available reciters in the reader, where the active reciter is named. The English translation is by M. A. S. Abdel Haleem. HifdhCircle does not type, edit or generate Quran text, and no AI-generated text is presented as Quran or translation. If something looks wrong, use the report action in the reader.</p>
     <p>Chapter metadata (surah names and verse counts) comes from the Quranic Universal Library (QUL). This is limited to chapter metadata and is not a full QUL integration.</p>
   </>
 );

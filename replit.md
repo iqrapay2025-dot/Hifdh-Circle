@@ -37,7 +37,7 @@ The public homepage leads into managed Clerk sign-in and onboarding. Learners cr
 - Contract: `lib/api-spec/openapi.yaml`; regenerate with the command above after changes.
 - Qur’an source adapter: `artifacts/api-server/src/lib/quran.ts`.
 - Scheduler tests: `node --experimental-strip-types --test artifacts/api-server/src/lib/scheduler.test.ts`.
-- Text comes live from quran.ai MCP, Uthmani Hafs; translation is Abdel Haleem. Chapter metadata comes from QUL and Alafasy audio resources from Quran.com. Source text is never edited or stored in the database.
+- Text comes live from quran.ai MCP, Uthmani Hafs; translation is Abdel Haleem. Chapter metadata comes from QUL and selectable reciter audio resources from Quran.com, with Alafasy as the default. Source text is never edited or stored in the database.
 - QUL integration uses the verified live `/api/v1/chapters` endpoint, with one-hour in-memory metadata caching. Its base `/api/v1` returns 404 and its public documentation still describes the broader API as coming soon; do not infer endpoint availability from either alone.
 - Review defaults are adjustable study aids, not religious or universal pedagogical claims.
 - Personal recordings are deferred. Teacher feedback uses explicit single-passage, single-reviewer invitations with learner-controlled revocation; it never shares private notes or complete learning history. Reports are stored for manual operator review, without automated notification.

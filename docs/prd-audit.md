@@ -10,7 +10,7 @@ This is an evidence checklist, not a claim that a prototype guarantees a hackath
 | FR-01 Authentication | Managed Clerk sign-up, sign-in, recovery and sign-out | Two programmatic authenticated sessions verified. Normal sign-up/recovery and production provider setup still need a published-site check. |
 | FR-02 Profile | Display name, timezone, study weekdays and review intervals | Server validates preferences. |
 | FR-03 Qur’an content | All 114 Surahs from QUL; exact Arabic from quran.ai using Quran Foundation content | Read-only source comparison script covers short, long and opening-Ayah cases. |
-| FR-04 Audio | Per-Ayah play, pause, replay and continuation | Audio URL mapping is provider-based; unavailable audio is not fabricated. |
+| FR-04 Audio | Per-Ayah play, pause, replay, selectable reciter, configurable 1/2/3/infinite repeat and continuation | Reciter choices come from Quran.com; the selected reciter is credited, choice is stored on the device, and unavailable audio is not substituted. |
 | FR-05 Planner | Valid range, daily target, start date, weekdays and optional completion date | Server rejects impossible deadlines rather than changing the selected pace. |
 | FR-06 Plan display | Next planned portion, complete schedule, remaining range and progress | Historical completion records are retained on schedule edits. |
 | FR-07 Memorisation | Explicit task completion, recorded range and timestamp | Task identity prevents stale requests from completing the next task accidentally. |
@@ -59,9 +59,11 @@ Reviewed the live Quran Foundation developer terms and quran.ai source documenta
 ## Completed verification
 
 - Full workspace typecheck passed; the production frontend build succeeded.
-- Twelve focused scheduler, deadline, feedback-access and reader-range tests passed.
+- Twenty-four focused scheduler, deadline, feedback-access, reader-range, audio-repeat and SEO metadata tests passed.
 - Five representative source passages (53 Ayahs) matched exact Arabic and ordered references, including Al-Fatihah, a long Al-Baqarah range and At-Tawbah’s opening. A mapped audio URL returned a valid audio content type.
 - The browser toggled Play/Pause successfully, but actual audible sound on the presentation device was not verified.
+- The reciter selector now loads Quran.com’s live reciter list, remembers the selected reciter on-device, and requests that reciter’s own audio files. Reader playback repeat supports one, two or three total plays, or looping until paused; unit and source/audio endpoint checks cover the repeat rules and reciter switching.
+- The isolated reciter integration check confirmed twelve choices, distinct playable audio for Alafasy and AbdulBaset, accurate credits and unchanged Arabic. A rapid five-passage source batch received one transient quran.ai 503; the same range succeeded in isolation. The reader preserves the text-integrity rule and offers a retry instead of substituted content, but upstream availability remains a launch dependency.
 - A stale review replay returned 409 without creating a second history item. The original three memorised Ayahs remained after Weak.
 - A reviewer could not change another learner’s plan, see their private note/history/email, or read/write a revoked feedback share.
 - Circle progress stayed hidden before opt-in and showed the expected three Ayahs after opt-in. Non-owner goal/rotation actions returned 403; removed-member access returned 404.
@@ -73,7 +75,7 @@ Reviewed the live Quran Foundation developer terms and quran.ai source documenta
 
 ```sh
 pnpm run typecheck
-node --experimental-strip-types --test artifacts/api-server/src/lib/scheduler.test.ts artifacts/api-server/src/lib/feedback-policy.test.ts artifacts/hifdhcircle/src/lib/reader-range.test.ts
+node --experimental-strip-types --test artifacts/api-server/src/lib/*.test.ts artifacts/hifdhcircle/src/lib/*.test.ts artifacts/hifdhcircle/seo/*.test.ts
 node scripts/verify-quran-source.mjs
 ```
 

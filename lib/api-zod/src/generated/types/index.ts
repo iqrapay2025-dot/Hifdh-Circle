@@ -27,6 +27,7 @@ export * from './planTask';
 export * from './planUpdate';
 export * from './planUpdateStatus';
 export * from './profileInput';
+export * from './reciter';
 export * from './reportInput';
 export * from './review';
 export * from './reviewInput';

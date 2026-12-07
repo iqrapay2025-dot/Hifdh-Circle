@@ -275,6 +275,15 @@ export interface Chapter {
   revelation: string;
 }
 
+export interface Reciter {
+  /** @minimum 1 */
+  id: number;
+  /** @minLength 1 */
+  name: string;
+  /** @nullable */
+  style: string | null;
+}
+
 export interface Verse {
   key: string;
   text: string;
@@ -312,5 +321,10 @@ from: number;
  * @minimum 1
  */
 to: number;
+/**
+ * @minimum 1
+ * @maximum 10000
+ */
+reciterId?: number;
 };
 

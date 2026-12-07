@@ -4,9 +4,9 @@ import {
   GetLearningResponse, UpdateProfileBody, UpdateProfileResponse, CreatePlanBody, CreatePlanResponse,
   UpdatePlanBody, UpdatePlanResponse, CompleteMemorisationBody, CompleteMemorisationResponse, ReviewRevisionBody, ReviewRevisionResponse,
   CreateCircleBody, CreateCircleResponse, JoinCircleBody, JoinCircleResponse, UpdateCircleBody, UpdateCircleResponse,
-  GetChaptersResponse, GetPassageQueryParams, GetPassageResponse, CreateReportBody,
+  GetChaptersResponse, GetRecitersResponse, GetPassageQueryParams, GetPassageResponse, CreateReportBody,
 } from "@workspace/api-zod";
-import { getChapters, getPassage, validateRange } from "../lib/quran";
+import { getChapters, getPassage, getReciters, validateRange } from "../lib/quran";
 import { aggregate, circleView, event, findPlan, getLearning, hashInvite, inviteCode, inviteExpiry, mutateLearner, transact, validateProfile, type StoredCircle } from "../lib/learning-store";
 import { generateTasks, nextReview } from "../lib/scheduler";
 import { handle, limitInviteAttempts, pid, protect, uid } from "../lib/http";
@@ -14,10 +14,14 @@ import { handle, limitInviteAttempts, pid, protect, uid } from "../lib/http";
 const router: IRouter = Router();
 
 router.get("/quran/chapters", handle(async (_req, res) => { res.json(GetChaptersResponse.parse(await getChapters())); }));
+router.get("/quran/reciters", handle(async (_req, res) => {
+  res.setHeader("Cache-Control", "public, max-age=21600");
+  res.json(GetRecitersResponse.parse(await getReciters()));
+}));
 router.get("/quran/passage", handle(async (req, res) => {
   const input = GetPassageQueryParams.parse(req.query);
   res.setHeader("Cache-Control", "no-store");
-  res.json(GetPassageResponse.parse(await getPassage(input.surah, input.from, input.to)));
+  res.json(GetPassageResponse.parse(await getPassage(input.surah, input.from, input.to, input.reciterId)));
 }));
 
 router.get("/learning", protect, handle(async (req, res) => { res.setHeader("Cache-Control", "no-store"); res.json(GetLearningResponse.parse(await getLearning(uid(req)))); }));

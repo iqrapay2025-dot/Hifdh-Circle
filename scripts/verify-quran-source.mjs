@@ -46,6 +46,31 @@ assert.ok(audioUrl, "No recitation resource returned");
 const audio = await fetch(audioUrl, { method: "HEAD", signal: AbortSignal.timeout(20000) });
 assert.ok(audio.ok && audio.headers.get("content-type")?.startsWith("audio/"), "Recitation resource is unavailable");
 console.log("PASS provider-mapped recitation URL returned a valid audio content type.");
+const reciterResponse = await fetch(`${base}/api/quran/reciters`, { signal: AbortSignal.timeout(20000) });
+assert.equal(reciterResponse.status, 200, "Reciter list is unavailable");
+const reciters = await reciterResponse.json();
+const defaultReciter = reciters.find(({ id }) => id === 7);
+const alternateReciter = reciters.find(({ id }) => id === 2);
+assert.ok(defaultReciter && alternateReciter, "Expected default and alternate reciters are missing");
+const requestedPassages = await Promise.all([7, 2].map(async reciterId => {
+  const response = await fetch(`${base}/api/quran/passage?surah=1&from=1&to=2&reciterId=${reciterId}`, { signal: AbortSignal.timeout(90000) });
+  assert.equal(response.status, 200, `Selected reciter ${reciterId} could not be loaded`);
+  return response.json();
+}));
+assert.deepEqual(requestedPassages[0].verses.map(({ key, text }) => ({ key, text })), requestedPassages[1].verses.map(({ key, text }) => ({ key, text })), "Changing reciters changed the source Arabic");
+assert.ok(requestedPassages[0].source.includes(defaultReciter.name), "Default reciter credit is missing");
+assert.ok(requestedPassages[1].source.includes(alternateReciter.name), "Selected reciter credit is missing");
+const defaultAudio = requestedPassages[0].verses.find(v => v.audioUrl)?.audioUrl;
+const alternateAudio = requestedPassages[1].verses.find(v => v.audioUrl)?.audioUrl;
+assert.ok(defaultAudio && alternateAudio && defaultAudio !== alternateAudio, "Reciter selection did not change the audio URL");
+for (const url of [defaultAudio, alternateAudio]) {
+  const result = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(20000) });
+  assert.ok(result.ok && result.headers.get("content-type")?.startsWith("audio/"), "Selected reciter audio is not playable");
+}
+console.log("PASS default and alternate reciters provide distinct audio while preserving identical Arabic and accurate credits.");
+const invalidReciter = await fetch(`${base}/api/quran/passage?surah=1&from=1&to=2&reciterId=9999`);
+assert.equal(invalidReciter.status, 400, "Unknown reciter ID should be rejected");
+console.log("PASS unknown reciter IDs are rejected instead of silently using another reciter.");
 const invalid = await fetch(`${base}/api/quran/passage?surah=67&from=30&to=31`);
 assert.equal(invalid.status, 400);
 console.log("PASS out-of-range Ayah request rejected without substituted content.");

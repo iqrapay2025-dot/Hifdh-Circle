@@ -19,4 +19,9 @@ from: number;
  * @minimum 1
  */
 to: number;
+/**
+ * @minimum 1
+ * @maximum 10000
+ */
+reciterId?: number;
 };
