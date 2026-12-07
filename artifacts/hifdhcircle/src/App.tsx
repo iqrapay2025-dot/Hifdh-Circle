@@ -3,7 +3,7 @@ import { ClerkProvider, SignIn, SignUp, Show, useAuth, useClerk } from '@clerk/r
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
-import { Link, Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { Link, Redirect, Route, Switch, useLocation, useSearch, Router as WouterRouter } from 'wouter';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -25,6 +25,7 @@ import AdminReports from '@/pages/admin-reports';
 import { PageMeta } from '@/hooks/use-page-meta';
 import Onboarding from '@/pages/onboarding';
 import { Privacy, Terms } from '@/pages/legal';
+import { buildFeedbackInviteUrl, buildOnboardingInviteUrl, getSafeFeedbackInviteReturn, parseFeedbackInviteCode } from '@/lib/feedback-invite';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } } });
 
@@ -117,17 +118,57 @@ function AuthFrame({ children }: { children: ReactNode }) {
 }
 
 function SignInPage() {
+  const search = useSearch();
+  const inviteReturn = getSafeFeedbackInviteReturn(
+    new URLSearchParams(search).get('returnTo'),
+    window.location.origin,
+    basePath,
+  );
+  const returnParam = inviteReturn ? `?returnTo=${encodeURIComponent(inviteReturn.url)}` : '';
   return (
     <AuthFrame>
-      <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} fallbackRedirectUrl={`${basePath}/dashboard`} />
+      {inviteReturn && (
+        <div className="mx-auto mb-4 max-w-md rounded-2xl border border-border bg-card px-4 py-3 text-sm">
+          <p className="font-semibold">You’ve been invited to review a passage.</p>
+          <p className="mt-1 text-muted-foreground">Sign in or create an account, and we’ll bring you back to the invitation.</p>
+        </div>
+      )}
+      <SignIn
+        routing="path"
+        path={`${basePath}/sign-in`}
+        signUpUrl={`${basePath}/sign-up${returnParam}`}
+        fallbackRedirectUrl={`${basePath}/dashboard`}
+        forceRedirectUrl={inviteReturn?.url}
+      />
     </AuthFrame>
   );
 }
 
 function SignUpPage() {
+  const search = useSearch();
+  const inviteReturn = getSafeFeedbackInviteReturn(
+    new URLSearchParams(search).get('returnTo'),
+    window.location.origin,
+    basePath,
+  );
+  const returnParam = inviteReturn ? `?returnTo=${encodeURIComponent(inviteReturn.url)}` : '';
+  const redirectAfterSignup = inviteReturn
+    ? buildOnboardingInviteUrl(inviteReturn.url, window.location.origin, basePath)
+    : `${basePath}/onboarding`;
   return (
     <AuthFrame>
-      <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} forceRedirectUrl={`${basePath}/onboarding`} />
+      {inviteReturn && (
+        <div className="mx-auto mb-4 max-w-md rounded-2xl border border-border bg-card px-4 py-3 text-sm">
+          <p className="font-semibold">You’re joining to review a passage.</p>
+          <p className="mt-1 text-muted-foreground">After creating your account, add a name so your reviewer comments are clear, then we’ll return you to the invitation.</p>
+        </div>
+      )}
+      <SignUp
+        routing="path"
+        path={`${basePath}/sign-up`}
+        signInUrl={`${basePath}/sign-in${returnParam}`}
+        forceRedirectUrl={redirectAfterSignup}
+      />
     </AuthFrame>
   );
 }
@@ -156,6 +197,19 @@ function protect(Page: ComponentType, shell = true) {
   };
 }
 
+function ProtectedFeedback() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const search = useSearch();
+  if (!isLoaded) return <BrandLoader fullScreen label="Loading your invitation" />;
+  if (isSignedIn) return <AppShell><Feedback /></AppShell>;
+
+  const code = parseFeedbackInviteCode(search);
+  if (!code) return <Redirect to="/" />;
+
+  const inviteUrl = buildFeedbackInviteUrl(code, window.location.origin, basePath);
+  return <Redirect to={`/sign-in?returnTo=${encodeURIComponent(inviteUrl)}`} />;
+}
+
 const PDashboard = protect(Dashboard);
 const PPlans = protect(Plans);
 const PPlanDetail = protect(PlanDetail);
@@ -165,7 +219,6 @@ const PProgress = protect(Progress);
 const PCircles = protect(Circles);
 const PCircleDetail = protect(CircleDetail);
 const PSettings = protect(Settings);
-const PFeedback = protect(Feedback);
 const PAdminReports = protect(AdminReports);
 const POnboarding = protect(Onboarding, false);
 
@@ -230,7 +283,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/progress" component={PProgress} />
               <Route path="/circles" component={PCircles} />
               <Route path="/circles/:id" component={PCircleDetail} />
-              <Route path="/feedback" component={PFeedback} />
+              <Route path="/feedback" component={ProtectedFeedback} />
               <Route path="/admin/reports" component={PAdminReports} />
               <Route path="/settings" component={PSettings} />
               <Route component={NotFound} />

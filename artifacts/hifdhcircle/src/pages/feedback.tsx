@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
-import { Link, useSearch } from 'wouter';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
-import { Inbox, KeyRound, MessageSquareText, Send, ShieldOff, X } from 'lucide-react';
+import { Check, Inbox, KeyRound, Link2, MessageSquareText, Send, ShieldOff, X } from 'lucide-react';
 import {
   getGetFeedbackSharesQueryKey,
   useAcceptFeedbackInvite,
@@ -22,6 +22,7 @@ import { CopyCode } from '@/components/copy-code';
 import { selectClass } from '@/components/plan-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { errorMessage, fmtInstant, rangeLabel, readerHref, safeTz, surahLabel, useChapterMap } from '@/lib/hifdh';
+import { buildFeedbackInviteUrl, parseFeedbackInviteCode } from '@/lib/feedback-invite';
 import { cn } from '@/lib/utils';
 
 function shareStatus(s: FeedbackShare): { label: string; tone: string } {
@@ -34,6 +35,42 @@ function shareStatus(s: FeedbackShare): { label: string; tone: string } {
 function useInvalidateFeedback() {
   const qc = useQueryClient();
   return () => qc.invalidateQueries({ queryKey: getGetFeedbackSharesQueryKey() });
+}
+
+function CopyInvitationLink({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const inviteUrl = useMemo(
+    () => buildFeedbackInviteUrl(code, window.location.origin, import.meta.env.BASE_URL),
+    [code],
+  );
+
+  const copy = async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(inviteUrl);
+      setCopied(true);
+      setFailed(false);
+    } catch {
+      setCopied(false);
+      setFailed(true);
+    }
+  };
+
+  return (
+    <div className="mt-4">
+      <Button type="button" className="press rounded-full" onClick={() => void copy()} data-testid="button-copy-feedback-link">
+        {copied ? <Check className="mr-1.5 h-4 w-4" /> : <Link2 className="mr-1.5 h-4 w-4" />}
+        {copied ? 'Invitation link copied' : 'Copy invitation link'}
+      </Button>
+      <p className="mt-2 break-all rounded-xl bg-sidebar-accent px-3 py-2 font-mono text-xs text-sidebar-foreground" tabIndex={0} aria-label="Invitation link; select to copy manually" data-testid="text-feedback-link">
+        {inviteUrl}
+      </p>
+      <p role="status" aria-live="polite" className="mt-1 min-h-4 text-xs text-sidebar-foreground/70" data-testid="status-copy-feedback-link">
+        {failed ? 'Could not copy automatically. Select the link above and copy it manually.' : copied ? 'Send this link privately to your reviewer.' : ''}
+      </p>
+    </div>
+  );
 }
 
 function ShareForm({ initialRevision, onCreated }: { initialRevision: string; onCreated: (code: string, share: FeedbackShare) => void }) {
@@ -87,18 +124,22 @@ function ShareForm({ initialRevision, onCreated }: { initialRevision: string; on
   );
 }
 
-function AcceptForm({ onAccepted }: { onAccepted: (s: FeedbackShare) => void }) {
-  const [code, setCode] = useState('');
+function AcceptForm({ initialCode, onAccepted }: { initialCode: string; onAccepted: (s: FeedbackShare) => void }) {
+  const [code, setCode] = useState(initialCode);
   const accept = useAcceptFeedbackInvite();
   const invalidate = useInvalidateFeedback();
   const { toast } = useToast();
   const trimmed = code.trim();
   const valid = trimmed.length >= 16 && trimmed.length <= 32;
+
+  useEffect(() => { setCode(initialCode); }, [initialCode]);
+
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (!valid) return; accept.mutate({ data: { code: trimmed } }, {
       onSuccess: (s) => { invalidate(); setCode(''); toast({ title: 'Invitation accepted', description: `You can now comment on ${s.learnerName}\u2019s passage.` }); onAccepted(s); },
       onError: (e) => toast({ title: 'Invitation not accepted', description: errorMessage(e), variant: 'destructive' }),
     }); }}>
+      {initialCode && <p className="text-sm text-muted-foreground">Your invitation code is filled in. Press Accept to open the selected passage.</p>}
       <Label htmlFor="fb-code">Invitation code</Label>
       <div className="flex gap-2">
         <Input id="fb-code" value={code} maxLength={32} autoComplete="off" onChange={(e) => setCode(e.target.value)} placeholder="16 to 32 characters" className="font-mono" data-testid="input-feedback-code" />
@@ -203,7 +244,9 @@ function ShareDetail({ share, tz, onRevoked }: { share: FeedbackShare; tz: strin
 
 export default function Feedback() {
   const search = useSearch();
+  const [, setLocation] = useLocation();
   const initialRevision = useMemo(() => new URLSearchParams(search).get('revision') ?? '', [search]);
+  const inviteCode = parseFeedbackInviteCode(search);
   const { data: learning } = useGetLearning();
   const tz = safeTz(learning?.profile.timezone);
   const { data: shares, isLoading, isError, refetch } = useGetFeedbackShares({ query: { queryKey: getGetFeedbackSharesQueryKey(), refetchInterval: 15_000, refetchOnWindowFocus: true, staleTime: 0 } });
@@ -245,11 +288,13 @@ export default function Feedback() {
         <Panel className="rise mb-6 bg-sidebar text-sidebar-foreground">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-sidebar-primary">Invitation code, shown once</p>
-              <p className="mt-1 text-sm text-sidebar-foreground/80">Give this to your reviewer privately. It works once and expires in 7 days. It will not be shown again.</p>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-sidebar-primary">Private reviewer invitation</p>
+              <p className="mt-1 text-sm text-sidebar-foreground/80">Send the link or code privately. It works once, expires in 7 days, and is shown only now—save it before closing this message.</p>
             </div>
             <button type="button" onClick={() => setFreshCode(null)} aria-label="Dismiss code" className="rounded-full p-1.5 hover:bg-sidebar-accent" data-testid="button-dismiss-code"><X className="h-4 w-4" /></button>
           </div>
+          <CopyInvitationLink code={freshCode} />
+          <p className="mt-3 font-mono text-[10px] uppercase tracking-wider text-sidebar-foreground/70">Or send the code manually</p>
           <CopyCode code={freshCode} codeTestId="text-feedback-code" buttonTestId="button-copy-feedback-code" dark />
         </Panel>
       )}
@@ -261,8 +306,14 @@ export default function Feedback() {
             <ShareForm initialRevision={initialRevision} onCreated={(code, s) => { setFreshCode(code); setSelectedId(s.id); }} />
           </Panel>
           <Panel>
-            <PanelTitle aside={<KeyRound className="h-4 w-4 text-muted-foreground" />}>Reviewing for someone?</PanelTitle>
-            <AcceptForm onAccepted={(s) => setSelectedId(s.id)} />
+            <PanelTitle aside={<KeyRound className="h-4 w-4 text-muted-foreground" />}>{inviteCode ? 'Invitation ready' : 'Reviewing for someone?'}</PanelTitle>
+            <AcceptForm
+              initialCode={inviteCode ?? ''}
+              onAccepted={(s) => {
+                setSelectedId(s.id);
+                if (inviteCode) setLocation('/feedback');
+              }}
+            />
           </Panel>
         </div>
 
