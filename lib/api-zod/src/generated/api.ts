@@ -53,15 +53,17 @@ export const GetLearningResponse = zod.object({
   "intervals": zod.array(zod.int().min(getLearningResponseProfileIntervalsItemMin).max(getLearningResponseProfileIntervalsItemMax)).min(getLearningResponseProfileIntervalsMin)
 }),
   "plans": zod.array(zod.object({
-  "name": zod.string().min(1).max(getLearningResponsePlansItemOneNameMax),
+  "name": zod.string().max(getLearningResponsePlansItemOneNameMax),
   "surah": zod.int().min(1).max(getLearningResponsePlansItemOneSurahMax),
   "startAyah": zod.int().min(1),
   "endAyah": zod.int().min(1),
   "dailyTarget": zod.int().min(1).max(getLearningResponsePlansItemOneDailyTargetMax),
   "startDate": zod.string(),
+  "targetDate": zod.string().nullish(),
   "studyDays": zod.array(zod.int().min(getLearningResponsePlansItemOneStudyDaysItemMin).max(getLearningResponsePlansItemOneStudyDaysItemMax)).min(1)
 }).and(zod.object({
   "id": zod.string(),
+  "name": zod.string(),
   "status": zod.string(),
   "completedAyahs": zod.int(),
   "tasks": zod.array(zod.object({
@@ -88,7 +90,8 @@ export const GetLearningResponse = zod.object({
   "startAyah": zod.int(),
   "endAyah": zod.int(),
   "outcome": zod.string(),
-  "completedAt": zod.string()
+  "completedAt": zod.string(),
+  "note": zod.string().optional()
 })),
   "circles": zod.array(zod.object({
   "name": zod.string().min(1).max(getLearningResponseCirclesItemOneNameMax),
@@ -176,12 +179,13 @@ export const createPlanBodyStudyDaysItemMax = 6;
 
 
 export const CreatePlanBody = zod.object({
-  "name": zod.string().min(1).max(createPlanBodyNameMax),
+  "name": zod.string().max(createPlanBodyNameMax).optional(),
   "surah": zod.int().min(1).max(createPlanBodySurahMax),
   "startAyah": zod.int().min(1),
   "endAyah": zod.int().min(1),
   "dailyTarget": zod.int().min(1).max(createPlanBodyDailyTargetMax),
   "startDate": zod.string(),
+  "targetDate": zod.string().nullish(),
   "studyDays": zod.array(zod.int().min(createPlanBodyStudyDaysItemMin).max(createPlanBodyStudyDaysItemMax)).min(1)
 })
 
@@ -200,15 +204,17 @@ export const createPlanResponseOneStudyDaysItemMax = 6;
 
 
 export const CreatePlanResponse = zod.object({
-  "name": zod.string().min(1).max(createPlanResponseOneNameMax),
+  "name": zod.string().max(createPlanResponseOneNameMax),
   "surah": zod.int().min(1).max(createPlanResponseOneSurahMax),
   "startAyah": zod.int().min(1),
   "endAyah": zod.int().min(1),
   "dailyTarget": zod.int().min(1).max(createPlanResponseOneDailyTargetMax),
   "startDate": zod.string(),
+  "targetDate": zod.string().nullish(),
   "studyDays": zod.array(zod.int().min(createPlanResponseOneStudyDaysItemMin).max(createPlanResponseOneStudyDaysItemMax)).min(1)
 }).and(zod.object({
   "id": zod.string(),
+  "name": zod.string(),
   "status": zod.string(),
   "completedAyahs": zod.int(),
   "tasks": zod.array(zod.object({
@@ -228,12 +234,19 @@ export const UpdatePlanParams = zod.object({
 
 export const updatePlanBodyDailyTargetMax = 100;
 
+export const updatePlanBodyStudyDaysItemMin = 0;
+export const updatePlanBodyStudyDaysItemMax = 6;
+
+
 
 
 export const UpdatePlanBody = zod.object({
   "name": zod.string().min(1).optional(),
   "status": zod.enum(['active', 'paused']).optional(),
-  "dailyTarget": zod.int().min(1).max(updatePlanBodyDailyTargetMax).optional()
+  "dailyTarget": zod.int().min(1).max(updatePlanBodyDailyTargetMax).optional(),
+  "startDate": zod.string().optional(),
+  "studyDays": zod.array(zod.int().min(updatePlanBodyStudyDaysItemMin).max(updatePlanBodyStudyDaysItemMax)).min(1).optional(),
+  "targetDate": zod.string().nullish()
 })
 
 export const updatePlanResponseOneNameMax = 100;
@@ -251,15 +264,17 @@ export const updatePlanResponseOneStudyDaysItemMax = 6;
 
 
 export const UpdatePlanResponse = zod.object({
-  "name": zod.string().min(1).max(updatePlanResponseOneNameMax),
+  "name": zod.string().max(updatePlanResponseOneNameMax),
   "surah": zod.int().min(1).max(updatePlanResponseOneSurahMax),
   "startAyah": zod.int().min(1),
   "endAyah": zod.int().min(1),
   "dailyTarget": zod.int().min(1).max(updatePlanResponseOneDailyTargetMax),
   "startDate": zod.string(),
+  "targetDate": zod.string().nullish(),
   "studyDays": zod.array(zod.int().min(updatePlanResponseOneStudyDaysItemMin).max(updatePlanResponseOneStudyDaysItemMax)).min(1)
 }).and(zod.object({
   "id": zod.string(),
+  "name": zod.string(),
   "status": zod.string(),
   "completedAyahs": zod.int(),
   "tasks": zod.array(zod.object({
@@ -298,15 +313,17 @@ export const completeMemorisationResponseOneStudyDaysItemMax = 6;
 
 
 export const CompleteMemorisationResponse = zod.object({
-  "name": zod.string().min(1).max(completeMemorisationResponseOneNameMax),
+  "name": zod.string().max(completeMemorisationResponseOneNameMax),
   "surah": zod.int().min(1).max(completeMemorisationResponseOneSurahMax),
   "startAyah": zod.int().min(1),
   "endAyah": zod.int().min(1),
   "dailyTarget": zod.int().min(1).max(completeMemorisationResponseOneDailyTargetMax),
   "startDate": zod.string(),
+  "targetDate": zod.string().nullish(),
   "studyDays": zod.array(zod.int().min(completeMemorisationResponseOneStudyDaysItemMin).max(completeMemorisationResponseOneStudyDaysItemMax)).min(1)
 }).and(zod.object({
   "id": zod.string(),
+  "name": zod.string(),
   "status": zod.string(),
   "completedAyahs": zod.int(),
   "tasks": zod.array(zod.object({
@@ -329,7 +346,8 @@ export const reviewRevisionBodyNoteMax = 1000;
 
 export const ReviewRevisionBody = zod.object({
   "outcome": zod.enum(['strong', 'needs_practice', 'weak']),
-  "note": zod.string().max(reviewRevisionBodyNoteMax).optional()
+  "note": zod.string().max(reviewRevisionBodyNoteMax).optional(),
+  "expectedDueAt": zod.string().optional()
 })
 
 export const ReviewRevisionResponse = zod.object({
@@ -514,6 +532,156 @@ export const GetPassageResponse = zod.object({
   "text": zod.string(),
   "translation": zod.string(),
   "audioUrl": zod.string()
+}))
+})
+
+
+export const GetFeedbackSharesResponseItem = zod.object({
+  "id": zod.string(),
+  "owner": zod.boolean(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "surah": zod.int(),
+  "startAyah": zod.int(),
+  "endAyah": zod.int(),
+  "message": zod.string(),
+  "createdAt": zod.string(),
+  "inviteExpiresAt": zod.string(),
+  "revoked": zod.boolean(),
+  "accepted": zod.boolean(),
+  "comments": zod.array(zod.object({
+  "id": zod.string(),
+  "authorName": zod.string(),
+  "comment": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+export const GetFeedbackSharesResponse = zod.array(GetFeedbackSharesResponseItem)
+
+
+
+export const createFeedbackShareBodyMessageMax = 1000;
+
+
+
+export const CreateFeedbackShareBody = zod.object({
+  "revisionId": zod.string().min(1),
+  "message": zod.string().max(createFeedbackShareBodyMessageMax).optional()
+})
+
+export const CreateFeedbackShareResponse = zod.object({
+  "share": zod.object({
+  "id": zod.string(),
+  "owner": zod.boolean(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "surah": zod.int(),
+  "startAyah": zod.int(),
+  "endAyah": zod.int(),
+  "message": zod.string(),
+  "createdAt": zod.string(),
+  "inviteExpiresAt": zod.string(),
+  "revoked": zod.boolean(),
+  "accepted": zod.boolean(),
+  "comments": zod.array(zod.object({
+  "id": zod.string(),
+  "authorName": zod.string(),
+  "comment": zod.string(),
+  "createdAt": zod.string()
+}))
+}),
+  "code": zod.string()
+})
+
+
+export const acceptFeedbackInviteBodyCodeMin = 16;
+export const acceptFeedbackInviteBodyCodeMax = 32;
+
+
+
+export const AcceptFeedbackInviteBody = zod.object({
+  "code": zod.string().min(acceptFeedbackInviteBodyCodeMin).max(acceptFeedbackInviteBodyCodeMax)
+})
+
+export const AcceptFeedbackInviteResponse = zod.object({
+  "id": zod.string(),
+  "owner": zod.boolean(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "surah": zod.int(),
+  "startAyah": zod.int(),
+  "endAyah": zod.int(),
+  "message": zod.string(),
+  "createdAt": zod.string(),
+  "inviteExpiresAt": zod.string(),
+  "revoked": zod.boolean(),
+  "accepted": zod.boolean(),
+  "comments": zod.array(zod.object({
+  "id": zod.string(),
+  "authorName": zod.string(),
+  "comment": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const RevokeFeedbackShareParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const RevokeFeedbackShareResponse = zod.object({
+  "id": zod.string(),
+  "owner": zod.boolean(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "surah": zod.int(),
+  "startAyah": zod.int(),
+  "endAyah": zod.int(),
+  "message": zod.string(),
+  "createdAt": zod.string(),
+  "inviteExpiresAt": zod.string(),
+  "revoked": zod.boolean(),
+  "accepted": zod.boolean(),
+  "comments": zod.array(zod.object({
+  "id": zod.string(),
+  "authorName": zod.string(),
+  "comment": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const AddTeacherFeedbackParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const addTeacherFeedbackBodyCommentMin = 3;
+export const addTeacherFeedbackBodyCommentMax = 2000;
+
+
+
+export const AddTeacherFeedbackBody = zod.object({
+  "comment": zod.string().min(addTeacherFeedbackBodyCommentMin).max(addTeacherFeedbackBodyCommentMax)
+})
+
+export const AddTeacherFeedbackResponse = zod.object({
+  "id": zod.string(),
+  "owner": zod.boolean(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "surah": zod.int(),
+  "startAyah": zod.int(),
+  "endAyah": zod.int(),
+  "message": zod.string(),
+  "createdAt": zod.string(),
+  "inviteExpiresAt": zod.string(),
+  "revoked": zod.boolean(),
+  "accepted": zod.boolean(),
+  "comments": zod.array(zod.object({
+  "id": zod.string(),
+  "authorName": zod.string(),
+  "comment": zod.string(),
+  "createdAt": zod.string()
 }))
 })
 

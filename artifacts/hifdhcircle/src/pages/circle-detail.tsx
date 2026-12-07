@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useParams } from 'wouter';
-import { format } from 'date-fns';
-import { ArrowLeft, Check, Copy, EyeOff, RefreshCw, UserMinus } from 'lucide-react';
+import { ArrowLeft, EyeOff, RefreshCw, UserMinus } from 'lucide-react';
+import { CopyCode } from '@/components/copy-code';
+import { ReportDialog } from '@/components/report-dialog';
 import { useGetLearning, useUpdateCircle, type CircleUpdate } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { EmptyState, ErrorState, PageSkeleton, Panel, PanelTitle, Ring } from '@/components/brand';
 import { useToast } from '@/hooks/use-toast';
-import { errorMessage, useInvalidateLearning } from '@/lib/hifdh';
+import { errorMessage, fmtInstant, safeTz, useInvalidateLearning } from '@/lib/hifdh';
 
 export default function CircleDetail() {
   const { id } = useParams<{ id: string }>();
@@ -18,7 +19,6 @@ export default function CircleDetail() {
   const update = useUpdateCircle();
   const invalidate = useInvalidateLearning();
   const { toast } = useToast();
-  const [copied, setCopied] = useState(false);
   const [goal, setGoal] = useState<string | null>(null);
   const [target, setTarget] = useState<number | null>(null);
   const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
@@ -44,7 +44,7 @@ export default function CircleDetail() {
     <div>
       <Link href="/circles" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground" data-testid="link-back-circles"><ArrowLeft className="h-4 w-4" /> Circles</Link>
       <header className="rise mb-8">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[hsl(26_70%_38%)]">{c.owner ? 'You host this circle' : 'Private circle'}</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--forest-2))]">{c.owner ? 'You host this circle' : 'Private circle'}</p>
         <h1 className="mt-2 font-display text-4xl font-medium tracking-tight md:text-5xl" data-testid="text-circle-name">{c.name}</h1>
         {c.description && <p className="mt-3 max-w-2xl text-muted-foreground">{c.description}</p>}
       </header>
@@ -52,7 +52,7 @@ export default function CircleDetail() {
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Panel>
-            <PanelTitle aside={<span className="font-mono text-xs text-muted-foreground">{c.members.length} members</span>}>Members</PanelTitle>
+            <PanelTitle aside={<span className="font-mono text-xs text-muted-foreground">{c.members.length} member{c.members.length === 1 ? '' : 's'}</span>}>Members</PanelTitle>
             <ul className="divide-y divide-border">
               {c.members.map((m) => (
                 <li key={m.id} className="flex items-center gap-4 py-3" data-testid={`row-member-${m.id}`}>
@@ -60,7 +60,7 @@ export default function CircleDetail() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{m.displayName} {m.role === 'owner' && <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-accent-foreground">host</span>}</p>
                     {m.sharing ? (
-                      <p className="font-mono text-xs text-muted-foreground">{m.memorisedAyahs} ayahs memorised · {m.reviewsThisWeek} reviews this week</p>
+                      <p className="font-mono text-xs text-muted-foreground">{m.memorisedAyahs} ayah{m.memorisedAyahs === 1 ? '' : 's'} memorised · {m.reviewsThisWeek} review{m.reviewsThisWeek === 1 ? '' : 's'} this week</p>
                     ) : (
                       <p className="flex items-center gap-1 text-xs text-muted-foreground"><EyeOff className="h-3 w-3" /> Progress kept private</p>
                     )}
@@ -107,16 +107,16 @@ export default function CircleDetail() {
           {c.owner && c.inviteCode && (
             <Panel className="bg-sidebar text-sidebar-foreground">
               <p className="font-mono text-[11px] uppercase tracking-wider text-sidebar-primary">Invite code</p>
-              <div className="mt-3 flex items-center gap-2">
-                <code className="flex-1 truncate rounded-xl bg-sidebar-accent px-4 py-3 font-mono text-lg tracking-[0.2em]" data-testid="text-invite-code">{c.inviteCode}</code>
-                <button onClick={() => { void navigator.clipboard.writeText(c.inviteCode); setCopied(true); setTimeout(() => setCopied(false), 1600); }} className="press grid h-12 w-12 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground" aria-label="Copy code" data-testid="button-copy-invite">
-                  {copied ? <Check className="pop h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                </button>
-              </div>
-              {c.inviteExpiresAt && <p className="mt-2 text-xs text-sidebar-foreground/60">Expires {format(new Date(c.inviteExpiresAt), 'd MMM yyyy')}</p>}
+              <CopyCode code={c.inviteCode} codeTestId="text-invite-code" buttonTestId="button-copy-invite" dark />
+              {c.inviteExpiresAt && <p className="mt-2 text-xs text-sidebar-foreground/60">Expires {fmtInstant(c.inviteExpiresAt, safeTz(data.profile.timezone), { day: 'numeric', month: 'short', year: 'numeric' })}</p>}
               <button onClick={() => setRotating(true)} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-sidebar-foreground/80 hover:text-sidebar-foreground" data-testid="button-rotate-invite"><RefreshCw className="h-3.5 w-3.5" /> Revoke and issue a new code</button>
             </Panel>
           )}
+          <Panel>
+            <PanelTitle>Something not right?</PanelTitle>
+            <p className="text-sm text-muted-foreground">Report circle content such as the name, description or goal if it is inappropriate.</p>
+            <ReportDialog reference={`circle:${c.id}`} label="Report circle content" testId="button-report-circle" />
+          </Panel>
         </aside>
       </div>
 

@@ -96,7 +96,7 @@ export async function getLearning(userId: string): Promise<Learning> {
     const rows = await client.query("SELECT data FROM hc_circles WHERE data->'members' @> $1::jsonb", [JSON.stringify([{ userId }])]);
     const circles = await Promise.all(rows.rows.map(row => circleView(client, row.data, userId)));
     const { records: _records, reviewNotes: _notes, ...publicData } = data;
-    return { ...publicData, circles };
+    return { ...publicData, reviews: data.reviews.map(review => ({ ...review, note: data.reviewNotes[review.id] ?? "" })), circles };
   });
 }
 

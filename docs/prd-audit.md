@@ -1,0 +1,80 @@
+# HifdhCircle — PRD readiness audit
+
+Source: user-supplied **MVP PRD v1.1, competitor updated**.
+This is an evidence checklist, not a claim that a prototype guarantees a hackathon result.
+
+## Functional requirements
+
+| Requirement | Implementation | Evidence / remaining verification |
+| --- | --- | --- |
+| FR-01 Authentication | Managed Clerk sign-up, sign-in, recovery and sign-out | Two programmatic authenticated sessions verified. Normal sign-up/recovery and production provider setup still need a published-site check. |
+| FR-02 Profile | Display name, timezone, study weekdays and review intervals | Server validates preferences. |
+| FR-03 Qur’an content | All 114 Surahs from QUL; exact Arabic from quran.ai using Quran Foundation content | Read-only source comparison script covers short, long and opening-Ayah cases. |
+| FR-04 Audio | Per-Ayah play, pause, replay and continuation | Audio URL mapping is provider-based; unavailable audio is not fabricated. |
+| FR-05 Planner | Valid range, daily target, start date, weekdays and optional completion date | Server rejects impossible deadlines rather than changing the selected pace. |
+| FR-06 Plan display | Next planned portion, complete schedule, remaining range and progress | Historical completion records are retained on schedule edits. |
+| FR-07 Memorisation | Explicit task completion, recorded range and timestamp | Task identity prevents stale requests from completing the next task accidentally. |
+| FR-08 Revision generation | Initial revision task from memorised passage; configurable intervals | Exact duplicate active ranges are not recreated. |
+| FR-09 Queue | Due, overdue and upcoming revisions | Africa/Lagos browser rehearsal verified the Weak follow-up date and persistent priority display. |
+| FR-10 Outcomes | Strong, Needs practice and Weak, with private notes | Notes are returned only in the learner’s own history. |
+| FR-11 Adaptive rules | Strong advances interval; practice/weak return tomorrow, weak high priority | Scheduler unit tests cover cycle, timezone and DST boundaries. |
+| FR-12 Progress | Memorised count/ranges, revision outcomes, activity and upcoming work | No invented retention score or “AI accuracy” claims. |
+| FR-13 Private circles | Create and join private groups | Membership and visibility are checked on the server. |
+| FR-14 Invitations | Expiring codes, revocation/rotation, rate-limited joining | Two-account join/rotation/removal passed; previous code rejected and removed member denied. |
+| FR-15 Circle progress | Display names; progress summaries only when opted in | Private notes, email and full history are excluded. |
+| FR-16 Goals | Owner-editable weekly goal and target | Does not alter personal plans. |
+| FR-17 Recording | **Deferred — Could**, deliberately not represented as working | Requires private durable storage and recording-specific consent; not needed for the core demo. |
+| FR-18 Teacher feedback | Explicit, single-passage, single-reviewer invitation; text comments; revocation | Two-account browser rehearsal passed comments, revocation, retained history and blocked access/code reuse. |
+| FR-19 Reminders | Dashboard and queue indicators | No claim of email, push or background notifications. |
+| FR-20 Reporting | Text/audio reports; circle-content reporting | Stored for manual operator review; no claim of automated resolution. |
+
+## Acceptance and implementation boundaries
+
+- Original Arabic is never generated, edited, normalised, seeded into the repository or written into learning records. Source failures remain errors.
+- Teacher-sharing snapshots include only the selected range, learner display name and explicitly entered request message. Existing private notes, contact details, other plans, circles and full revision history are not shared.
+- Reviewer invitations expire after seven days for acceptance and can be accepted by one different account. Accepted access continues until the learner revokes it.
+- All learning and feedback endpoints require authentication; mutations check request origin. All user/circle/feedback/report tables have RLS enabled.
+- The application’s database connection is the table owner. RLS is defence in depth, **not proof** that this connection cannot bypass policies. Explicit SQL ownership/membership checks and permission tests are essential.
+- The PRD’s suggested Next.js/Supabase/Vercel stack is a recommendation, not the existing implementation: this project retains React/Vite, Express, managed Clerk and its existing PostgreSQL database. No database replacement or destructive data conversion was performed.
+- Existing learning history is stored in per-learner JSON documents rather than migrating the project to the suggested fully normalised schema. The feedback table adds foreign keys, a range constraint and participant policy. Do not claim the proposed entity diagram was implemented verbatim.
+
+## Content-provider review
+
+Reviewed the live Quran Foundation developer terms and quran.ai source documentation.
+
+- Arabic must remain unchanged, source and reciter credited, raw content must not be redistributed as a separate dataset.
+- The app fetches source text live and does not create a persistent or offline Qur’an copy; audio streams from the provider rather than being rehosted.
+- QUL integration is limited to its verified live chapter endpoint, not every resource in its broader library.
+- Direct Quran Foundation OAuth/application credentials were not introduced: the user explicitly requested quran.ai MCP and QUL. Product-owner confirmation of provider access and applicable resource permissions is still required before public release.
+- References: <https://api-docs.quran.foundation/legal/developer-terms>, <https://mcp.quran.ai>, <https://qul.tarteel.ai/docs>.
+
+## Honest release gates
+
+1. **Passed in Preview:** an authenticated two-account rehearsal covering planning, reading at desktop/mobile widths, memorisation, Weak revision, private notes, teacher feedback/revocation, circle opt-in visibility, rotation/removal and schedule-history preservation.
+2. Rehearse on the actual published URL with production accounts, including normal sign-up/recovery; Preview authentication/data do not establish production readiness.
+3. Establish an operator identity, reachable support/privacy contact and an operational deletion/report-handling process. Do not invent a contact address or imply a staffed review team.
+4. Have a qualified domain adviser check the workflow, Arabic display and opening/Bismillah conventions before a broad public launch.
+5. The user supplied the Ramadan Global Buildathon rules: live link, independent judge sign-in, YouTube demo no longer than four minutes and short product/tooling notes. Confirm the portal deadline timezone and submit the final links; see `docs/submission-notes.md`.
+
+## Completed verification
+
+- Full workspace typecheck passed; the production frontend build succeeded.
+- Twelve focused scheduler, deadline, feedback-access and reader-range tests passed.
+- Five representative source passages (53 Ayahs) matched exact Arabic and ordered references, including Al-Fatihah, a long Al-Baqarah range and At-Tawbah’s opening. A mapped audio URL returned a valid audio content type.
+- The browser toggled Play/Pause successfully, but actual audible sound on the presentation device was not verified.
+- A stale review replay returned 409 without creating a second history item. The original three memorised Ayahs remained after Weak.
+- A reviewer could not change another learner’s plan, see their private note/history/email, or read/write a revoked feedback share.
+- Circle progress stayed hidden before opt-in and showed the expected three Ayahs after opt-in. Non-owner goal/rotation actions returned 403; removed-member access returned 404.
+- Editing the daily target regenerated only pending sessions, preserving the completed task identity/date, memorised count, revision identity, review history and private note.
+- Reader, dashboard and circle layouts were inspected at 390px without horizontal overflow or floating controls covering Arabic.
+- A labelled circle-content report produced a successful recorded-for-review response. No public report-listing interface was added.
+
+## Verification commands
+
+```sh
+pnpm run typecheck
+node --experimental-strip-types --test artifacts/api-server/src/lib/scheduler.test.ts artifacts/api-server/src/lib/feedback-policy.test.ts artifacts/hifdhcircle/src/lib/reader-range.test.ts
+node scripts/verify-quran-source.mjs
+```
+
+The source comparison is read-only and prints identifiers/counts, never Qur’anic text. A matching source response checks transport/integrity, not scholarly certification or real-device listening.

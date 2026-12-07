@@ -20,8 +20,28 @@ serve = "static"
 publicDir = "artifacts/hifdhcircle/dist/public"
 
 [[services.production.rewrites]]
-from = "/*"
+from = "/"
 to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/privacy"
+to = "/privacy/index.html"
+
+[[services.production.rewrites]]
+from = "/privacy/"
+to = "/privacy/index.html"
+
+[[services.production.rewrites]]
+from = "/terms"
+to = "/terms/index.html"
+
+[[services.production.rewrites]]
+from = "/terms/"
+to = "/terms/index.html"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/app.html"
 
 [services.env]
 PORT = "21765"

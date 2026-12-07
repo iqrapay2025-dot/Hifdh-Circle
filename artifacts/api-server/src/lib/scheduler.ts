@@ -21,7 +21,7 @@ export function atLocalNine(day: string, timezone: string): string {
   return date.toISOString();
 }
 
-export function generateTasks(startAyah: number, endAyah: number, target: number, startDate: string, studyDays: number[]) {
+export function generateTasks(startAyah: number, endAyah: number, target: number, startDate: string, studyDays: number[], targetDate?: string | null) {
   if (!studyDays.length || studyDays.some(x => !Number.isInteger(x) || x < 0 || x > 6)) throw new Error("Choose valid study days");
   if (!Number.isInteger(target) || target < 1 || endAyah < startAyah) throw new Error("Invalid passage or daily target");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || Number.isNaN(Date.parse(`${startDate}T12:00:00Z`)) || new Date(`${startDate}T12:00:00Z`).toISOString().slice(0, 10) !== startDate) throw new Error("Choose a valid start date");
@@ -34,6 +34,10 @@ export function generateTasks(startAyah: number, endAyah: number, target: number
       ayah = end + 1;
     }
     date = addDays(date, 1);
+  }
+  if (targetDate !== undefined && targetDate !== null) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate) || Number.isNaN(Date.parse(`${targetDate}T12:00:00Z`)) || new Date(`${targetDate}T12:00:00Z`).toISOString().slice(0, 10) !== targetDate) throw new Error("Choose a valid completion date");
+    if (tasks.at(-1)!.date > targetDate) throw new Error(`This pace finishes on ${tasks.at(-1)!.date}, after your target. Increase the daily target, add study days or choose a later completion date.`);
   }
   return tasks;
 }

@@ -29,6 +29,10 @@ import type {
   CircleInput,
   CircleUpdate,
   CompletionInput,
+  FeedbackInvitation,
+  FeedbackInviteInput,
+  FeedbackShare,
+  FeedbackShareInput,
   GetPassageParams,
   HealthStatus,
   InviteInput,
@@ -40,7 +44,8 @@ import type {
   ProfileInput,
   ReportInput,
   ReviewInput,
-  Revision
+  Revision,
+  TeacherCommentInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1116,6 +1121,416 @@ export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TE
 
 
 
+
+export const getGetFeedbackSharesUrl = () => {
+
+
+
+
+  return `/api/feedback`
+}
+
+export const getFeedbackShares = async ( options?: Parameters<typeof customFetch>[1]): Promise<FeedbackShare[]> => {
+
+  return customFetch<FeedbackShare[]>(getGetFeedbackSharesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFeedbackSharesQueryKey = () => {
+    return [
+    `/api/feedback`
+    ] as const;
+    }
+
+
+export const getGetFeedbackSharesQueryOptions = <TData = Awaited<ReturnType<typeof getFeedbackShares>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedbackShares>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFeedbackSharesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFeedbackShares>>> = ({ signal }) => getFeedbackShares({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeedbackShares>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetFeedbackSharesQueryResult = NonNullable<Awaited<ReturnType<typeof getFeedbackShares>>>
+export type GetFeedbackSharesQueryError = ErrorType<unknown>
+
+
+export function useGetFeedbackShares<TData = Awaited<ReturnType<typeof getFeedbackShares>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedbackShares>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFeedbackShares>>,
+          TError,
+          Awaited<ReturnType<typeof getFeedbackShares>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFeedbackShares<TData = Awaited<ReturnType<typeof getFeedbackShares>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedbackShares>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFeedbackShares>>,
+          TError,
+          Awaited<ReturnType<typeof getFeedbackShares>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFeedbackShares<TData = Awaited<ReturnType<typeof getFeedbackShares>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedbackShares>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetFeedbackShares<TData = Awaited<ReturnType<typeof getFeedbackShares>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedbackShares>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetFeedbackSharesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateFeedbackShareUrl = () => {
+
+
+
+
+  return `/api/feedback`
+}
+
+export const createFeedbackShare = async (feedbackShareInput: FeedbackShareInput, options?: Parameters<typeof customFetch>[1]): Promise<FeedbackInvitation> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<FeedbackInvitation>(getCreateFeedbackShareUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(feedbackShareInput)
+  }
+);}
+
+
+
+
+
+export const getCreateFeedbackShareMutationKey = () => ['createFeedbackShare'] as const;
+
+export const getCreateFeedbackShareMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFeedbackShare>>, TError,CreateFeedbackShareMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createFeedbackShare>>, TError,CreateFeedbackShareMutationVariables, TContext> => {
+
+const mutationKey = getCreateFeedbackShareMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createFeedbackShare>>, CreateFeedbackShareMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createFeedbackShare(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateFeedbackShareMutationResult = NonNullable<Awaited<ReturnType<typeof createFeedbackShare>>>
+    export type CreateFeedbackShareMutationBody = BodyType<FeedbackShareInput>
+    export type CreateFeedbackShareMutationError = ErrorType<unknown>
+    export type CreateFeedbackShareMutationVariables = {data: BodyType<FeedbackShareInput>}
+
+    export const useCreateFeedbackShare = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFeedbackShare>>, TError,CreateFeedbackShareMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createFeedbackShare>>,
+        TError,
+        CreateFeedbackShareMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateFeedbackShareMutationOptions(options), queryClient);
+    }
+
+export const getAcceptFeedbackInviteUrl = () => {
+
+
+
+
+  return `/api/feedback/join`
+}
+
+export const acceptFeedbackInvite = async (feedbackInviteInput: FeedbackInviteInput, options?: Parameters<typeof customFetch>[1]): Promise<FeedbackShare> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<FeedbackShare>(getAcceptFeedbackInviteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(feedbackInviteInput)
+  }
+);}
+
+
+
+
+
+export const getAcceptFeedbackInviteMutationKey = () => ['acceptFeedbackInvite'] as const;
+
+export const getAcceptFeedbackInviteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptFeedbackInvite>>, TError,AcceptFeedbackInviteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof acceptFeedbackInvite>>, TError,AcceptFeedbackInviteMutationVariables, TContext> => {
+
+const mutationKey = getAcceptFeedbackInviteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptFeedbackInvite>>, AcceptFeedbackInviteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  acceptFeedbackInvite(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptFeedbackInviteMutationResult = NonNullable<Awaited<ReturnType<typeof acceptFeedbackInvite>>>
+    export type AcceptFeedbackInviteMutationBody = BodyType<FeedbackInviteInput>
+    export type AcceptFeedbackInviteMutationError = ErrorType<unknown>
+    export type AcceptFeedbackInviteMutationVariables = {data: BodyType<FeedbackInviteInput>}
+
+    export const useAcceptFeedbackInvite = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptFeedbackInvite>>, TError,AcceptFeedbackInviteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof acceptFeedbackInvite>>,
+        TError,
+        AcceptFeedbackInviteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAcceptFeedbackInviteMutationOptions(options), queryClient);
+    }
+
+export const getRevokeFeedbackShareUrl = (id: string,) => {
+
+
+
+
+  return `/api/feedback/${id}/revoke`
+}
+
+export const revokeFeedbackShare = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<FeedbackShare> => {
+
+  return customFetch<FeedbackShare>(getRevokeFeedbackShareUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeFeedbackShareMutationKey = () => ['revokeFeedbackShare'] as const;
+
+export const getRevokeFeedbackShareMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeFeedbackShare>>, TError,RevokeFeedbackShareMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeFeedbackShare>>, TError,RevokeFeedbackShareMutationVariables, TContext> => {
+
+const mutationKey = getRevokeFeedbackShareMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeFeedbackShare>>, RevokeFeedbackShareMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  revokeFeedbackShare(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeFeedbackShareMutationResult = NonNullable<Awaited<ReturnType<typeof revokeFeedbackShare>>>
+
+    export type RevokeFeedbackShareMutationError = ErrorType<unknown>
+    export type RevokeFeedbackShareMutationVariables = {id: string}
+
+    export const useRevokeFeedbackShare = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeFeedbackShare>>, TError,RevokeFeedbackShareMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeFeedbackShare>>,
+        TError,
+        RevokeFeedbackShareMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeFeedbackShareMutationOptions(options), queryClient);
+    }
+
+export const getAddTeacherFeedbackUrl = (id: string,) => {
+
+
+
+
+  return `/api/feedback/${id}/comments`
+}
+
+export const addTeacherFeedback = async (id: string,
+    teacherCommentInput: TeacherCommentInput, options?: Parameters<typeof customFetch>[1]): Promise<FeedbackShare> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<FeedbackShare>(getAddTeacherFeedbackUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(teacherCommentInput)
+  }
+);}
+
+
+
+
+
+export const getAddTeacherFeedbackMutationKey = () => ['addTeacherFeedback'] as const;
+
+export const getAddTeacherFeedbackMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTeacherFeedback>>, TError,AddTeacherFeedbackMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addTeacherFeedback>>, TError,AddTeacherFeedbackMutationVariables, TContext> => {
+
+const mutationKey = getAddTeacherFeedbackMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addTeacherFeedback>>, AddTeacherFeedbackMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addTeacherFeedback(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddTeacherFeedbackMutationResult = NonNullable<Awaited<ReturnType<typeof addTeacherFeedback>>>
+    export type AddTeacherFeedbackMutationBody = BodyType<TeacherCommentInput>
+    export type AddTeacherFeedbackMutationError = ErrorType<unknown>
+    export type AddTeacherFeedbackMutationVariables = {id: string;data: BodyType<TeacherCommentInput>}
+
+    export const useAddTeacherFeedback = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addTeacherFeedback>>, TError,AddTeacherFeedbackMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addTeacherFeedback>>,
+        TError,
+        AddTeacherFeedbackMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddTeacherFeedbackMutationOptions(options), queryClient);
+    }
 
 export const getCreateReportUrl = () => {
 

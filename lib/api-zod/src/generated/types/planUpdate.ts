@@ -15,4 +15,13 @@ export interface PlanUpdate {
      * @maximum 100
      */
   dailyTarget?: number;
+  startDate?: string;
+  /**
+     * @minItems 1
+     * @items.minimum 0
+     * @items.maximum 6
+     */
+  studyDays?: number[];
+  /** @nullable */
+  targetDate?: string | null;
 }

@@ -6,11 +6,8 @@
  */
 
 export interface PlanInput {
-  /**
-     * @minLength 1
-     * @maxLength 100
-     */
-  name: string;
+  /** @maxLength 100 */
+  name?: string;
   /**
      * @minimum 1
      * @maximum 114
@@ -26,6 +23,8 @@ export interface PlanInput {
      */
   dailyTarget: number;
   startDate: string;
+  /** @nullable */
+  targetDate?: string | null;
   /**
      * @minItems 1
      * @items.minimum 0

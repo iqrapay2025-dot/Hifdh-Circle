@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
-import { BookOpen, ChevronDown } from 'lucide-react';
+import { BookOpen, ChevronDown, MessageSquareText } from 'lucide-react';
 import { useReviewRevision, type Revision } from '@workspace/api-client-react';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { OUTCOME_META, errorMessage, rangeLabel, readerHref, surahLabel, useChapterMap, useInvalidateLearning } from '@/lib/hifdh';
+import { OUTCOME_META, errorMessage, feedbackHref, fmtDay, isOverdue, useTimezone, rangeLabel, readerHref, surahLabel, useChapterMap, useInvalidateLearning } from '@/lib/hifdh';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
 
 type Outcome = 'strong' | 'needs_practice' | 'weak';
 
@@ -19,18 +18,18 @@ export function ReviewCard({ revision, compact }: { revision: Revision; compact?
   const [showNote, setShowNote] = useState(false);
   const [chosen, setChosen] = useState<Outcome | null>(null);
 
-  const due = new Date(revision.dueAt);
-  const overdue = due.getTime() < new Date().setHours(0, 0, 0, 0);
+  const tz = useTimezone();
+  const overdue = isOverdue(revision.dueAt, tz);
   const high = revision.priority === 'high' || revision.lastOutcome === 'weak';
 
   const submit = (outcome: Outcome) => {
     setChosen(outcome);
     review.mutate(
-      { id: revision.id, data: note.trim() ? { outcome, note: note.trim() } : { outcome } },
+      { id: revision.id, data: note.trim() ? { outcome, note: note.trim(), expectedDueAt: revision.dueAt } : { outcome, expectedDueAt: revision.dueAt } },
       {
         onSuccess: (r) => {
           invalidate();
-          toast({ title: `Marked ${OUTCOME_META[outcome].label.toLowerCase()}`, description: `Next revision ${format(new Date(r.dueAt), 'EEE d MMM')}.` });
+          toast({ title: `Marked ${OUTCOME_META[outcome].label.toLowerCase()}`, description: `Next revision ${fmtDay(r.dueAt, tz, { weekday: 'short', day: 'numeric', month: 'short' })}.` });
         },
         onError: (e) => {
           setChosen(null);
@@ -53,13 +52,16 @@ export function ReviewCard({ revision, compact }: { revision: Revision; compact?
           {revision.lastOutcome && OUTCOME_META[revision.lastOutcome] && (
             <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', OUTCOME_META[revision.lastOutcome].tone)}>last: {OUTCOME_META[revision.lastOutcome].label.toLowerCase()}</span>
           )}
-          <span className={cn('font-mono text-[11px]', overdue ? 'text-[hsl(var(--rose))]' : 'text-muted-foreground')}>{overdue ? 'overdue · ' : ''}{format(due, 'd MMM')}</span>
+          <span className={cn('font-mono text-[11px]', overdue ? 'text-[hsl(var(--rose))]' : 'text-muted-foreground')}>{overdue ? 'overdue · ' : ''}{fmtDay(revision.dueAt, tz)}</span>
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Link href={readerHref(revision.surah, revision.startAyah, revision.endAyah)} className="press inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted" data-testid={`link-read-revision-${revision.id}`}>
           <BookOpen className="h-3.5 w-3.5" /> Open in reader
+        </Link>
+        <Link href={feedbackHref(revision.id)} className="press inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted" data-testid={`link-feedback-revision-${revision.id}`}>
+          <MessageSquareText className="h-3.5 w-3.5" /> Ask for feedback
         </Link>
         {!compact && (
           <button type="button" onClick={() => setShowNote((s) => !s)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground" data-testid={`button-toggle-note-${revision.id}`}>

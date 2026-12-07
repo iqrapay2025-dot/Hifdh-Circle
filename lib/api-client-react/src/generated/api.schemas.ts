@@ -4,6 +4,57 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface FeedbackShareInput {
+  /** @minLength 1 */
+  revisionId: string;
+  /** @maxLength 1000 */
+  message?: string;
+}
+
+export interface FeedbackInviteInput {
+  /**
+     * @minLength 16
+     * @maxLength 32
+     */
+  code: string;
+}
+
+export interface TeacherCommentInput {
+  /**
+     * @minLength 3
+     * @maxLength 2000
+     */
+  comment: string;
+}
+
+export interface TeacherComment {
+  id: string;
+  authorName: string;
+  comment: string;
+  createdAt: string;
+}
+
+export interface FeedbackShare {
+  id: string;
+  owner: boolean;
+  learnerName: string;
+  reviewerName: string;
+  surah: number;
+  startAyah: number;
+  endAyah: number;
+  message: string;
+  createdAt: string;
+  inviteExpiresAt: string;
+  revoked: boolean;
+  accepted: boolean;
+  comments: TeacherComment[];
+}
+
+export interface FeedbackInvitation {
+  share: FeedbackShare;
+  code: string;
+}
+
 export interface CompletionInput {
   /** @minLength 1 */
   taskId: string;
@@ -35,11 +86,8 @@ export interface ProfileInput {
 }
 
 export interface PlanInput {
-  /**
-     * @minLength 1
-     * @maxLength 100
-     */
-  name: string;
+  /** @maxLength 100 */
+  name?: string;
   /**
      * @minimum 1
      * @maximum 114
@@ -55,6 +103,8 @@ export interface PlanInput {
      */
   dailyTarget: number;
   startDate: string;
+  /** @nullable */
+  targetDate?: string | null;
   /**
      * @minItems 1
      * @items.minimum 0
@@ -80,6 +130,15 @@ export interface PlanUpdate {
      * @maximum 100
      */
   dailyTarget?: number;
+  startDate?: string;
+  /**
+     * @minItems 1
+     * @items.minimum 0
+     * @items.maximum 6
+     */
+  studyDays?: number[];
+  /** @nullable */
+  targetDate?: string | null;
 }
 
 export interface PlanTask {
@@ -92,6 +151,7 @@ export interface PlanTask {
 
 export type Plan = PlanInput & {
   id: string;
+  name: string;
   status: string;
   completedAyahs: number;
   tasks: PlanTask[];
@@ -121,6 +181,7 @@ export interface ReviewInput {
   outcome: ReviewInputOutcome;
   /** @maxLength 1000 */
   note?: string;
+  expectedDueAt?: string;
 }
 
 export interface Review {
@@ -130,6 +191,7 @@ export interface Review {
   endAyah: number;
   outcome: string;
   completedAt: string;
+  note?: string;
 }
 
 export interface CircleInput {

@@ -1,16 +1,16 @@
 import { Link } from 'wouter';
-import { format } from 'date-fns';
 import { ArrowRight, BookOpen, Check, Flame, Plus, RefreshCcw, Sparkles, Users } from 'lucide-react';
 import { useCompleteMemorisation, useGetLearning, type Plan } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ErrorState, PageHeader, PageSkeleton, Panel, PanelTitle, Ring } from '@/components/brand';
 import { PlanDialog } from '@/components/plan-dialog';
 import { ReviewCard } from '@/components/review-card';
+import { RuleNote, WatchList, overdueCount } from '@/components/watch-list';
 import { useToast } from '@/hooks/use-toast';
-import { errorMessage, isDue, rangeLabel, readerHref, surahLabel, todayISO, useChapterMap, useInvalidateLearning } from '@/lib/hifdh';
+import { errorMessage, fmtDay, fmtInstant, hourIn, isDue, safeTz, useTimezone, rangeLabel, readerHref, surahLabel, todayISO, useChapterMap, useInvalidateLearning } from '@/lib/hifdh';
 
-function greeting() {
-  const h = new Date().getHours();
+function greeting(tz: string) {
+  const h = hourIn(tz);
   if (h < 5) return 'Peace be with you tonight';
   if (h < 12) return 'Good morning';
   if (h < 18) return 'Good afternoon';
@@ -24,7 +24,8 @@ function TodayTask({ plan }: { plan: Plan }) {
   const { toast } = useToast();
   const next = plan.tasks.find((t) => !t.completed);
   if (!next) return null;
-  const today = todayISO();
+  const tz = useTimezone();
+  const today = todayISO(tz);
   const isLate = next.date.slice(0, 10) < today;
   const isFuture = next.date.slice(0, 10) > today;
   const total = plan.endAyah - plan.startAyah + 1;
@@ -38,7 +39,7 @@ function TodayTask({ plan }: { plan: Plan }) {
           <p className="text-sm text-muted-foreground">{rangeLabel(next.startAyah, next.endAyah)}</p>
         </div>
         <span className={`rounded-full px-2.5 py-1 font-mono text-[11px] ${isLate ? 'bg-[hsl(var(--rose)/0.12)] text-[hsl(var(--rose))]' : isFuture ? 'bg-secondary text-secondary-foreground' : 'bg-accent text-accent-foreground'}`}>
-          {isLate ? 'catching up' : isFuture ? `next: ${format(new Date(next.date), 'EEE d MMM')}` : 'today'}
+          {isLate ? 'catching up' : isFuture ? `next: ${fmtDay(next.date, tz, { weekday: 'short', day: 'numeric', month: 'short' })}` : 'today'}
         </span>
       </div>
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
@@ -72,8 +73,9 @@ export default function Dashboard() {
   if (isLoading) return <PageSkeleton />;
   if (isError || !data) return <ErrorState onRetry={() => refetch()} />;
 
+  const tz = safeTz(data.profile.timezone);
   const active = data.plans.filter((p) => p.status === 'active' && p.tasks.some((t) => !t.completed));
-  const due = data.revisions.filter((r) => isDue(r.dueAt)).sort((a, b) => (a.priority === 'high' ? -1 : 0) - (b.priority === 'high' ? -1 : 0) || +new Date(a.dueAt) - +new Date(b.dueAt));
+  const due = data.revisions.filter((r) => isDue(r.dueAt, tz)).sort((a, b) => (a.priority === 'high' ? -1 : 0) - (b.priority === 'high' ? -1 : 0) || +new Date(a.dueAt) - +new Date(b.dueAt));
   const totalAyahs = data.plans.reduce((s, p) => s + (p.endAyah - p.startAyah + 1), 0);
   const name = data.profile.displayName;
   const fresh = data.plans.length === 0;
@@ -81,8 +83,8 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeader
-        eyebrow={format(new Date(), 'EEEE, d MMMM')}
-        title={<>{greeting()}{name ? <>, <span className="text-primary">{name}</span></> : ''}.</>}
+        eyebrow={fmtDay(todayISO(tz), tz, { weekday: 'long', day: 'numeric', month: 'long' })}
+        title={<>{greeting(tz)}{name ? <>, <span className="text-primary">{name}</span></> : ''}.</>}
         sub={fresh ? 'Your space is ready. Begin with one small passage and the rest will follow.' : `${active.length} portion${active.length === 1 ? '' : 's'} to memorise and ${due.length} passage${due.length === 1 ? '' : 's'} to revise today.`}
         actions={<PlanDialog trigger={<Button className="press rounded-full" data-testid="button-new-plan"><Plus className="mr-1.5 h-4 w-4" /> New plan</Button>} />}
       />
@@ -113,7 +115,7 @@ export default function Dashboard() {
           </Panel>
 
           <Panel className="rise rise-2">
-            <PanelTitle aside={<Link href="/revision" className="text-sm font-semibold text-primary hover:underline" data-testid="link-revision-queue">Full queue</Link>}>Revise today</PanelTitle>
+            <PanelTitle aside={<Link href="/revision" className="text-sm font-semibold text-primary hover:underline" data-testid="link-revision-queue">Full queue</Link>}>Revise today{overdueCount(data.revisions, tz) > 0 && <span className="ml-2 rounded-full bg-[hsl(var(--rose)/0.12)] px-2 py-0.5 align-middle font-mono text-[11px] text-[hsl(var(--rose))]" data-testid="badge-overdue">{overdueCount(data.revisions, tz)} overdue</span>}</PanelTitle>
             {due.length === 0 ? (
               <div className="flex items-center gap-4 rounded-xl bg-[hsl(var(--sage)/0.08)] p-5">
                 <RefreshCcw className="h-5 w-5 shrink-0 text-[hsl(var(--sage))]" />
@@ -122,6 +124,10 @@ export default function Dashboard() {
             ) : (
               <div className="grid gap-4 md:grid-cols-2">{due.slice(0, 4).map((r) => <ReviewCard key={r.id} revision={r} compact />)}</div>
             )}
+            <div className="mt-5 space-y-3">
+              <WatchList revisions={data.revisions} tz={tz} />
+              {data.revisions.length > 0 && <RuleNote intervals={data.profile.intervals} />}
+            </div>
           </Panel>
         </div>
 
@@ -171,7 +177,7 @@ export default function Dashboard() {
                   <li key={a.id} className="relative text-sm">
                     <span className="absolute -left-[21px] top-1.5 h-2 w-2 rotate-45 bg-[hsl(var(--dawn))]" />
                     <p>{a.title}</p>
-                    <p className="font-mono text-[11px] text-muted-foreground">{format(new Date(a.date), 'd MMM, HH:mm')}</p>
+                    <p className="font-mono text-[11px] text-muted-foreground">{fmtInstant(a.date, tz)}</p>
                   </li>
                 ))}
               </ol>

@@ -1,5 +1,4 @@
-import { Router, type Request, type Response, type NextFunction, type IRouter } from "express";
-import { getAuth } from "@clerk/express";
+import { Router, type IRouter } from "express";
 import { randomUUID } from "node:crypto";
 import {
   GetLearningResponse, UpdateProfileBody, UpdateProfileResponse, CreatePlanBody, CreatePlanResponse,
@@ -10,30 +9,9 @@ import {
 import { getChapters, getPassage, validateRange } from "../lib/quran";
 import { aggregate, circleView, event, findPlan, getLearning, hashInvite, inviteCode, inviteExpiry, mutateLearner, transact, validateProfile, type StoredCircle } from "../lib/learning-store";
 import { generateTasks, nextReview } from "../lib/scheduler";
+import { handle, limitInviteAttempts, pid, protect, uid } from "../lib/http";
 
 const router: IRouter = Router();
-const uid = (req: Request) => getAuth(req).userId!;
-const pid = (req: Request) => String(req.params.id);
-const attempts = new Map<string, { count: number; until: number }>();
-
-function protect(req: Request, res: Response, next: NextFunction) {
-  if (!getAuth(req).userId) { res.status(401).json({ error: "Please sign in to continue" }); return; }
-  if (!["GET", "HEAD"].includes(req.method)) {
-    const origin = req.get("origin");
-    const host = req.get("x-forwarded-host") || req.get("host");
-    if (origin && new URL(origin).host !== host) { res.status(403).json({ error: "Request origin not permitted" }); return; }
-  }
-  next();
-}
-
-const handle = (fn: (req: Request, res: Response) => Promise<void>) => async (req: Request, res: Response) => {
-  try { await fn(req, res); }
-  catch (err: any) {
-    req.log.warn({ message: err.message }, "Learning request failed");
-    const status = err.status || (err.name === "ZodError" ? 400 : /source|metadata|passage could not|unavailable|fetch failed|timeout/i.test(err.message) ? 503 : 400);
-    res.status(status).json({ error: err.name === "ZodError" ? "Please check the entered fields" : err.message || "Request could not be completed" });
-  }
-};
 
 router.get("/quran/chapters", handle(async (_req, res) => { res.json(GetChaptersResponse.parse(await getChapters())); }));
 router.get("/quran/passage", handle(async (req, res) => {
@@ -52,9 +30,9 @@ router.patch("/profile", protect, handle(async (req, res) => {
 
 router.post("/plans", protect, handle(async (req, res) => {
   const input = CreatePlanBody.parse(req.body);
-  if (!input.name.trim()) throw new Error("Enter a plan name");
   await validateRange(input.surah, input.startAyah, input.endAyah);
-  const plan = { ...input, id: randomUUID(), status: "active", completedAyahs: 0, tasks: generateTasks(input.startAyah, input.endAyah, input.dailyTarget, input.startDate, input.studyDays) };
+  const chapters = await getChapters();
+  const plan = { ...input, name: input.name?.trim() || chapters.find(c => c.id === input.surah)!.name, id: randomUUID(), status: "active", completedAyahs: 0, tasks: generateTasks(input.startAyah, input.endAyah, input.dailyTarget, input.startDate, input.studyDays, input.targetDate) };
   await mutateLearner(uid(req), data => { data.plans.push(plan); });
   res.status(201).json(CreatePlanResponse.parse(plan));
 }));
@@ -64,11 +42,18 @@ router.patch("/plans/:id", protect, handle(async (req, res) => {
     const plan = findPlan(data, pid(req));
     if (input.name !== undefined) { if (!input.name.trim()) throw new Error("Enter a plan name"); plan.name = input.name; }
     if (input.status) plan.status = input.status;
-    if (input.dailyTarget) {
+    if (input.dailyTarget !== undefined || input.studyDays !== undefined || input.startDate !== undefined || input.targetDate !== undefined) {
       const completed = plan.tasks.filter(t => t.completed);
       const pending = plan.tasks.find(t => !t.completed);
-      if (pending) plan.tasks = [...completed, ...generateTasks(pending.startAyah, plan.endAyah, input.dailyTarget, pending.date, plan.studyDays)];
-      plan.dailyTarget = input.dailyTarget;
+      const target = input.dailyTarget ?? plan.dailyTarget;
+      const days = input.studyDays ?? plan.studyDays;
+      const start = input.startDate ?? pending?.date ?? plan.startDate;
+      const deadline = input.targetDate !== undefined ? input.targetDate : plan.targetDate;
+      if (pending) plan.tasks = [...completed, ...generateTasks(pending.startAyah, plan.endAyah, target, start, days, deadline)];
+      plan.dailyTarget = target;
+      plan.studyDays = days;
+      if (input.startDate !== undefined && !completed.length) plan.startDate = input.startDate;
+      plan.targetDate = deadline ?? null;
     }
     return plan;
   });
@@ -97,6 +82,7 @@ router.post("/revisions/:id/review", protect, handle(async (req, res) => {
   const result = await mutateLearner(uid(req), data => {
     const revision = data.revisions.find(r => r.id === pid(req));
     if (!revision) throw Object.assign(new Error("Revision not found"), { status: 404 });
+    if (input.expectedDueAt !== undefined && input.expectedDueAt !== revision.dueAt) throw Object.assign(new Error("This review has already changed. Refresh the revision queue."), { status: 409 });
     const review = { id: randomUUID(), surah: revision.surah, startAyah: revision.startAyah, endAyah: revision.endAyah, outcome: input.outcome, completedAt: new Date().toISOString() };
     data.reviews.unshift(review);
     if (input.note) data.reviewNotes[review.id] = input.note;
@@ -120,9 +106,7 @@ router.post("/circles", protect, handle(async (req, res) => {
 }));
 router.post("/circles/join", protect, handle(async (req, res) => {
   const userId = uid(req);
-  const entry = attempts.get(userId);
-  if (entry && entry.until > Date.now() && entry.count >= 10) { res.status(429).json({ error: "Too many attempts. Try again in 15 minutes." }); return; }
-  if (!entry || entry.until < Date.now()) attempts.set(userId, { count: 1, until: Date.now() + 900000 }); else entry.count++;
+  limitInviteAttempts(userId);
   const { code } = JoinCircleBody.parse(req.body);
   const result = await transact(userId, async client => {
     const rows = await client.query("SELECT data FROM hc_circles WHERE invite_hash=$1 FOR UPDATE", [hashInvite(code)]);

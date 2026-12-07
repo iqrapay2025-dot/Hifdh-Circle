@@ -9,6 +9,7 @@ import type { PlanTask } from './planTask';
 
 export type Plan = PlanInput & {
   id: string;
+  name: string;
   status: string;
   completedAyahs: number;
   tasks: PlanTask[];

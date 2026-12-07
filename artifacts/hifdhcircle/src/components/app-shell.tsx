@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useClerk, useUser } from '@clerk/react';
-import { BookOpen, CalendarRange, LayoutGrid, LineChart, LogOut, Menu, RefreshCcw, Settings, Users, X } from 'lucide-react';
+import { BookOpen, CalendarRange, LayoutGrid, LineChart, LogOut, Menu, MessageSquareText, RefreshCcw, Settings, Users, X } from 'lucide-react';
 import { useGetLearning } from '@workspace/api-client-react';
 import { Wordmark } from '@/components/brand';
-import { isDue } from '@/lib/hifdh';
+import { isDue, safeTz } from '@/lib/hifdh';
 import { cn } from '@/lib/utils';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -15,6 +15,7 @@ const NAV = [
   { href: '/quran', label: 'Reader', icon: BookOpen },
   { href: '/revision', label: 'Revision', icon: RefreshCcw },
   { href: '/progress', label: 'Progress', icon: LineChart },
+  { href: '/feedback', label: 'Feedback', icon: MessageSquareText },
   { href: '/circles', label: 'Circles', icon: Users },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
@@ -25,7 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { signOut } = useClerk();
   const { user } = useUser();
   const { data } = useGetLearning();
-  const dueCount = (data?.revisions ?? []).filter((r) => isDue(r.dueAt)).length;
+  const dueCount = (data?.revisions ?? []).filter((r) => isDue(r.dueAt, safeTz(data?.profile.timezone))).length;
   const name = data?.profile.displayName || user?.firstName || 'Learner';
 
   const nav = (
@@ -40,14 +41,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             data-testid={`link-nav-${label.toLowerCase()}`}
             className={cn(
               'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors',
-              active ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
+              active ? 'bg-sidebar-primary text-sidebar-primary-foreground font-semibold' : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
             )}
           >
             <span className={cn('absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-sidebar-primary transition-opacity', active ? 'opacity-100' : 'opacity-0')} />
-            <Icon className={cn('h-[18px] w-[18px] transition-transform group-hover:scale-110', active && 'text-sidebar-primary')} />
+            <Icon className="h-[18px] w-[18px] transition-transform group-hover:scale-110" />
             {label}
             {label === 'Revision' && dueCount > 0 && (
-              <span className="ml-auto rounded-full bg-sidebar-primary px-2 py-0.5 font-mono text-[11px] text-sidebar-primary-foreground pop" data-testid="badge-due-count">{dueCount}</span>
+              <span className="ml-auto rounded-full bg-sidebar-primary px-2 py-0.5 font-mono text-[11px] text-sidebar-primary-foreground pop ring-2 ring-sidebar" data-testid="badge-due-count">{dueCount}</span>
             )}
           </Link>
         );
@@ -79,7 +80,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="grain min-h-[100dvh] bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar p-5 md:flex">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-[hsl(var(--lime))] focus:px-4 focus:py-2 focus:font-semibold focus:text-[hsl(var(--forest))]">Skip to content</a>
+      <aside className="fixed inset-y-3 left-3 z-30 hidden w-60 flex-col overflow-hidden rounded-[1.75rem] bg-sidebar p-5 md:flex">
         <div className="lattice pointer-events-none absolute inset-0 opacity-40" />
         <div className="relative mb-8 px-1"><Link href="/dashboard"><Wordmark light /></Link></div>
         <div className="relative flex flex-1 flex-col">{nav}{footer}</div>
@@ -87,15 +89,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/85 px-4 py-3 backdrop-blur md:hidden">
         <Link href="/dashboard"><Wordmark /></Link>
-        <button onClick={() => setOpen(true)} className="press rounded-lg p-2" aria-label="Open menu" data-testid="button-open-menu"><Menu className="h-5 w-5" /></button>
+        <button onClick={() => setOpen(true)} className="press rounded-full bg-[hsl(var(--forest))] p-2.5 text-[hsl(var(--cream))]" aria-expanded={open} aria-label="Open menu" data-testid="button-open-menu"><Menu className="h-5 w-5" /></button>
       </div>
       {open && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="absolute inset-0 bg-[hsl(var(--ink)/0.5)] animate-in fade-in" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar p-5 animate-in slide-in-from-left duration-300">
             <div className="mb-8 flex items-center justify-between">
               <Wordmark light />
-              <button onClick={() => setOpen(false)} className="text-sidebar-foreground" aria-label="Close menu"><X className="h-5 w-5" /></button>
+              <button onClick={() => setOpen(false)} className="rounded-full p-2 text-sidebar-foreground hover:bg-sidebar-accent" aria-label="Close menu" data-testid="button-close-menu"><X className="h-5 w-5" /></button>
             </div>
             {nav}
             {footer}
@@ -103,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main className="md:pl-64">
+      <main id="main" tabIndex={-1} className="md:pl-[16.5rem] focus:outline-none">
         <div className="mx-auto max-w-6xl px-4 py-8 md:px-10 md:py-12">{children}</div>
       </main>
     </div>

@@ -3,25 +3,17 @@ import { AlertTriangle, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-export function LogoMark({ className }: { className?: string }) {
+export function LogoMark({ className, light = false }: { className?: string; light?: boolean }) {
   return (
-    <svg viewBox="0 0 64 64" className={cn('h-8 w-8', className)} aria-hidden>
-      <rect width="64" height="64" rx="16" fill="hsl(199 52% 15%)" />
-      <g transform="translate(32 32)" fill="none" stroke="hsl(34 88% 56%)" strokeWidth="2.4" strokeLinejoin="round">
-        <rect x="-14" y="-14" width="28" height="28" />
-        <rect x="-14" y="-14" width="28" height="28" transform="rotate(45)" />
-      </g>
-      <circle cx="32" cy="32" r="7.5" fill="hsl(40 38% 95%)" />
-      <circle cx="35" cy="30" r="6.2" fill="hsl(199 52% 15%)" />
-    </svg>
+    <img src={`${import.meta.env.BASE_URL}${light ? 'logo-light.png' : 'logo.png'}`} width={416} height={355} alt="" aria-hidden="true" className={cn('h-14 w-16 shrink-0 object-contain', className)} />
   );
 }
 
 export function Wordmark({ light }: { light?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <LogoMark />
-      <span className={cn('font-display text-xl font-semibold tracking-tight', light ? 'text-[hsl(40_35%_94%)]' : 'text-foreground')}>
+      <LogoMark light={light} />
+      <span className={cn('sr-only font-display text-lg font-semibold tracking-tight min-[480px]:not-sr-only', light ? 'text-[hsl(40_35%_94%)]' : 'text-foreground')}>
         Hifdh<span className="text-[hsl(var(--dawn))]">Circle</span>
       </span>
     </span>
@@ -47,7 +39,7 @@ export function PageHeader({ eyebrow, title, sub, actions }: { eyebrow: string; 
   return (
     <header className="rise mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
-        <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[hsl(26_70%_38%)]">{eyebrow}</p>
+        <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--forest-2))]">{eyebrow}</p>
         <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight md:text-5xl">{title}</h1>
         {sub && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{sub}</p>}
       </div>

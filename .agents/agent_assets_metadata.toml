@@ -1,0 +1,100 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "HJEQfCAAamCh_jBX3jGFR"
+uri = "file://docs/prd-audit.md"
+type = "text"
+title = "PRD audit and QA results"
+description = "Requirement-by-requirement coverage, completed checks and honest release gates."
+logical_id = "df8780a6-5448-4a8a-9dc7-a74c7983195f"
+content_hash = "sha256:18c4665c09709623c3c938e432a451641e3c69b1c5bb63aafadbec7f37e34611"
+size = 8738
+mtime_ms = 1796646329012
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/df8780a6-5448-4a8a-9dc7-a74c7983195f/7f01e488-a8b0-41da-84ba-8bf458f48969"
+storage_version_token = "1796646404856786"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "Vt8CmQuswI1ZazoZaTiTd"
+uri = "file://docs/demo-rehearsal.md"
+type = "text"
+title = "3:40 hackathon demo script"
+description = "A timed demonstration within the four-minute submission limit."
+logical_id = "199a49b3-7ffd-4521-9c17-8a98a45ffc8d"
+content_hash = "sha256:3a10c49596f3ca8666606c04c2024d39743d9696449e696c4f21474bc9bcd943"
+size = 4533
+mtime_ms = 1796645444060
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/199a49b3-7ffd-4521-9c17-8a98a45ffc8d/2c5231e9-60c1-4501-aaa5-1f1a2840e265"
+storage_version_token = "1796646405430763"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "HexdRkyGrb-Y6AqAPIJ0V"
+uri = "file://docs/submission-notes.md"
+type = "text"
+title = "Buildathon submission notes"
+description = "Product pitch, tools, judge sign-in guidance and submission checklist."
+logical_id = "9eb4e93a-1a89-4b26-b2b9-bf2a25476dc1"
+content_hash = "sha256:c596447d3b2eb62552f40e0bdb8fbcd490b2582dc1387cad23901f34175500ec"
+size = 4275
+mtime_ms = 1796645587812
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/9eb4e93a-1a89-4b26-b2b9-bf2a25476dc1/a867a64d-5ad6-4ceb-a261-87c50d5c17c5"
+storage_version_token = "1796646406031773"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "u6RrYli9I7tAsUgKe6gaz"
+uri = "file://artifacts/hifdhcircle/public/logo.png"
+type = "image"
+title = "HifdhCircle transparent logo"
+description = "Your original calligraphy with a transparent background, recoloured in forest green and lime."
+logical_id = "2b2c966d-5984-4598-b97b-3f98b104638e"
+content_hash = "sha256:928962428b8892d9142da4ff250a7572d937ed3843758cfb9ec5b9f458c81dcd"
+size = 21594
+mtime_ms = 1796646648640
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/2b2c966d-5984-4598-b97b-3f98b104638e/a5915af0-8bc6-42c2-ac21-aa8532f59c1b"
+storage_version_token = "1796646713039841"
+content_type = "image/png"
+
+[[outputs]]
+id = "Ce9LYqRFy1ngWoYQATlPQ"
+uri = "file://artifacts/hifdhcircle/public/favicon.png"
+type = "image"
+title = "HifdhCircle favicon"
+description = "Matching browser icon made from your supplied logo."
+logical_id = "387eaf46-684c-4853-aecc-92b5baad2fc7"
+content_hash = "sha256:39b483eb4199b9c69960ea413b453202553456e8a4e5e548df1041146d36ffc1"
+size = 48508
+mtime_ms = 1796646649379
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/387eaf46-684c-4853-aecc-92b5baad2fc7/f92f1a1f-e331-4c5f-83a4-d11d8e4b75ee"
+storage_version_token = "1796646713624635"
+content_type = "image/png"
+
+[[outputs]]
+id = "6NBsL1woYdPkjNDcvQt_y"
+uri = "file://artifacts/hifdhcircle/public/images/social-preview.png"
+type = "image"
+title = "HifdhCircle social sharing card"
+description = "Branded 1200×630 preview image for Open Graph and Twitter cards."
+logical_id = "bdda349e-cf19-4093-8c14-0e1bd172a838"
+content_hash = "sha256:6c0bf16350db09d2b9a6d742cde7d7951b7742bc7b71a6bc024dff9cbc291f51"
+size = 106381
+mtime_ms = 1796647179340
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/bdda349e-cf19-4093-8c14-0e1bd172a838/1bb2c503-f6f3-44f4-bd5c-b77a4dca35b5"
+storage_version_token = "1796647345327449"
+content_type = "image/png"
+
+[[outputs]]
+id = "uzAlPqtOEIgUVMftxT-Oe"
+uri = "file://docs/seo.md"
+type = "text"
+title = "SEO implementation and launch checklist"
+description = "Completed SEO work, verification commands and live-domain activation steps."
+logical_id = "79bd3e7c-6493-4254-885a-2418700f0907"
+content_hash = "sha256:493ccdccbfdb2420dc9cceca9aae6f367267c8e870a934d9082a88d6108f1c02"
+size = 4384
+mtime_ms = 1796647164744
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/79bd3e7c-6493-4254-885a-2418700f0907/39b726af-e817-4159-a6a4-ebd8bd9d59a4"
+storage_version_token = "1796647345880747"
+content_type = "text/markdown"

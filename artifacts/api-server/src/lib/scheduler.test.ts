@@ -13,6 +13,15 @@ test("planner rejects impossible dates and empty schedules", () => {
   assert.throws(() => generateTasks(5, 1, 2, "2026-12-07", [1]));
   assert.throws(() => generateTasks(1, 5, 2, "2026-12-07", []));
 });
+test("completion deadlines respect study days without changing the chosen daily target", () => {
+  const tasks = generateTasks(1, 30, 3, "2026-12-07", [1, 3, 5], "2026-12-28");
+  assert.equal(tasks.at(-1)!.date, "2026-12-28");
+  assert.equal(tasks.length, 10);
+  assert.throws(() => generateTasks(1, 30, 3, "2026-12-07", [1, 3, 5], "2026-12-27"), /after your target/);
+  assert.throws(() => generateTasks(1, 30, 3, "2026-12-07", [1], "2027-02-30"), /valid completion date/);
+  assert.throws(() => generateTasks(1, 30, 3, "2026-12-07", [1], ""), /valid completion date/);
+  assert.equal(generateTasks(1, 30, 3, "2026-12-07", [1, 3, 5], null).length, 10);
+});
 test("strong advances cycle while weak retains cycle and prioritises tomorrow", () => {
   const now = new Date("2026-12-07T23:30:00Z");
   const strong = nextReview("strong", 2, [0, 1, 3, 7, 14, 30], "Africa/Lagos", now);

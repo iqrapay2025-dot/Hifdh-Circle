@@ -10,4 +10,5 @@ export interface ReviewInput {
   outcome: ReviewInputOutcome;
   /** @maxLength 1000 */
   note?: string;
+  expectedDueAt?: string;
 }

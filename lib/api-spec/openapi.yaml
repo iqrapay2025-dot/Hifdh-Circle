@@ -167,6 +167,71 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Passage" }
+  /feedback:
+    get:
+      operationId: getFeedbackShares
+      responses:
+        "200":
+          description: Own and explicitly shared feedback passages
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FeedbackShare" }
+    post:
+      operationId: createFeedbackShare
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FeedbackShareInput" }
+      responses:
+        "201":
+          description: Passage shared; invite code is returned only once
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedbackInvitation" }
+  /feedback/join:
+    post:
+      operationId: acceptFeedbackInvite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FeedbackInviteInput" }
+      responses:
+        "200":
+          description: Accepted a single-reviewer invitation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedbackShare" }
+  /feedback/{id}/revoke:
+    post:
+      operationId: revokeFeedbackShare
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Reviewer access removed immediately
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedbackShare" }
+  /feedback/{id}/comments:
+    post:
+      operationId: addTeacherFeedback
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeacherCommentInput" }
+      responses:
+        "201":
+          description: Private reviewer comment saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedbackShare" }
   /reports:
     post:
       operationId: createReport
@@ -183,6 +248,55 @@ paths:
               schema: { $ref: "#/components/schemas/HealthStatus" }
 components:
   schemas:
+    FeedbackShareInput:
+      type: object
+      required: [revisionId]
+      properties:
+        revisionId: { type: string, minLength: 1 }
+        message: { type: string, maxLength: 1000 }
+    FeedbackInviteInput:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 16, maxLength: 32 }
+    TeacherCommentInput:
+      type: object
+      required: [comment]
+      properties:
+        comment: { type: string, minLength: 3, maxLength: 2000 }
+    TeacherComment:
+      type: object
+      required: [id, authorName, comment, createdAt]
+      properties:
+        id: { type: string }
+        authorName: { type: string }
+        comment: { type: string }
+        createdAt: { type: string }
+    FeedbackShare:
+      type: object
+      required: [id, owner, learnerName, reviewerName, surah, startAyah, endAyah, message, createdAt, inviteExpiresAt, revoked, accepted, comments]
+      properties:
+        id: { type: string }
+        owner: { type: boolean }
+        learnerName: { type: string }
+        reviewerName: { type: string }
+        surah: { type: integer }
+        startAyah: { type: integer }
+        endAyah: { type: integer }
+        message: { type: string }
+        createdAt: { type: string }
+        inviteExpiresAt: { type: string }
+        revoked: { type: boolean }
+        accepted: { type: boolean }
+        comments:
+          type: array
+          items: { $ref: "#/components/schemas/TeacherComment" }
+    FeedbackInvitation:
+      type: object
+      required: [share, code]
+      properties:
+        share: { $ref: "#/components/schemas/FeedbackShare" }
+        code: { type: string }
     CompletionInput:
       type: object
       required: [taskId]
@@ -203,14 +317,15 @@ components:
         intervals: { type: array, items: { type: integer, minimum: 0, maximum: 365 }, minItems: 2 }
     PlanInput:
       type: object
-      required: [name, surah, startAyah, endAyah, dailyTarget, startDate, studyDays]
+      required: [surah, startAyah, endAyah, dailyTarget, startDate, studyDays]
       properties:
-        name: { type: string, minLength: 1, maxLength: 100 }
+        name: { type: string, maxLength: 100 }
         surah: { type: integer, minimum: 1, maximum: 114 }
         startAyah: { type: integer, minimum: 1 }
         endAyah: { type: integer, minimum: 1 }
         dailyTarget: { type: integer, minimum: 1, maximum: 100 }
         startDate: { type: string }
+        targetDate: { type: ["string", "null"] }
         studyDays: { type: array, items: { type: integer, minimum: 0, maximum: 6 }, minItems: 1 }
     PlanUpdate:
       type: object
@@ -218,13 +333,17 @@ components:
         name: { type: string, minLength: 1 }
         status: { type: string, enum: [active, paused] }
         dailyTarget: { type: integer, minimum: 1, maximum: 100 }
+        startDate: { type: string }
+        studyDays: { type: array, items: { type: integer, minimum: 0, maximum: 6 }, minItems: 1 }
+        targetDate: { type: ["string", "null"] }
     Plan:
       allOf:
         - { $ref: "#/components/schemas/PlanInput" }
         - type: object
-          required: [id, status, completedAyahs, tasks]
+          required: [id, name, status, completedAyahs, tasks]
           properties:
             id: { type: string }
+            name: { type: string }
             status: { type: string }
             completedAyahs: { type: integer }
             tasks:
@@ -257,6 +376,7 @@ components:
       properties:
         outcome: { type: string, enum: [strong, needs_practice, weak] }
         note: { type: string, maxLength: 1000 }
+        expectedDueAt: { type: string }
     Review:
       type: object
       required: [id, surah, startAyah, endAyah, outcome, completedAt]
@@ -267,6 +387,7 @@ components:
         endAyah: { type: integer }
         outcome: { type: string }
         completedAt: { type: string }
+        note: { type: string }
     CircleInput:
       type: object
       required: [name, description, goal, weeklyTarget]

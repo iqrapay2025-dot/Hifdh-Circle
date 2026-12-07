@@ -27,8 +27,10 @@ export default function Settings() {
             <Button variant="outline" className="press mt-5 w-full" onClick={() => signOut({ redirectUrl: basePath || '/' })} data-testid="button-logout"><LogOut className="mr-2 h-4 w-4" /> Sign out</Button>
           </Panel>
           <Panel>
-            <PanelTitle>Coming later</PanelTitle>
-            <p className="text-sm text-muted-foreground">Teacher feedback and recitation recording are planned but not available yet.</p>
+            <PanelTitle>Teacher feedback</PanelTitle>
+            <p className="text-sm text-muted-foreground">Share one memorised passage at a time with someone you trust using a single-use code, and receive written comments. Only the surah and ayah range, your display name and any message you write are shared. You can revoke access at any time.</p>
+            <Link href="/feedback" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline" data-testid="link-settings-feedback">Open teacher feedback</Link>
+            <p className="mt-4 text-xs text-muted-foreground">Personal recitation recording is not part of this version. There is no audio upload.</p>
             <div className="mt-4 flex gap-4 text-sm"><Link href="/privacy" className="text-primary hover:underline">Privacy</Link><Link href="/terms" className="text-primary hover:underline">Terms</Link></div>
           </Panel>
         </aside>

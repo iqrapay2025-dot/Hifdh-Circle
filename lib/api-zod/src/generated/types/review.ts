@@ -12,4 +12,5 @@ export interface Review {
   endAyah: number;
   outcome: string;
   completedAt: string;
+  note?: string;
 }

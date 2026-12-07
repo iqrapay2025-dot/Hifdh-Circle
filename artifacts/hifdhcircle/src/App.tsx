@@ -8,7 +8,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AppShell } from '@/components/app-shell';
-import { StarMotif } from '@/components/brand';
+import { StarMotif, Wordmark } from '@/components/brand';
 import NotFound from '@/pages/not-found';
 import Home from '@/pages/home';
 import Dashboard from '@/pages/dashboard';
@@ -20,6 +20,8 @@ import Progress from '@/pages/progress';
 import Circles from '@/pages/circles';
 import CircleDetail from '@/pages/circle-detail';
 import Settings from '@/pages/settings';
+import Feedback from '@/pages/feedback';
+import { PageMeta } from '@/hooks/use-page-meta';
 import Onboarding from '@/pages/onboarding';
 import { Privacy, Terms } from '@/pages/legal';
 
@@ -50,44 +52,44 @@ const clerkAppearance = {
   options: {
     logoPlacement: 'inside' as const,
     logoLinkUrl: basePath || '/',
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+    logoImageUrl: `${window.location.origin}${basePath}/logo.svg?v=calligraphy`,
   },
   variables: {
-    colorPrimary: 'hsl(196 58% 24%)',
-    colorForeground: 'hsl(200 45% 14%)',
-    colorMutedForeground: 'hsl(200 14% 38%)',
+    colorPrimary: 'hsl(158 42% 20%)',
+    colorForeground: 'hsl(158 38% 12%)',
+    colorMutedForeground: 'hsl(158 10% 36%)',
     colorDanger: 'hsl(4 62% 46%)',
-    colorBackground: 'hsl(42 45% 98%)',
-    colorInput: 'hsl(40 38% 96%)',
-    colorInputForeground: 'hsl(200 45% 14%)',
-    colorNeutral: 'hsl(200 45% 14%)',
+    colorBackground: 'hsl(60 25% 98.5%)',
+    colorInput: 'hsl(70 22% 95%)',
+    colorInputForeground: 'hsl(158 38% 12%)',
+    colorNeutral: 'hsl(158 38% 12%)',
     fontFamily: 'Manrope, ui-sans-serif, sans-serif',
-    borderRadius: '0.85rem',
+    borderRadius: '0.9rem',
   },
   elements: {
     rootBox: 'w-full flex justify-center',
-    cardBox: 'bg-[hsl(42_45%_98%)] rounded-3xl w-[440px] max-w-full overflow-hidden border border-[hsl(36_24%_86%)] shadow-xl',
+    cardBox: 'bg-[hsl(60_25%_98.5%)] rounded-3xl w-[440px] max-w-full overflow-hidden border border-[hsl(90_14%_86%)] shadow-xl',
     card: '!shadow-none !border-0 !bg-transparent !rounded-none',
     footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
-    headerTitle: 'font-[Fraunces] text-[1.7rem] font-medium text-[hsl(200_45%_14%)]',
-    headerSubtitle: 'text-[hsl(200_14%_38%)]',
-    socialButtonsBlockButtonText: 'text-[hsl(200_45%_14%)] font-semibold',
-    formFieldLabel: 'text-[hsl(200_45%_14%)] font-semibold',
-    footerActionLink: 'text-[hsl(26_70%_30%)] font-semibold',
-    footerActionText: 'text-[hsl(200_14%_38%)]',
-    dividerText: 'text-[hsl(200_14%_38%)]',
-    identityPreviewEditButton: 'text-[hsl(196_58%_24%)]',
-    formFieldSuccessText: 'text-[hsl(158_30%_32%)]',
-    alertText: 'text-[hsl(200_45%_14%)]',
-    logoBox: 'h-12 justify-center',
-    logoImage: 'h-12 w-12',
-    socialButtonsBlockButton: 'border border-[hsl(36_22%_84%)] bg-[hsl(40_38%_96%)]',
-    formButtonPrimary: 'bg-[hsl(196_58%_24%)] text-[hsl(40_45%_97%)] rounded-full h-11 shadow-none',
-    formFieldInput: 'bg-[hsl(40_38%_96%)] border-[hsl(36_20%_80%)] text-[hsl(200_45%_14%)] h-11',
+    headerTitle: 'font-[Bricolage_Grotesque] text-[1.7rem] font-medium text-[hsl(158_38%_12%)]',
+    headerSubtitle: 'text-[hsl(158_10%_36%)]',
+    socialButtonsBlockButtonText: 'text-[hsl(158_38%_12%)] font-semibold',
+    formFieldLabel: 'text-[hsl(158_38%_12%)] font-semibold',
+    footerActionLink: 'text-[hsl(158_40%_24%)] font-semibold',
+    footerActionText: 'text-[hsl(158_10%_36%)]',
+    dividerText: 'text-[hsl(158_10%_36%)]',
+    identityPreviewEditButton: 'text-[hsl(158_42%_20%)]',
+    formFieldSuccessText: 'text-[hsl(158_40%_28%)]',
+    alertText: 'text-[hsl(158_38%_12%)]',
+    logoBox: 'h-20 justify-center',
+    logoImage: 'h-20 w-24 object-contain',
+    socialButtonsBlockButton: 'border border-[hsl(90_12%_84%)] bg-[hsl(70_22%_95%)]',
+    formButtonPrimary: 'bg-[hsl(158_42%_20%)] text-[hsl(78_82%_62%)] rounded-full h-11 shadow-none',
+    formFieldInput: 'bg-[hsl(70_22%_95%)] border-[hsl(90_12%_80%)] text-[hsl(158_38%_12%)] h-11',
     footerAction: 'justify-center',
-    dividerLine: 'bg-[hsl(36_22%_84%)]',
+    dividerLine: 'bg-[hsl(90_12%_84%)]',
     alert: 'bg-[hsl(4_62%_46%/0.08)] border-[hsl(4_62%_46%/0.3)]',
-    otpCodeFieldInput: 'border-[hsl(36_20%_80%)] text-[hsl(200_45%_14%)]',
+    otpCodeFieldInput: 'border-[hsl(90_12%_80%)] text-[hsl(158_38%_12%)]',
     formFieldRow: 'gap-3',
     main: 'gap-5',
   },
@@ -95,11 +97,21 @@ const clerkAppearance = {
 
 function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="grain relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-background px-4 py-10">
-      <div className="lattice-ink pointer-events-none absolute inset-0" />
-      <StarMotif className="spin-slow pointer-events-none absolute -left-40 -top-40 h-[32rem] w-[32rem] text-[hsl(var(--dawn)/0.35)]" />
-      <div className="relative w-full">{children}</div>
-      <p className="relative mt-6 text-center text-sm text-muted-foreground">Memorise together. Retain what you learn. · <Link href="/privacy" className="hover:underline">Privacy</Link> · <Link href="/terms" className="hover:underline">Terms</Link></p>
+    <div className="grain grid min-h-[100dvh] bg-background lg:grid-cols-[1fr_1.05fr]">
+      <aside className="relative hidden overflow-hidden bg-[hsl(var(--forest))] p-10 text-[hsl(var(--cream))] lg:flex lg:flex-col lg:justify-between">
+        <img src={`${basePath}/images/hero-study.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--forest))] via-[hsl(var(--forest)/0.6)] to-transparent" />
+        <Link href="/" className="relative"><Wordmark light /></Link>
+        <div className="relative max-w-md">
+          <p className="font-display text-4xl font-semibold leading-tight">Keeping a passage is the work. <span className="text-[hsl(var(--lime))]">We keep the rhythm.</span></p>
+          <p className="mt-4 text-sm text-[hsl(var(--cream)/0.7)]">Private by default. Shared only when you choose.</p>
+        </div>
+      </aside>
+      <div className="relative flex flex-col items-center justify-center px-4 py-10">
+        <StarMotif className="spin-slow pointer-events-none absolute -right-40 -top-40 h-[30rem] w-[30rem] text-[hsl(var(--lime)/0.35)]" />
+        <div className="relative w-full">{children}</div>
+        <p className="relative mt-6 text-center text-sm text-muted-foreground"><Link href="/" className="hover:underline">Home</Link> · <Link href="/privacy" className="hover:underline">Privacy</Link> · <Link href="/terms" className="hover:underline">Terms</Link></p>
+      </div>
     </div>
   );
 }
@@ -149,6 +161,7 @@ const PProgress = protect(Progress);
 const PCircles = protect(Circles);
 const PCircleDetail = protect(CircleDetail);
 const PSettings = protect(Settings);
+const PFeedback = protect(Feedback);
 const POnboarding = protect(Onboarding, false);
 
 function ClerkQueryClientCacheInvalidator() {
@@ -195,6 +208,7 @@ function ClerkProviderWithRoutes() {
       <QueryClientProvider client={queryClient}>
         <ClerkQueryClientCacheInvalidator />
         <TooltipProvider>
+          <PageMeta />
           <RoutedErrorBoundary>
             <Switch>
               <Route path="/" component={HomeRedirect} />
@@ -211,6 +225,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/progress" component={PProgress} />
               <Route path="/circles" component={PCircles} />
               <Route path="/circles/:id" component={PCircleDetail} />
+              <Route path="/feedback" component={PFeedback} />
               <Route path="/settings" component={PSettings} />
               <Route component={NotFound} />
             </Switch>

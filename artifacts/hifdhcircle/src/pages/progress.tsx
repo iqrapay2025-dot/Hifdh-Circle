@@ -1,25 +1,25 @@
 import { useMemo } from 'react';
 import { Link } from 'wouter';
-import { format, subDays } from 'date-fns';
 import { LineChart } from 'lucide-react';
 import { useGetLearning } from '@workspace/api-client-react';
 import { EmptyState, ErrorState, PageHeader, PageSkeleton, Panel, PanelTitle } from '@/components/brand';
-import { OUTCOME_META, surahLabel, useChapterMap } from '@/lib/hifdh';
+import { OUTCOME_META, addDaysKey, dayKeyIn, fmtDay, fmtInstant, safeTz, todayIn, surahLabel, useChapterMap } from '@/lib/hifdh';
 import { cn } from '@/lib/utils';
 
 export default function Progress() {
   const { data, isLoading, isError, refetch } = useGetLearning();
   const chapters = useChapterMap();
 
+  const tz = safeTz(data?.profile.timezone);
   const heat = useMemo(() => {
     const counts = new Map<string, number>();
-    (data?.activity ?? []).forEach((a) => counts.set(a.date.slice(0, 10), (counts.get(a.date.slice(0, 10)) ?? 0) + 1));
+    (data?.activity ?? []).forEach((a) => { const k = dayKeyIn(a.date, tz); counts.set(k, (counts.get(k) ?? 0) + 1); });
+    const today = todayIn(tz);
     return Array.from({ length: 84 }, (_, i) => {
-      const d = subDays(new Date(), 83 - i);
-      const key = format(d, 'yyyy-MM-dd');
-      return { key, d, n: counts.get(key) ?? 0 };
+      const key = addDaysKey(today, -(83 - i));
+      return { key, n: counts.get(key) ?? 0 };
     });
-  }, [data?.activity]);
+  }, [data?.activity, tz]);
 
   if (isLoading) return <PageSkeleton />;
   if (isError || !data) return <ErrorState onRetry={() => refetch()} />;
@@ -46,10 +46,26 @@ export default function Progress() {
           </div>
 
           <Panel>
+            <PanelTitle>Learning milestones</PanelTitle>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {[
+                { label: 'Created your first plan', reached: data.plans.length > 0 },
+                { label: 'Memorised your first portion', reached: data.memorisedAyahs > 0 },
+                { label: 'Recorded your first revision', reached: totalReviews > 0 },
+                { label: 'Joined a private circle', reached: data.circles.length > 0 },
+              ].map(milestone => (
+                <li key={milestone.label} className="flex items-center justify-between gap-3 rounded-xl bg-muted px-4 py-3 text-sm">
+                  <span>{milestone.label}</span>
+                  <span className={cn('shrink-0 rounded-full px-2 py-1 text-xs font-semibold', milestone.reached ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}>{milestone.reached ? 'Reached' : 'Not yet'}</span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+          <Panel>
             <PanelTitle aside={<span className="font-mono text-xs text-muted-foreground">last 12 weeks</span>}>Study days</PanelTitle>
             <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto pb-1" style={{ gridAutoColumns: 'minmax(14px,1fr)' }}>
               {heat.map((c) => (
-                <div key={c.key} title={`${format(c.d, 'd MMM')}: ${c.n} activit${c.n === 1 ? 'y' : 'ies'}`}
+                <div key={c.key} title={`${fmtDay(c.key, tz)}: ${c.n} activit${c.n === 1 ? 'y' : 'ies'}`}
                   className={cn('aspect-square rounded-[3px] transition-transform hover:scale-125', c.n === 0 ? 'bg-muted' : c.n === 1 ? 'bg-[hsl(var(--dawn)/0.4)]' : c.n < 4 ? 'bg-[hsl(var(--dawn)/0.7)]' : 'bg-[hsl(var(--dawn))]')} />
               ))}
             </div>
@@ -92,12 +108,26 @@ export default function Progress() {
             </Panel>
           </div>
 
+          {data.reviews.some((r) => r.note) && (
+            <Panel>
+              <PanelTitle aside={<span className="font-mono text-xs text-muted-foreground">only you can see these</span>}>Your private review notes</PanelTitle>
+              <ol className="divide-y divide-border">
+                {data.reviews.filter((r) => r.note).map((r) => (
+                  <li key={r.id} className="py-3 text-sm" data-testid={`row-note-${r.id}`}>
+                    <div className="flex justify-between gap-4"><span className="font-semibold">{surahLabel(chapters, r.surah)} <span className="font-normal text-muted-foreground">{r.startAyah}&ndash;{r.endAyah}</span></span><span className="shrink-0 font-mono text-xs text-muted-foreground">{fmtDay(r.completedAt, tz)}</span></div>
+                    <p className="mt-1 whitespace-pre-wrap text-muted-foreground"><span className="mr-1.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider">Private</span>{r.note}</p>
+                  </li>
+                ))}
+              </ol>
+            </Panel>
+          )}
+
           <Panel>
             <PanelTitle>History</PanelTitle>
             {data.activity.length === 0 ? <p className="text-sm text-muted-foreground">Nothing recorded yet.</p> : (
               <ol className="divide-y divide-border">
                 {data.activity.map((a) => (
-                  <li key={a.id} className="flex justify-between gap-4 py-2.5 text-sm"><span>{a.title}</span><span className="shrink-0 font-mono text-xs text-muted-foreground">{format(new Date(a.date), 'd MMM yyyy, HH:mm')}</span></li>
+                  <li key={a.id} className="flex justify-between gap-4 py-2.5 text-sm"><span>{a.title}</span><span className="shrink-0 font-mono text-xs text-muted-foreground">{fmtInstant(a.date, tz, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></li>
                 ))}
               </ol>
             )}

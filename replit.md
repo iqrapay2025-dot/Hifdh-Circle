@@ -4,9 +4,10 @@ A responsive Qur’an memorisation companion focused on personal Hifdh, transpar
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (managed workflow supplies `PORT`, currently 8080)
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
+- `pnpm run build` — typecheck + build all packages; artifact builds require their managed `PORT` and `BASE_PATH`
+- `PORT=21765 BASE_PATH=/ pnpm --filter @workspace/hifdhcircle run build` — standalone frontend production-build check
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
@@ -18,7 +19,7 @@ A responsive Qur’an memorisation companion focused on personal Hifdh, transpar
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Build: esbuild for the API, Vite for the web app
 
 ## Where things live
 
@@ -39,13 +40,24 @@ The public homepage leads into managed Clerk sign-in and onboarding. Learners cr
 - Text comes live from quran.ai MCP, Uthmani Hafs; translation is Abdel Haleem. Chapter metadata comes from QUL and Alafasy audio resources from Quran.com. Source text is never edited or stored in the database.
 - QUL integration uses the verified live `/api/v1/chapters` endpoint, with one-hour in-memory metadata caching. Its base `/api/v1` returns 404 and its public documentation still describes the broader API as coming soon; do not infer endpoint availability from either alone.
 - Review defaults are adjustable study aids, not religious or universal pedagogical claims.
-- Recordings and consent-based teacher feedback are deferred. Reports are stored for manual operator review, without automated notification.
+- Personal recordings are deferred. Teacher feedback uses explicit single-passage, single-reviewer invitations with learner-controlled revocation; it never shares private notes or complete learning history. Reports are stored for manual operator review, without automated notification.
 - Database row-level security policies exist as defence in depth. The server uses the database owner, so explicit authenticated ownership/membership checks remain essential.
 - Legal pages describe the initial version; operator contact and a fuller data-deletion/support process must be established before a public release.
+- Keep the existing React/Vite, Express, Clerk and PostgreSQL stack: the PRD's alternative stack is a recommendation, not an instruction to replace this project's database.
+- PRD audit and verification evidence: `docs/prd-audit.md`. The under-four-minute demo and submission notes are in `docs/demo-rehearsal.md` and `docs/submission-notes.md`.
+- SEO launch policy: keep previews and unconfigured builds noindex. Activate public indexing only after obtaining the verified production origin; never substitute a development domain. See `docs/seo.md`.
+
+## Buildathon submission constraints
+
+- The supplied guide scores usefulness, reliability, demo clarity and creativity.
+- Submit a live link, self-service judge sign-in instructions, a YouTube demo of at most four minutes, short product notes and a tool disclosure.
+- The portal shows build week from 7 December 2026 06:00 to 14 December 2026 05:59; its timezone was not specified in the copied guide. Do not guess a local conversion.
+- The user said 7 December 2026 is day one. Do not let optional recording or out-of-scope AI grading displace the core retention demo.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Use the user's supplied Hifdh Circle calligraphy as the brand logo and favicon, without its paper background, recoloured to the website palette.
+- Preserve the supplied calligraphy rather than generatively redrawing the lettering. Use the light variant on forest backgrounds so the artwork remains readable.
 
 ## Gotchas
 
