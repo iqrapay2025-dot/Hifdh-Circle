@@ -1,0 +1,16 @@
+---
+name: Product scope and trust
+description: HifdhCircle’s product direction and content integrity constraints from the supplied PRD.
+---
+
+HifdhCircle serves individual learners and small, trusted memorisation circles. Its differentiation is the connected retention workflow, not being a general-purpose reader or school-management system.
+
+**Why:** The user supplied a retention-centred PRD and asked to build the website from it.
+
+**How to apply:** Keep new memorisation distinct from revision outcomes, prioritise weak portions without erasing memorised status, and preserve review history. Circles remain private with explicit progress-sharing consent.
+
+Never generate, paraphrase, normalise, or manually substitute Qur’anic Arabic. If source retrieval fails, display an error rather than reconstructed text.
+
+**Why:** The PRD makes Qur’anic text integrity a release blocker.
+
+**How to apply:** Preserve exact source text and identifiers, separate learning data from content, and verify representative source responses when changing the reader or its adapters.

@@ -1,0 +1,50 @@
+import { randomUUID } from "node:crypto";
+
+export function localDate(date: Date, timezone: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+export function addDays(day: string, count: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + count);
+  return d.toISOString().slice(0, 10);
+}
+
+export function atLocalNine(day: string, timezone: string): string {
+  let date = new Date(`${day}T09:00:00Z`);
+  for (let i = 0; i < 3; i++) {
+    const parts = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date);
+    const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
+    const rendered = Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00Z`);
+    date = new Date(date.getTime() + Date.parse(`${day}T09:00:00Z`) - rendered);
+  }
+  return date.toISOString();
+}
+
+export function generateTasks(startAyah: number, endAyah: number, target: number, startDate: string, studyDays: number[]) {
+  if (!studyDays.length || studyDays.some(x => !Number.isInteger(x) || x < 0 || x > 6)) throw new Error("Choose valid study days");
+  if (!Number.isInteger(target) || target < 1 || endAyah < startAyah) throw new Error("Invalid passage or daily target");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || Number.isNaN(Date.parse(`${startDate}T12:00:00Z`)) || new Date(`${startDate}T12:00:00Z`).toISOString().slice(0, 10) !== startDate) throw new Error("Choose a valid start date");
+  const tasks = [];
+  let date = startDate;
+  for (let ayah = startAyah; ayah <= endAyah;) {
+    if (studyDays.includes(new Date(`${date}T12:00:00Z`).getUTCDay())) {
+      const end = Math.min(endAyah, ayah + target - 1);
+      tasks.push({ id: randomUUID(), date, startAyah: ayah, endAyah: end, completed: false });
+      ayah = end + 1;
+    }
+    date = addDays(date, 1);
+  }
+  return tasks;
+}
+
+export function nextReview(outcome: "strong" | "needs_practice" | "weak", cycle: number, intervals: number[], timezone: string, now = new Date()) {
+  const nextCycle = outcome === "strong" ? Math.min(cycle + 1, intervals.length - 1) : cycle;
+  const days = outcome === "strong" ? Math.max(1, intervals[nextCycle] ?? 30) : 1;
+  return {
+    cycle: nextCycle,
+    dueAt: atLocalNine(addDays(localDate(now, timezone), days), timezone),
+    priority: outcome === "weak" ? "high" : outcome === "needs_practice" ? "medium" : "normal",
+    lastOutcome: outcome,
+  };
+}

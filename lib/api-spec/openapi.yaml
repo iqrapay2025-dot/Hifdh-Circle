@@ -1,0 +1,363 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 1.0.0
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+  /learning:
+    get:
+      operationId: getLearning
+      responses:
+        "200":
+          description: Personal learning data
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Learning" }
+  /profile:
+    patch:
+      operationId: updateProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileInput" }
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProfileInput" }
+  /plans:
+    post:
+      operationId: createPlan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanInput" }
+      responses:
+        "201":
+          description: Created plan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Plan" }
+  /plans/{id}:
+    patch:
+      operationId: updatePlan
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Plan" }
+  /plans/{id}/complete:
+    post:
+      operationId: completeMemorisation
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CompletionInput" }
+      responses:
+        "200":
+          description: Completed next task and scheduled revision
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Plan" }
+  /revisions/{id}/review:
+    post:
+      operationId: reviewRevision
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReviewInput" }
+      responses:
+        "200":
+          description: Next revision
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Revision" }
+  /circles:
+    post:
+      operationId: createCircle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Circle" }
+  /circles/join:
+    post:
+      operationId: joinCircle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InviteInput" }
+      responses:
+        "200":
+          description: Joined
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Circle" }
+  /circles/{id}:
+    patch:
+      operationId: updateCircle
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CircleUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Circle" }
+  /quran/chapters:
+    get:
+      operationId: getChapters
+      responses:
+        "200":
+          description: Quran chapter metadata
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Chapter" }
+  /quran/passage:
+    get:
+      operationId: getPassage
+      parameters:
+        - { name: surah, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 114 } }
+        - { name: from, in: query, required: true, schema: { type: integer, minimum: 1 } }
+        - { name: to, in: query, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Unaltered source passage
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Passage" }
+  /reports:
+    post:
+      operationId: createReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReportInput" }
+      responses:
+        "201":
+          description: Report received
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+components:
+  schemas:
+    CompletionInput:
+      type: object
+      required: [taskId]
+      properties:
+        taskId: { type: string, minLength: 1 }
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    ProfileInput:
+      type: object
+      required: [displayName, timezone, studyDays, intervals]
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 60 }
+        timezone: { type: string }
+        studyDays: { type: array, items: { type: integer, minimum: 0, maximum: 6 }, minItems: 1 }
+        intervals: { type: array, items: { type: integer, minimum: 0, maximum: 365 }, minItems: 2 }
+    PlanInput:
+      type: object
+      required: [name, surah, startAyah, endAyah, dailyTarget, startDate, studyDays]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        surah: { type: integer, minimum: 1, maximum: 114 }
+        startAyah: { type: integer, minimum: 1 }
+        endAyah: { type: integer, minimum: 1 }
+        dailyTarget: { type: integer, minimum: 1, maximum: 100 }
+        startDate: { type: string }
+        studyDays: { type: array, items: { type: integer, minimum: 0, maximum: 6 }, minItems: 1 }
+    PlanUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        status: { type: string, enum: [active, paused] }
+        dailyTarget: { type: integer, minimum: 1, maximum: 100 }
+    Plan:
+      allOf:
+        - { $ref: "#/components/schemas/PlanInput" }
+        - type: object
+          required: [id, status, completedAyahs, tasks]
+          properties:
+            id: { type: string }
+            status: { type: string }
+            completedAyahs: { type: integer }
+            tasks:
+              type: array
+              items: { $ref: "#/components/schemas/PlanTask" }
+    PlanTask:
+      type: object
+      required: [id, date, startAyah, endAyah, completed]
+      properties:
+        id: { type: string }
+        date: { type: string }
+        startAyah: { type: integer }
+        endAyah: { type: integer }
+        completed: { type: boolean }
+    Revision:
+      type: object
+      required: [id, surah, startAyah, endAyah, dueAt, priority, cycle, lastOutcome]
+      properties:
+        id: { type: string }
+        surah: { type: integer }
+        startAyah: { type: integer }
+        endAyah: { type: integer }
+        dueAt: { type: string }
+        priority: { type: string }
+        cycle: { type: integer }
+        lastOutcome: { type: string }
+    ReviewInput:
+      type: object
+      required: [outcome]
+      properties:
+        outcome: { type: string, enum: [strong, needs_practice, weak] }
+        note: { type: string, maxLength: 1000 }
+    Review:
+      type: object
+      required: [id, surah, startAyah, endAyah, outcome, completedAt]
+      properties:
+        id: { type: string }
+        surah: { type: integer }
+        startAyah: { type: integer }
+        endAyah: { type: integer }
+        outcome: { type: string }
+        completedAt: { type: string }
+    CircleInput:
+      type: object
+      required: [name, description, goal, weeklyTarget]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, maxLength: 500 }
+        goal: { type: string, maxLength: 200 }
+        weeklyTarget: { type: integer, minimum: 1, maximum: 1000 }
+    CircleUpdate:
+      type: object
+      properties:
+        goal: { type: string, maxLength: 200 }
+        weeklyTarget: { type: integer, minimum: 1, maximum: 1000 }
+        shareProgress: { type: boolean }
+        revokeInvite: { type: boolean }
+        removeMemberId: { type: string }
+    InviteInput:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 6, maxLength: 64 }
+    Circle:
+      allOf:
+        - { $ref: "#/components/schemas/CircleInput" }
+        - type: object
+          required: [id, owner, inviteCode, inviteExpiresAt, members, shareProgress]
+          properties:
+            id: { type: string }
+            owner: { type: boolean }
+            inviteCode: { type: string }
+            inviteExpiresAt: { type: string }
+            shareProgress: { type: boolean }
+            members:
+              type: array
+              items: { $ref: "#/components/schemas/Member" }
+    Member:
+      type: object
+      required: [id, displayName, role, sharing, memorisedAyahs, reviewsThisWeek]
+      properties:
+        id: { type: string }
+        displayName: { type: string }
+        role: { type: string }
+        sharing: { type: boolean }
+        memorisedAyahs: { type: integer }
+        reviewsThisWeek: { type: integer }
+    Learning:
+      type: object
+      required: [profile, plans, revisions, reviews, circles, memorisedAyahs, streak, activity]
+      properties:
+        profile: { $ref: "#/components/schemas/ProfileInput" }
+        plans: { type: array, items: { $ref: "#/components/schemas/Plan" } }
+        revisions: { type: array, items: { $ref: "#/components/schemas/Revision" } }
+        reviews: { type: array, items: { $ref: "#/components/schemas/Review" } }
+        circles: { type: array, items: { $ref: "#/components/schemas/Circle" } }
+        memorisedAyahs: { type: integer }
+        streak: { type: integer }
+        activity: { type: array, items: { $ref: "#/components/schemas/Activity" } }
+    Activity:
+      type: object
+      required: [id, title, date]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        date: { type: string }
+    Chapter:
+      type: object
+      required: [id, name, arabicName, versesCount, revelation]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        arabicName: { type: string }
+        versesCount: { type: integer }
+        revelation: { type: string }
+    Passage:
+      type: object
+      required: [source, script, verses]
+      properties:
+        source: { type: string }
+        script: { type: string }
+        verses: { type: array, items: { $ref: "#/components/schemas/Verse" } }
+    Verse:
+      type: object
+      required: [key, text, translation, audioUrl]
+      properties:
+        key: { type: string }
+        text: { type: string }
+        translation: { type: string }
+        audioUrl: { type: string }
+    ReportInput:
+      type: object
+      required: [reference, message]
+      properties:
+        reference: { type: string, maxLength: 100 }
+        message: { type: string, minLength: 5, maxLength: 2000 }

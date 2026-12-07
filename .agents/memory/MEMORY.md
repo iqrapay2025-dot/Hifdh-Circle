@@ -1,0 +1,1 @@
+- [Product scope and trust](product-trust.md) — retention-centred learning, private circles, and strict source-text integrity.
