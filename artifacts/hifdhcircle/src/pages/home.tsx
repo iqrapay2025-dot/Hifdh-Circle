@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'wouter';
-import { ArrowRight, ArrowUpRight, BookOpen, CalendarRange, ExternalLink, KeyRound, Lock, MessageSquareText, RefreshCcw, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bell, BookOpen, CalendarRange, ExternalLink, FileText, KeyRound, Lock, MessageSquareText, Mic, RefreshCcw, ShieldCheck, Users } from 'lucide-react';
 import { Wordmark } from '@/components/brand';
 import { cn } from '@/lib/utils';
 
@@ -35,6 +35,15 @@ const LOOP = [
 ];
 
 const PILLARS = ['Revision before new pages', 'Private by default', 'No leaderboards', 'Your teacher comes first', 'Exact source text', 'Your own rhythm'];
+
+const REVIEW_FEATURES = [
+  { icon: KeyRound, title: 'A private invitation', body: 'Unused codes expire after 7 days. You choose the reviewer; qualifications are not verified.' },
+  { icon: MessageSquareText, title: 'Notes for this passage', body: 'Notes on the shared passage are visible to you and its accepted assessor.' },
+  { icon: Mic, title: 'Optional audio or a session', body: 'Attach a recording to the passage or arrange a review session for later.' },
+  { icon: FileText, title: 'A weekly review you can keep', body: 'Assessors use only active shared passages. Drafts stay private until published; then you can print or save a PDF.' },
+  { icon: Bell, title: 'In-app notices', body: 'Assessors are notified when notes or audio arrive; learners when a review is published.' },
+  { icon: Lock, title: 'Your private history stays yours', body: 'Personal revision notes and full history stay private. Revoke assessor access at any time.' },
+];
 
 export default function Home() {
   return (
@@ -106,7 +115,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={240} className="flex flex-col justify-between rounded-[2rem] bg-card p-7 md:p-8">
             <div className="flex items-start justify-between"><Eyebrow>New</Eyebrow><ArrowUpRight className="h-5 w-5 text-[hsl(var(--forest-2))]" /></div>
-            <p className="mt-8 font-display text-3xl font-semibold leading-tight tracking-tight">Ask a teacher to listen to one passage.</p>
+            <p className="mt-8 font-display text-3xl font-semibold leading-tight tracking-tight">Share a passage with an assessor you trust.</p>
             <div className="img-zoom mt-8 overflow-hidden rounded-2xl"><img src={img('teacher-listening.jpg')} width={1024} height={1024} decoding="async" alt="A Muslim male teacher listening to an adult learner in hijab" className="aspect-[4/3] w-full object-cover" loading="lazy" /></div>
           </Reveal>
         </div>
@@ -202,13 +211,15 @@ export default function Home() {
         <div className="mx-auto grid overflow-hidden rounded-[2rem] bg-[hsl(var(--lime))] text-[hsl(var(--forest))] md:rounded-[2.5rem] lg:grid-cols-2">
           <div className="p-7 md:p-14">
             <Eyebrow>Teacher feedback</Eyebrow>
-            <h2 className="mt-5 font-display text-4xl font-semibold leading-tight tracking-tight md:text-5xl">One passage. One person you trust. Written comments.</h2>
-            <p className="mt-5 max-w-lg leading-relaxed text-[hsl(var(--forest)/0.8)]">Pick a passage you have memorised and create a single-use code. The person who accepts it sees only that surah and ayah range, your display name and any message you write. Never your notes, history, email or circles.</p>
+            <h2 className="mt-5 font-display text-4xl font-semibold leading-tight tracking-tight md:text-5xl">Share a passage. Get support at your pace.</h2>
+            <p className="mt-5 max-w-lg leading-relaxed text-[hsl(var(--forest)/0.8)]">Share one memorised passage with someone you trust. Add a note or optional recording, or arrange a review session. Your assessor can listen and respond when they have time.</p>
             <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-              {[[KeyRound, 'Single-use code, expires in 7 days if unused'], [MessageSquareText, 'Written comments, kept with the passage'], [ShieldCheck, 'Revoke access whenever you want'], [Lock, 'We do not verify reviewers; you choose them']].map(([Icon, t], i) => {
-                const I = Icon as typeof KeyRound;
-                return <li key={i} className="flex items-start gap-3 rounded-2xl bg-[hsl(var(--forest)/0.08)] p-3 text-sm font-semibold"><I className="mt-0.5 h-4 w-4 shrink-0" />{t as string}</li>;
-              })}
+              {REVIEW_FEATURES.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="flex items-start gap-3 rounded-2xl bg-[hsl(var(--forest)/0.08)] p-3">
+                  <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span><span className="block text-sm font-semibold">{title}</span><span className="mt-1 block text-xs leading-relaxed text-[hsl(var(--forest)/0.76)]">{body}</span></span>
+                </li>
+              ))}
             </ul>
           </div>
           <div className="img-zoom relative min-h-[320px] overflow-hidden">
@@ -225,10 +236,10 @@ export default function Home() {
             <h2 className="font-display text-3xl font-semibold tracking-tight">Where the text comes from</h2>
             <div className="mt-5 grid gap-4 text-sm md:grid-cols-3">
               <div className="rounded-2xl bg-muted p-4"><p className="font-semibold">Arabic text and translation</p><p className="mt-1 text-muted-foreground">From the quran.ai MCP service (Quran Foundation source), displayed exactly as returned, read-only. Translation by M. A. S. Abdel Haleem.</p></div>
-              <div className="rounded-2xl bg-muted p-4"><p className="font-semibold">Recitation audio</p><p className="mt-1 text-muted-foreground">Played directly from Quran.com. Recitation by Mishary Rashid Alafasy.</p></div>
+              <div className="rounded-2xl bg-muted p-4"><p className="font-semibold">Recitation audio</p><p className="mt-1 text-muted-foreground">Streams from Quran.com. Choose an available reciter in the reader; the selected reciter is credited there.</p></div>
               <div className="rounded-2xl bg-muted p-4"><p className="font-semibold">Chapter metadata</p><p className="mt-1 text-muted-foreground">Surah names and verse counts from the Quranic Universal Library (QUL). Chapter metadata only.</p></div>
             </div>
-            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">HifdhCircle never types, edits or generates Qur&rsquo;an text. Every passage in the reader has a report action. Personal recitation recording is not part of this version.</p>
+            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">HifdhCircle never types, edits or generates Qur&rsquo;an text. Every passage in the reader has a report action. Learners may choose to attach an audio file to a shared passage; the app does not record through the microphone or transcribe uploads.</p>
             <a href="https://qul.tarteel.ai/" target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[hsl(var(--forest-2))] underline-offset-4 hover:underline" data-testid="link-qul">About QUL <ExternalLink className="h-3.5 w-3.5" /></a>
           </div>
         </Reveal>

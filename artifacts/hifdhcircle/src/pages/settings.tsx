@@ -28,9 +28,8 @@ export default function Settings() {
           </Panel>
           <Panel>
             <PanelTitle>Teacher feedback</PanelTitle>
-            <p className="text-sm text-muted-foreground">Share one memorised passage at a time with someone you trust using a single-use code, and receive written comments. Only the surah and ayah range, your display name and any message you write are shared. You can revoke access at any time.</p>
+            <p className="text-sm text-muted-foreground">Share one memorised passage at a time with someone you trust. An accepted assessor can see that passage and any note, recording or message you attach—not your private revision notes or full history. Weekly reviews use active shares only; you see one after it is published and can print or save it as a PDF. You can revoke access at any time.</p>
             <Link href="/feedback" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline" data-testid="link-settings-feedback">Open teacher feedback</Link>
-            <p className="mt-4 text-xs text-muted-foreground">Personal recitation recording is not part of this version. There is no audio upload.</p>
             <div className="mt-4 flex gap-4 text-sm"><Link href="/privacy" className="text-primary hover:underline">Privacy</Link><Link href="/terms" className="text-primary hover:underline">Terms</Link></div>
           </Panel>
         </aside>

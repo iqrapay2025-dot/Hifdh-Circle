@@ -3,7 +3,7 @@
 export const PUBLIC_SITE_URL = '';
 export const PUBLIC_PATHS = ['/', '/privacy', '/terms'] as const;
 export const HOME_TITLE = 'Quran Memorisation & Muraja’ah Planner | HifdhCircle';
-export const HOME_DESCRIPTION = 'Plan your Quran memorisation, keep a personalised Muraja’ah revision schedule, and learn with private circles and trusted teacher feedback. Start at your pace.';
+export const HOME_DESCRIPTION = 'Plan Quran memorisation, keep a Muraja’ah schedule, share selected passages with a trusted assessor, and get weekly reviews you can print or save as PDF.';
 export const IMAGE_ALT = 'HifdhCircle — Quran memorisation, consistent revision and private learning circles.';
 
 const ROUTES: Record<string, [string, string]> = {
