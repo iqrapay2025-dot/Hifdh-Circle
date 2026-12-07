@@ -82,13 +82,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="grain min-h-[100dvh] bg-background">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-[hsl(var(--lime))] focus:px-4 focus:py-2 focus:font-semibold focus:text-[hsl(var(--forest))]">Skip to content</a>
       <aside className="fixed inset-y-3 left-3 z-30 hidden w-60 flex-col overflow-hidden rounded-[1.75rem] bg-sidebar p-5 md:flex">
-        <div className="lattice pointer-events-none absolute inset-0 opacity-40" />
-        <div className="relative mb-8 px-1"><Link href="/dashboard"><Wordmark light /></Link></div>
+        <div className="relative mb-8 px-1"><Link href="/dashboard" aria-label="HifdhCircle home"><Wordmark light iconOnly /></Link></div>
         <div className="relative flex flex-1 flex-col">{nav}{footer}</div>
       </aside>
 
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/85 px-4 py-3 backdrop-blur md:hidden">
-        <Link href="/dashboard"><Wordmark /></Link>
+        <Link href="/dashboard" aria-label="HifdhCircle home"><Wordmark iconOnly /></Link>
         <button onClick={() => setOpen(true)} className="press rounded-full bg-[hsl(var(--forest))] p-2.5 text-[hsl(var(--cream))]" aria-expanded={open} aria-label="Open menu" data-testid="button-open-menu"><Menu className="h-5 w-5" /></button>
       </div>
       {open && (
@@ -96,7 +95,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="absolute inset-0 bg-[hsl(var(--ink)/0.5)] animate-in fade-in" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar p-5 animate-in slide-in-from-left duration-300">
             <div className="mb-8 flex items-center justify-between">
-              <Wordmark light />
+              <Wordmark light iconOnly />
               <button onClick={() => setOpen(false)} className="rounded-full p-2 text-sidebar-foreground hover:bg-sidebar-accent" aria-label="Close menu" data-testid="button-close-menu"><X className="h-5 w-5" /></button>
             </div>
             {nav}

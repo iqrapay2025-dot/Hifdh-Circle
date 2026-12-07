@@ -58,6 +58,7 @@ The public homepage leads into managed Clerk sign-in and onboarding. Learners cr
 
 - Use the user's supplied Hifdh Circle calligraphy as the brand logo and favicon, without its paper background, recoloured to the website palette.
 - Preserve the supplied calligraphy rather than generatively redrawing the lettering. Use the light variant on forest backgrounds so the artwork remains readable.
+- Use the user's supplied animated calligraphy as the loading indicator, recoloured to the brand palette with the paper background removed. Show it only while authentication or page data is loading, and use a still version when reduced motion is requested.
 
 ## Gotchas
 

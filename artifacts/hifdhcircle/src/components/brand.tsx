@@ -9,29 +9,47 @@ export function LogoMark({ className, light = false }: { className?: string; lig
   );
 }
 
-export function Wordmark({ light }: { light?: boolean }) {
+export function BrandLoader({ fullScreen = false, label = 'Loading your learning space' }: { fullScreen?: boolean; label?: string }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <LogoMark light={light} />
-      <span className={cn('sr-only font-display text-lg font-semibold tracking-tight min-[480px]:not-sr-only', light ? 'text-[hsl(40_35%_94%)]' : 'text-foreground')}>
-        Hifdh<span className="text-[hsl(var(--dawn))]">Circle</span>
-      </span>
-    </span>
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center text-center',
+        fullScreen ? 'min-h-[100dvh] bg-background' : 'min-h-[15rem] rounded-2xl bg-card/70 px-6 py-8',
+      )}
+      role="status"
+      aria-live="polite"
+      aria-label={label}
+      data-testid="brand-loader"
+    >
+      <img
+        src={`${import.meta.env.BASE_URL}images/hifdhcircle-loader.webp`}
+        width={240}
+        height={205}
+        alt=""
+        aria-hidden="true"
+        className="h-32 w-40 object-contain motion-reduce:hidden"
+      />
+      <img
+        src={`${import.meta.env.BASE_URL}images/hifdhcircle-loader.png`}
+        width={240}
+        height={205}
+        alt=""
+        aria-hidden="true"
+        className="hidden h-32 w-40 object-contain motion-reduce:block"
+      />
+      <span className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[hsl(var(--forest-2))]">{label}</span>
+    </div>
   );
 }
 
-export function StarMotif({ className }: { className?: string }) {
+export function Wordmark({ light, iconOnly = false }: { light?: boolean; iconOnly?: boolean }) {
   return (
-    <svg viewBox="-50 -50 100 100" className={className} aria-hidden>
-      <g fill="none" stroke="currentColor" strokeWidth="0.8">
-        <rect x="-30" y="-30" width="60" height="60" />
-        <rect x="-30" y="-30" width="60" height="60" transform="rotate(45)" />
-        <circle r="22" />
-        <circle r="44" strokeDasharray="1 3" />
-        <rect x="-18" y="-18" width="36" height="36" transform="rotate(22.5)" />
-        <rect x="-18" y="-18" width="36" height="36" transform="rotate(67.5)" />
-      </g>
-    </svg>
+    <span className="flex items-center gap-2.5" aria-label={iconOnly ? 'HifdhCircle' : undefined}>
+      <LogoMark light={light} />
+      <span className={cn(iconOnly ? 'sr-only' : 'sr-only font-display text-lg font-semibold tracking-tight min-[480px]:not-sr-only', light ? 'text-[hsl(40_35%_94%)]' : 'text-foreground')}>
+        Hifdh<span className="text-[hsl(var(--dawn))]">Circle</span>
+      </span>
+    </span>
   );
 }
 
@@ -51,7 +69,6 @@ export function PageHeader({ eyebrow, title, sub, actions }: { eyebrow: string; 
 export function EmptyState({ title, body, action, icon }: { title: string; body: string; action?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-dashed border-[hsl(var(--dawn)/0.45)] bg-[hsl(var(--dawn-soft)/0.35)] px-6 py-12 text-center">
-      <StarMotif className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 text-[hsl(var(--dawn)/0.35)] spin-slow" />
       <div className="relative mx-auto max-w-sm">
         {icon && <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-card text-primary shadow-sm">{icon}</div>}
         <h3 className="font-display text-2xl font-medium">{title}</h3>
@@ -81,15 +98,7 @@ export function SkeletonBlock({ className }: { className?: string }) {
 
 export function PageSkeleton() {
   return (
-    <div className="space-y-6">
-      <SkeletonBlock className="h-4 w-32" />
-      <SkeletonBlock className="h-12 w-2/3" />
-      <div className="grid gap-4 md:grid-cols-3">
-        <SkeletonBlock className="h-40 md:col-span-2" />
-        <SkeletonBlock className="h-40" />
-      </div>
-      <SkeletonBlock className="h-64" />
-    </div>
+    <BrandLoader label="Loading your learning data" />
   );
 }
 

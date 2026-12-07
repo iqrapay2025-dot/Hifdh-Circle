@@ -1,13 +1,11 @@
 import { useLocation } from 'wouter';
-import { Wordmark, StarMotif } from '@/components/brand';
+import { Wordmark } from '@/components/brand';
 import { ProfileForm } from '@/components/profile-form';
 
 export default function Onboarding() {
   const [, setLocation] = useLocation();
   return (
     <div className="grain relative min-h-[100dvh] overflow-hidden bg-background">
-      <div className="lattice-ink pointer-events-none absolute inset-0" />
-      <StarMotif className="spin-slow pointer-events-none absolute -right-32 -top-32 h-[28rem] w-[28rem] text-[hsl(var(--dawn)/0.35)]" />
       <div className="relative mx-auto max-w-2xl px-5 py-10 md:py-16">
         <Wordmark />
         <p className="rise mt-12 font-mono text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--forest-2))]">Welcome</p>

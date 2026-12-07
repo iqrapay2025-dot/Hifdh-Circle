@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { ArrowRight, ArrowUpRight, BookOpen, CalendarRange, ExternalLink, KeyRound, Lock, MessageSquareText, RefreshCcw, ShieldCheck, Users } from 'lucide-react';
-import { Wordmark, StarMotif } from '@/components/brand';
+import { Wordmark } from '@/components/brand';
 import { cn } from '@/lib/utils';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -47,7 +47,7 @@ export default function Home() {
           <img src={img('hero-study.jpg')} width={1024} height={1024} fetchPriority="high" decoding="async" alt="A learner sitting by a window with a closed book on a wooden stand, reciting quietly" className="absolute inset-0 h-full w-full object-cover object-[70%_center]" />
           <div className="absolute inset-0 bg-gradient-to-r from-[hsl(var(--forest)/0.95)] via-[hsl(var(--forest)/0.7)] to-[hsl(var(--forest)/0.1)]" />
           <header className="relative z-10 flex items-center justify-between px-5 py-5 md:px-10">
-            <Wordmark light />
+            <Wordmark light iconOnly />
             <nav className="flex items-center gap-1 md:gap-2" aria-label="Main">
               <a href="#how" className="hidden rounded-full px-4 py-2 text-sm text-[hsl(var(--cream)/0.8)] hover:text-[hsl(var(--cream))] md:inline">How it works</a>
               <a href="#circles" className="hidden rounded-full px-4 py-2 text-sm text-[hsl(var(--cream)/0.8)] hover:text-[hsl(var(--cream))] md:inline">Circles</a>
@@ -115,14 +115,13 @@ export default function Home() {
       {/* MARQUEE of commitments, not metrics */}
       <div className="overflow-hidden border-y border-border bg-card py-5" aria-hidden>
         <div className="marquee flex w-max gap-10 whitespace-nowrap font-display text-2xl font-semibold text-[hsl(var(--forest))]">
-          {[...PILLARS, ...PILLARS].map((p, i) => <span key={i} className="flex items-center gap-10">{p}<StarMotif className="h-6 w-6 text-[hsl(var(--lime))]" /></span>)}
+          {[...PILLARS, ...PILLARS].map((p, i) => <span key={i} className="flex items-center gap-10">{p}<span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--lime))]" aria-hidden="true" /></span>)}
         </div>
       </div>
 
       {/* LOOP: forest panel */}
       <section id="how" className="p-3 md:p-4">
         <div className="relative mx-auto overflow-hidden rounded-[2rem] bg-[hsl(var(--forest))] px-5 py-20 text-[hsl(var(--cream))] md:rounded-[2.5rem] md:px-10 md:py-28">
-          <div className="lattice pointer-events-none absolute inset-0 opacity-50" />
           <div className="relative mx-auto max-w-7xl">
             <Reveal className="max-w-3xl">
               <Eyebrow dark>How it works</Eyebrow>
@@ -238,7 +237,6 @@ export default function Home() {
       {/* FINAL CTA */}
       <section className="px-3 pb-3 md:px-4 md:pb-4">
         <div className="relative overflow-hidden rounded-[2rem] bg-[hsl(var(--forest))] text-[hsl(var(--cream))] md:rounded-[2.5rem]">
-          <StarMotif className="spin-slow pointer-events-none absolute -right-24 -top-24 h-96 w-96 text-[hsl(var(--lime)/0.25)]" />
           <div className="relative flex flex-col items-start gap-8 px-6 py-16 md:flex-row md:items-center md:justify-between md:px-14 md:py-20">
             <h2 className="max-w-2xl font-display text-4xl font-semibold leading-tight tracking-tight md:text-6xl">Start with a few ayahs. <span className="text-[hsl(var(--lime))]">Keep them.</span></h2>
             <Link href="/sign-up" className="press group inline-flex items-center gap-3 rounded-full bg-[hsl(var(--lime))] py-2 pl-6 pr-2 font-bold text-[hsl(var(--forest))]" data-testid="button-footer-start">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
-import { ClerkProvider, SignIn, SignUp, Show, useClerk } from '@clerk/react';
+import { ClerkProvider, SignIn, SignUp, Show, useAuth, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
@@ -8,7 +8,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AppShell } from '@/components/app-shell';
-import { StarMotif, Wordmark } from '@/components/brand';
+import { BrandLoader, Wordmark } from '@/components/brand';
 import NotFound from '@/pages/not-found';
 import Home from '@/pages/home';
 import Dashboard from '@/pages/dashboard';
@@ -108,7 +108,6 @@ function AuthFrame({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className="relative flex flex-col items-center justify-center px-4 py-10">
-        <StarMotif className="spin-slow pointer-events-none absolute -right-40 -top-40 h-[30rem] w-[30rem] text-[hsl(var(--lime)/0.35)]" />
         <div className="relative w-full">{children}</div>
         <p className="relative mt-6 text-center text-sm text-muted-foreground"><Link href="/" className="hover:underline">Home</Link> · <Link href="/privacy" className="hover:underline">Privacy</Link> · <Link href="/terms" className="hover:underline">Terms</Link></p>
       </div>
@@ -133,6 +132,8 @@ function SignUpPage() {
 }
 
 function HomeRedirect() {
+  const { isLoaded } = useAuth();
+  if (!isLoaded) return <BrandLoader fullScreen label="Loading HifdhCircle" />;
   return (
     <>
       <Show when="signed-in"><Redirect to="/dashboard" /></Show>
@@ -143,6 +144,8 @@ function HomeRedirect() {
 
 function protect(Page: ComponentType, shell = true) {
   return function Protected() {
+    const { isLoaded } = useAuth();
+    if (!isLoaded) return <BrandLoader fullScreen label="Loading your learning space" />;
     return (
       <>
         <Show when="signed-in">{shell ? <AppShell><Page /></AppShell> : <Page />}</Show>

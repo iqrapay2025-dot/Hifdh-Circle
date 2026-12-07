@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ErrorState, PageHeader, SkeletonBlock } from '@/components/brand';
+import { BrandLoader, ErrorState, PageHeader } from '@/components/brand';
 import { selectClass } from '@/components/plan-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { errorMessage } from '@/lib/hifdh';
@@ -142,7 +142,7 @@ export default function Quran() {
 
       <section id="reader-content" className="scroll-mt-20 md:scroll-mt-4" aria-label="Quran passage">
       {chaptersLoading || isLoading ? (
-        <div className="space-y-4">{[0, 1, 2].map((i) => <SkeletonBlock key={i} className="h-40" />)}</div>
+        <BrandLoader label="Loading Quran text" />
       ) : chaptersError ? (
         <ErrorState onRetry={() => refetchChapters()} message="The surah list could not be loaded. Please try again." />
       ) : isError || !passage ? (

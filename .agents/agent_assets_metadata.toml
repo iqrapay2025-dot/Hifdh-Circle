@@ -98,3 +98,17 @@ mtime_ms = 1796647164744
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/79bd3e7c-6493-4254-885a-2418700f0907/39b726af-e817-4159-a6a4-ebd8bd9d59a4"
 storage_version_token = "1796647345880747"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "falxiD_jRTgV1SzlG-t56"
+uri = "file://artifacts/hifdhcircle/public/images/hifdhcircle-loader.webp"
+type = "image"
+title = "Transparent HifdhCircle animated loader"
+description = "The supplied 64-frame calligraphy animation with the paper background removed and ink recoloured to forest green and lime."
+logical_id = "07d7ffae-1741-4e63-b1d1-58dae3cb2bd7"
+content_hash = "sha256:049f60caa31f579fe0e03398770d022dd1b86a9ecfd361bee30e969f56bb17dc"
+size = 541360
+mtime_ms = 1796647993805
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/07d7ffae-1741-4e63-b1d1-58dae3cb2bd7/4903b1de-9ebd-49be-a8db-cccacb6411af"
+storage_version_token = "1796648099698200"
+content_type = "image/webp"
