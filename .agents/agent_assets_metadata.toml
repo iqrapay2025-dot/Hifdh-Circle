@@ -118,9 +118,25 @@ id = "rzD-W3Trs-te2x8s1NmUw"
 uri = "file://.local/outputs/HifdhCircle-Project-Deck.pdf"
 type = "pdf"
 title = "HifdhCircle Project Deck.pdf"
+logical_id = "0cdbc249-e760-41bc-ba9c-6a9dcde8efaf"
 
 [[outputs]]
 id = "uhyqv0k7_CCon2BR7t7fj"
 uri = "file://.local/outputs/HifdhCircle-Project-Deck.pptx"
 type = "slides"
 title = "HifdhCircle Project Deck.pptx"
+logical_id = "9763cf3b-8c9d-44ef-af67-6b30bb0550af"
+
+[[outputs]]
+id = "dKjLOvQ_abYT3IN0_420u"
+uri = "file://generated-artifacts/hifdhcircle-hero.jpg"
+type = "image"
+title = "HifdhCircle hero screenshot"
+description = "A downloadable 1440 by 1000 capture of the homepage hero."
+logical_id = "a2a46389-f6e9-41bf-82b6-3c3f6bd758be"
+content_hash = "sha256:01734de53fd855dcb45d8f0e5c19f117970fa818d11f8dd0f0b69b551b87af4a"
+size = 138504
+mtime_ms = 1796661999032
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/a2a46389-f6e9-41bf-82b6-3c3f6bd758be/ca06708e-3014-4a85-80be-8ff6d102c7ec"
+storage_version_token = "1796662015326968"
+content_type = "image/jpeg"
