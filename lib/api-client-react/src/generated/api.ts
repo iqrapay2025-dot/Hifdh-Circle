@@ -42,7 +42,10 @@ import type {
   GetPassageParams,
   HealthStatus,
   InviteInput,
+  LearnerPassageNoteInput,
   Learning,
+  Notification,
+  NotificationsResponse,
   Passage,
   Plan,
   PlanInput,
@@ -57,7 +60,10 @@ import type {
   ReviewSessionInput,
   ReviewSessionResponseInput,
   Revision,
-  TeacherCommentInput
+  TeacherCommentInput,
+  WeeklyReview,
+  WeeklyReviewInput,
+  WeeklyReviewUpdate
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1639,6 +1645,89 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getAddTeacherFeedbackMutationOptions(options), queryClient);
     }
 
+export const getAddLearnerPassageNoteUrl = (id: string,) => {
+
+
+
+
+  return `/api/feedback/${id}/notes`
+}
+
+export const addLearnerPassageNote = async (id: string,
+    learnerPassageNoteInput: LearnerPassageNoteInput, options?: Parameters<typeof customFetch>[1]): Promise<FeedbackShare> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<FeedbackShare>(getAddLearnerPassageNoteUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(learnerPassageNoteInput)
+  }
+);}
+
+
+
+
+
+export const getAddLearnerPassageNoteMutationKey = () => ['addLearnerPassageNote'] as const;
+
+export const getAddLearnerPassageNoteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addLearnerPassageNote>>, TError,AddLearnerPassageNoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addLearnerPassageNote>>, TError,AddLearnerPassageNoteMutationVariables, TContext> => {
+
+const mutationKey = getAddLearnerPassageNoteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addLearnerPassageNote>>, AddLearnerPassageNoteMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addLearnerPassageNote(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddLearnerPassageNoteMutationResult = NonNullable<Awaited<ReturnType<typeof addLearnerPassageNote>>>
+    export type AddLearnerPassageNoteMutationBody = BodyType<LearnerPassageNoteInput>
+    export type AddLearnerPassageNoteMutationError = ErrorType<unknown>
+    export type AddLearnerPassageNoteMutationVariables = {id: string;data: BodyType<LearnerPassageNoteInput>}
+
+    export const useAddLearnerPassageNote = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addLearnerPassageNote>>, TError,AddLearnerPassageNoteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addLearnerPassageNote>>,
+        TError,
+        AddLearnerPassageNoteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddLearnerPassageNoteMutationOptions(options), queryClient);
+    }
+
 export const getRequestFeedbackRecordingUploadUrl = (id: string,) => {
 
 
@@ -2294,6 +2383,592 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCancelReviewSessionMutationOptions(options), queryClient);
+    }
+
+export const getGetWeeklyReviewsUrl = () => {
+
+
+
+
+  return `/api/weekly-reviews`
+}
+
+export const getWeeklyReviews = async ( options?: Parameters<typeof customFetch>[1]): Promise<WeeklyReview[]> => {
+
+  return customFetch<WeeklyReview[]>(getGetWeeklyReviewsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWeeklyReviewsQueryKey = () => {
+    return [
+    `/api/weekly-reviews`
+    ] as const;
+    }
+
+
+export const getGetWeeklyReviewsQueryOptions = <TData = Awaited<ReturnType<typeof getWeeklyReviews>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWeeklyReviewsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeeklyReviews>>> = ({ signal }) => getWeeklyReviews({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReviews>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWeeklyReviewsQueryResult = NonNullable<Awaited<ReturnType<typeof getWeeklyReviews>>>
+export type GetWeeklyReviewsQueryError = ErrorType<unknown>
+
+
+export function useGetWeeklyReviews<TData = Awaited<ReturnType<typeof getWeeklyReviews>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReviews>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWeeklyReviews>>,
+          TError,
+          Awaited<ReturnType<typeof getWeeklyReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWeeklyReviews<TData = Awaited<ReturnType<typeof getWeeklyReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReviews>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWeeklyReviews>>,
+          TError,
+          Awaited<ReturnType<typeof getWeeklyReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWeeklyReviews<TData = Awaited<ReturnType<typeof getWeeklyReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetWeeklyReviews<TData = Awaited<ReturnType<typeof getWeeklyReviews>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReviews>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWeeklyReviewsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateWeeklyReviewUrl = () => {
+
+
+
+
+  return `/api/weekly-reviews`
+}
+
+export const createWeeklyReview = async (weeklyReviewInput: WeeklyReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<WeeklyReview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<WeeklyReview>(getCreateWeeklyReviewUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(weeklyReviewInput)
+  }
+);}
+
+
+
+
+
+export const getCreateWeeklyReviewMutationKey = () => ['createWeeklyReview'] as const;
+
+export const getCreateWeeklyReviewMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWeeklyReview>>, TError,CreateWeeklyReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createWeeklyReview>>, TError,CreateWeeklyReviewMutationVariables, TContext> => {
+
+const mutationKey = getCreateWeeklyReviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWeeklyReview>>, CreateWeeklyReviewMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createWeeklyReview(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateWeeklyReviewMutationResult = NonNullable<Awaited<ReturnType<typeof createWeeklyReview>>>
+    export type CreateWeeklyReviewMutationBody = BodyType<WeeklyReviewInput>
+    export type CreateWeeklyReviewMutationError = ErrorType<unknown>
+    export type CreateWeeklyReviewMutationVariables = {data: BodyType<WeeklyReviewInput>}
+
+    export const useCreateWeeklyReview = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWeeklyReview>>, TError,CreateWeeklyReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createWeeklyReview>>,
+        TError,
+        CreateWeeklyReviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateWeeklyReviewMutationOptions(options), queryClient);
+    }
+
+export const getGetWeeklyReviewUrl = (id: string,) => {
+
+
+
+
+  return `/api/weekly-reviews/${id}`
+}
+
+export const getWeeklyReview = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<WeeklyReview> => {
+
+  return customFetch<WeeklyReview>(getGetWeeklyReviewUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWeeklyReviewQueryKey = (id: string,) => {
+    return [
+    `/api/weekly-reviews/${id}`
+    ] as const;
+    }
+
+
+export const getGetWeeklyReviewQueryOptions = <TData = Awaited<ReturnType<typeof getWeeklyReview>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWeeklyReviewQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeeklyReview>>> = ({ signal }) => getWeeklyReview(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWeeklyReviewQueryResult = NonNullable<Awaited<ReturnType<typeof getWeeklyReview>>>
+export type GetWeeklyReviewQueryError = ErrorType<void>
+
+
+export function useGetWeeklyReview<TData = Awaited<ReturnType<typeof getWeeklyReview>>, TError = ErrorType<void>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWeeklyReview>>,
+          TError,
+          Awaited<ReturnType<typeof getWeeklyReview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWeeklyReview<TData = Awaited<ReturnType<typeof getWeeklyReview>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWeeklyReview>>,
+          TError,
+          Awaited<ReturnType<typeof getWeeklyReview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWeeklyReview<TData = Awaited<ReturnType<typeof getWeeklyReview>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetWeeklyReview<TData = Awaited<ReturnType<typeof getWeeklyReview>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWeeklyReviewQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateWeeklyReviewUrl = (id: string,) => {
+
+
+
+
+  return `/api/weekly-reviews/${id}`
+}
+
+export const updateWeeklyReview = async (id: string,
+    weeklyReviewUpdate: WeeklyReviewUpdate, options?: Parameters<typeof customFetch>[1]): Promise<WeeklyReview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<WeeklyReview>(getUpdateWeeklyReviewUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(weeklyReviewUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateWeeklyReviewMutationKey = () => ['updateWeeklyReview'] as const;
+
+export const getUpdateWeeklyReviewMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWeeklyReview>>, TError,UpdateWeeklyReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateWeeklyReview>>, TError,UpdateWeeklyReviewMutationVariables, TContext> => {
+
+const mutationKey = getUpdateWeeklyReviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWeeklyReview>>, UpdateWeeklyReviewMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateWeeklyReview(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateWeeklyReviewMutationResult = NonNullable<Awaited<ReturnType<typeof updateWeeklyReview>>>
+    export type UpdateWeeklyReviewMutationBody = BodyType<WeeklyReviewUpdate>
+    export type UpdateWeeklyReviewMutationError = ErrorType<unknown>
+    export type UpdateWeeklyReviewMutationVariables = {id: string;data: BodyType<WeeklyReviewUpdate>}
+
+    export const useUpdateWeeklyReview = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWeeklyReview>>, TError,UpdateWeeklyReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateWeeklyReview>>,
+        TError,
+        UpdateWeeklyReviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateWeeklyReviewMutationOptions(options), queryClient);
+    }
+
+export const getPublishWeeklyReviewUrl = (id: string,) => {
+
+
+
+
+  return `/api/weekly-reviews/${id}/publish`
+}
+
+export const publishWeeklyReview = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<WeeklyReview> => {
+
+  return customFetch<WeeklyReview>(getPublishWeeklyReviewUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPublishWeeklyReviewMutationKey = () => ['publishWeeklyReview'] as const;
+
+export const getPublishWeeklyReviewMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishWeeklyReview>>, TError,PublishWeeklyReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishWeeklyReview>>, TError,PublishWeeklyReviewMutationVariables, TContext> => {
+
+const mutationKey = getPublishWeeklyReviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishWeeklyReview>>, PublishWeeklyReviewMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  publishWeeklyReview(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishWeeklyReviewMutationResult = NonNullable<Awaited<ReturnType<typeof publishWeeklyReview>>>
+
+    export type PublishWeeklyReviewMutationError = ErrorType<unknown>
+    export type PublishWeeklyReviewMutationVariables = {id: string}
+
+    export const usePublishWeeklyReview = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishWeeklyReview>>, TError,PublishWeeklyReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof publishWeeklyReview>>,
+        TError,
+        PublishWeeklyReviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPublishWeeklyReviewMutationOptions(options), queryClient);
+    }
+
+export const getGetNotificationsUrl = () => {
+
+
+
+
+  return `/api/notifications`
+}
+
+export const getNotifications = async ( options?: Parameters<typeof customFetch>[1]): Promise<NotificationsResponse> => {
+
+  return customFetch<NotificationsResponse>(getGetNotificationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNotificationsQueryKey = () => {
+    return [
+    `/api/notifications`
+    ] as const;
+    }
+
+
+export const getGetNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof getNotifications>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNotificationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNotifications>>> = ({ signal }) => getNotifications({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNotifications>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof getNotifications>>>
+export type GetNotificationsQueryError = ErrorType<unknown>
+
+
+export function useGetNotifications<TData = Awaited<ReturnType<typeof getNotifications>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotifications>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNotifications>>,
+          TError,
+          Awaited<ReturnType<typeof getNotifications>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNotifications<TData = Awaited<ReturnType<typeof getNotifications>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotifications>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNotifications>>,
+          TError,
+          Awaited<ReturnType<typeof getNotifications>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNotifications<TData = Awaited<ReturnType<typeof getNotifications>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetNotifications<TData = Awaited<ReturnType<typeof getNotifications>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNotifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetNotificationsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getMarkNotificationReadUrl = (id: string,) => {
+
+
+
+
+  return `/api/notifications/${id}/read`
+}
+
+export const markNotificationRead = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Notification> => {
+
+  return customFetch<Notification>(getMarkNotificationReadUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getMarkNotificationReadMutationKey = () => ['markNotificationRead'] as const;
+
+export const getMarkNotificationReadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,MarkNotificationReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,MarkNotificationReadMutationVariables, TContext> => {
+
+const mutationKey = getMarkNotificationReadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markNotificationRead>>, MarkNotificationReadMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  markNotificationRead(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkNotificationReadMutationResult = NonNullable<Awaited<ReturnType<typeof markNotificationRead>>>
+
+    export type MarkNotificationReadMutationError = ErrorType<unknown>
+    export type MarkNotificationReadMutationVariables = {id: string}
+
+    export const useMarkNotificationRead = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,MarkNotificationReadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof markNotificationRead>>,
+        TError,
+        MarkNotificationReadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarkNotificationReadMutationOptions(options), queryClient);
     }
 
 export const getCreateReportUrl = () => {

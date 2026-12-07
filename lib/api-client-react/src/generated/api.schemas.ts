@@ -34,6 +34,20 @@ export interface TeacherComment {
   createdAt: string;
 }
 
+export interface LearnerPassageNoteInput {
+  /**
+     * @minLength 3
+     * @maxLength 2000
+     */
+  note: string;
+}
+
+export interface LearnerPassageNote {
+  id: string;
+  note: string;
+  createdAt: string;
+}
+
 export interface FeedbackRecording {
   id: string;
   fileName: string;
@@ -46,6 +60,8 @@ export interface FeedbackRecording {
 export interface FeedbackShare {
   id: string;
   owner: boolean;
+  /** @nullable */
+  relationshipKey: string | null;
   learnerName: string;
   reviewerName: string;
   surah: number;
@@ -57,6 +73,7 @@ export interface FeedbackShare {
   revoked: boolean;
   accepted: boolean;
   comments: TeacherComment[];
+  learnerNotes: LearnerPassageNote[];
   recording: FeedbackRecording | null;
 }
 
@@ -203,6 +220,119 @@ export interface ReviewSession {
   circleName: string | null;
   passage: ReviewSessionPassage;
   participants: ReviewSessionParticipant[];
+}
+
+export interface WeeklyReviewPassageInput {
+  /** @minLength 1 */
+  shareId: string;
+  /**
+     * @minLength 3
+     * @maxLength 2000
+     */
+  feedback: string;
+}
+
+export interface WeeklyReviewInput {
+  /** @minLength 1 */
+  relationshipKey: string;
+  weekStart: string;
+  weekEnd: string;
+  /**
+     * @minLength 3
+     * @maxLength 4000
+     */
+  summary: string;
+  /**
+     * @minItems 1
+     * @maxItems 30
+     */
+  passages: WeeklyReviewPassageInput[];
+}
+
+export interface WeeklyReviewUpdate {
+  weekStart: string;
+  weekEnd: string;
+  /**
+     * @minLength 3
+     * @maxLength 4000
+     */
+  summary: string;
+  /**
+     * @minItems 1
+     * @maxItems 30
+     */
+  passages: WeeklyReviewPassageInput[];
+}
+
+export interface WeeklyReviewPassage {
+  shareId: string;
+  /**
+     * @minimum 1
+     * @maximum 114
+     */
+  surah: number;
+  /** @minimum 1 */
+  startAyah: number;
+  /** @minimum 1 */
+  endAyah: number;
+  feedback: string;
+}
+
+export type WeeklyReviewStatus = typeof WeeklyReviewStatus[keyof typeof WeeklyReviewStatus];
+
+
+export const WeeklyReviewStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface WeeklyReview {
+  id: string;
+  learnerName: string;
+  reviewerName: string;
+  weekStart: string;
+  weekEnd: string;
+  status: WeeklyReviewStatus;
+  summary: string;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  publishedAt: string | null;
+  passages: WeeklyReviewPassage[];
+}
+
+export type NotificationKind = typeof NotificationKind[keyof typeof NotificationKind];
+
+
+export const NotificationKind = {
+  weekly_review_published: 'weekly_review_published',
+  learner_note_added: 'learner_note_added',
+  learner_recording_uploaded: 'learner_recording_uploaded',
+} as const;
+
+export type NotificationTargetType = typeof NotificationTargetType[keyof typeof NotificationTargetType];
+
+
+export const NotificationTargetType = {
+  weekly_review: 'weekly_review',
+  feedback_share: 'feedback_share',
+} as const;
+
+export interface Notification {
+  id: string;
+  kind: NotificationKind;
+  targetType: NotificationTargetType;
+  targetId: string;
+  actorName: string;
+  createdAt: string;
+  /** @nullable */
+  readAt: string | null;
+}
+
+export interface NotificationsResponse {
+  items: Notification[];
+  /** @minimum 0 */
+  unreadCount: number;
 }
 
 export interface FeedbackInvitation {

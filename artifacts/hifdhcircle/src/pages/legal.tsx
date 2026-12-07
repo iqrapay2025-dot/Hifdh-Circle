@@ -37,7 +37,9 @@ export function Privacy() {
       <h2>Circles</h2>
       <p>Circles are private and invite-only. Other members see your display name. Your progress summary (memorised ayah count and reviews this week) is shown only in circles where you have switched sharing on. It is off by default and you can turn it off at any time.</p>
       <h2>Teacher feedback</h2>
-      <p>If you create a feedback invitation, the person who accepts it sees only that passage's surah and ayah range, your display name, any message you chose to write, an audio file you chose to attach to that passage, and comments on that share. They do not see your private notes, history, email, plans or circles. Recordings are stored privately and are playable only by you and the accepted reviewer. You can remove a recording or revoke reviewer access at any time; revoking blocks future reviewer playback. Codes work once and expire after 7 days if unused. You keep comments already written. HifdhCircle does not verify reviewers' qualifications.</p>
+      <p>If you create a feedback invitation, the person who accepts it sees only that passage's surah and ayah range, your display name, any message you chose to write, an audio file you chose to attach to that passage, learner passage notes you add to that share, and comments on that share. Passage notes are visible to you and the accepted assessor; they are separate from your private revision notes. The assessor does not see your other notes, full history, email, plans or circles. Recordings are stored privately and are playable only by you and the accepted reviewer. You can remove a recording or revoke reviewer access at any time; revoking blocks future reviewer playback and access to reports that include the revoked passage. You keep comments and published reports already written. Codes work once and expire after 7 days if unused. HifdhCircle does not verify reviewers' qualifications.</p>
+      <h2>Weekly assessor reviews</h2>
+      <p>An assessor may prepare a private draft from passages you have actively shared with them. Only the selected shared passages and the assessor's review appear in a published weekly review. You can read published reviews and print or save a copy as PDF. Drafts remain private to the assessor. HifdhCircle sends in-app notices when a review is published or when a passage note or recording is added; these notices are not emails.</p>
       <h2>Scheduled reviews</h2>
       <p>You may propose a one-to-one review with an accepted reviewer or a class with your current circle members. Session details are visible only to the invited participants, and each recipient chooses whether to confirm. Sessions do not send email or calendar invitations. Scheduling does not expose circle members' progress.</p>
       <h2>Issue reports</h2>
@@ -54,7 +56,7 @@ export function Terms() {
     <LegalShell title="Terms">
       <p>HifdhCircle is offered as an early, minimum viable version. Features may change and the service may be interrupted while it develops.</p>
       <h2>What it is</h2>
-      <p>A personal study aid for planning Qur'an memorisation, scheduling revision, studying with a small private circle, requesting written feedback on a single passage, optionally sharing a passage recording, and arranging review sessions with accepted invitees.</p>
+      <p>A personal study aid for planning Qur'an memorisation, scheduling revision, studying with a small private circle, sharing selected passages with an assessor, optionally attaching passage notes or a recording, reading weekly assessor reviews, and arranging review sessions with accepted invitees.</p>
       <h2>What it is not</h2>
       <p>Review intervals are adjustable defaults you can change in settings. They are not religious guidance, and your self-rated outcomes are not an objective measure of retention. Your teacher’s guidance comes first.</p>
       <SourceCredit />

@@ -23,10 +23,11 @@ import {
   validateFeedbackRecordingIntent,
   validateFeedbackRecordingMetadata,
 } from "../lib/feedback-recording-policy";
-import { feedbackShareView, feedbackUnavailable, type ShareRow, type StoredFeedbackRecording } from "./feedback";
+import { feedbackShareWithNotes, feedbackUnavailable, type ShareRow, type StoredFeedbackRecording } from "./feedback";
 import { handle, protect, uid } from "../lib/http";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 import { transact } from "../lib/learning-store";
+import { createUserNotification } from "../lib/notification-store";
 import { pool } from "@workspace/db";
 
 const router: IRouter = Router();
@@ -187,7 +188,17 @@ router.post("/feedback/:id/recording/complete", protect, handle(async (req, res)
     };
     await client.query("UPDATE hc_feedback_shares SET data=$2 WHERE id=$1", [id, JSON.stringify(row.data)]);
     await client.query("DELETE FROM hc_feedback_recording_uploads WHERE id=$1", [uploadId]);
-    return feedbackShareView(row, userId);
+    if (row.reviewer_id) {
+      await createUserNotification(client, {
+        recipientId: row.reviewer_id,
+        actorId: userId,
+        kind: "learner_recording_uploaded",
+        targetType: "feedback_share",
+        targetId: id,
+        eventKey: `learner-recording:${uploadId}`,
+      });
+    }
+    return feedbackShareWithNotes(client, row, userId);
   });
 
   if (previousObjectPath && previousObjectPath !== upload.object_path) {

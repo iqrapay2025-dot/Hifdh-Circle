@@ -7,3 +7,7 @@ export function canReadFeedback(share: FeedbackAccess, userId: string) {
 export function canWriteFeedback(share: FeedbackAccess, userId: string) {
   return !share.revoked && share.reviewer_id === userId && share.owner_id !== userId;
 }
+
+export function canWriteLearnerPassageNote(share: FeedbackAccess, userId: string) {
+  return !share.revoked && share.owner_id === userId && !!share.reviewer_id;
+}

@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
 import { Check, Inbox, KeyRound, Link2, MessageSquareText, Send, ShieldOff, X, AudioLines, Upload, Trash2, RotateCcw } from 'lucide-react';
 import {
   getGetFeedbackRecordingQueryKey,
+  getGetNotificationsQueryKey,
   getGetFeedbackSharesQueryKey,
+  useAddLearnerPassageNote,
   useAcceptFeedbackInvite,
   useAddTeacherFeedback,
   useCompleteFeedbackRecordingUpload,
@@ -19,6 +22,7 @@ import {
   type FeedbackShare,
 } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
+import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -148,6 +152,7 @@ function RecordingControls({ share, allowed }: { share: FeedbackShare; allowed: 
       await completeUpload.mutateAsync({ id: share.id, data: { uploadId: upload.uploadId } });
       if (recordingId) qc.removeQueries({ queryKey: getGetFeedbackRecordingQueryKey(recordingId) });
       await qc.invalidateQueries({ queryKey: getGetFeedbackSharesQueryKey() });
+      await qc.invalidateQueries({ queryKey: getGetNotificationsQueryKey() });
       setFile(null); setDuration(null); setContentType(null); setPendingUpload(null); setProgress(100); setPlaybackRequested(false);
       toast({ title: 'Recording added', description: 'Your reviewer can listen to this passage now.' });
     } catch (cause) {
@@ -326,13 +331,17 @@ function AcceptForm({ initialCode, onAccepted }: { initialCode: string; onAccept
 }
 
 function ShareDetail({ share, tz, onRevoked }: { share: FeedbackShare; tz: string; onRevoked: () => void }) {
+  const qc = useQueryClient();
   const chapters = useChapterMap();
   const add = useAddTeacherFeedback();
+  const addLearnerNote = useAddLearnerPassageNote();
   const revoke = useRevokeFeedbackShare();
   const invalidate = useInvalidateFeedback();
   const { toast } = useToast();
   const [comment, setComment] = useState('');
   const [confirm, setConfirm] = useState(false);
+  const learnerNoteForm = useForm<{ note: string }>({ defaultValues: { note: '' } });
+  const learnerNote = learnerNoteForm.watch('note');
   const st = shareStatus(share);
   const canComment = !share.owner && share.accepted && !share.revoked;
   const valid = comment.trim().length >= 3 && comment.trim().length <= 2000;
@@ -384,6 +393,37 @@ function ShareDetail({ share, tz, onRevoked }: { share: FeedbackShare; tz: strin
         )}
       </div>
 
+      <section className="mt-6 rounded-2xl border border-[hsl(var(--forest)/0.16)] bg-[hsl(var(--lime)/0.09)] p-4" aria-labelledby={`learner-notes-${share.id}`}>
+        <div className="flex items-start gap-3">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-card text-primary"><MessageSquareText className="h-4 w-4" /></div>
+          <div><h3 id={`learner-notes-${share.id}`} className="font-display text-lg font-semibold">Learner passage notes</h3>
+            <p className="text-xs leading-relaxed text-muted-foreground">Private to you and this accepted assessor. Separate from personal revision notes and assessor comments.</p></div>
+        </div>
+        {share.learnerNotes.length === 0 ? <p className="mt-4 text-sm text-muted-foreground" data-testid={`empty-learner-notes-${share.id}`}>No passage notes on this share yet.</p> :
+          <ol className="mt-4 space-y-2">
+            {share.learnerNotes.map((note) => <li key={note.id} className="rounded-xl border border-card-border bg-card/80 p-3" data-testid={`learner-note-${note.id}`}>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed">{note.note}</p>
+              <p className="mt-2 font-mono text-[10px] text-muted-foreground">{fmtInstant(note.createdAt, tz)}</p>
+            </li>)}
+          </ol>}
+        {share.owner && share.accepted && !share.revoked && <Form {...learnerNoteForm}>
+          <form className="mt-4 space-y-2" onSubmit={learnerNoteForm.handleSubmit(({ note }) => {
+            const trimmedNote = note.trim();
+            if (trimmedNote.length < 3) return;
+            addLearnerNote.mutate({ id: share.id, data: { note: trimmedNote } }, {
+              onSuccess: () => { invalidate(); void qc.invalidateQueries({ queryKey: getGetNotificationsQueryKey() }); learnerNoteForm.reset(); toast({ title: 'Passage note added', description: 'It is visible to you and the accepted assessor.' }); },
+              onError: (e) => toast({ title: 'Could not add passage note', description: errorMessage(e), variant: 'destructive' }),
+            });
+          })}>
+          <Label htmlFor={`learner-note-input-${share.id}`}>Add a note for this passage</Label>
+          <Textarea id={`learner-note-input-${share.id}`} maxLength={2000} required {...learnerNoteForm.register('note')} placeholder="A reminder or reflection about this passage" data-testid={`input-learner-note-${share.id}`} />
+          <div className="flex items-center justify-between gap-3"><span className="font-mono text-[11px] text-muted-foreground">{learnerNote.trim().length}/2000</span>
+            <Button type="submit" className="press rounded-full" disabled={learnerNote.trim().length < 3 || learnerNote.trim().length > 2000 || addLearnerNote.isPending} data-testid={`button-add-learner-note-${share.id}`}>{addLearnerNote.isPending ? 'Saving…' : 'Add passage note'}</Button>
+          </div>
+          </form>
+        </Form>}
+      </section>
+
       {canComment && (
         <div className="mt-5 space-y-2">
           <Label htmlFor="fb-comment">Your feedback</Label>
@@ -408,7 +448,7 @@ function ShareDetail({ share, tz, onRevoked }: { share: FeedbackShare; tz: strin
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={() => revoke.mutate({ id: share.id }, {
-              onSuccess: () => { invalidate(); toast({ title: 'Access revoked' }); onRevoked(); },
+              onSuccess: () => { invalidate(); void qc.invalidateQueries({ queryKey: getGetNotificationsQueryKey() }); toast({ title: 'Access revoked' }); onRevoked(); },
               onError: (e) => toast({ title: 'Could not revoke', description: errorMessage(e), variant: 'destructive' }),
             })} data-testid="button-confirm-revoke">Revoke</AlertDialogAction>
           </AlertDialogFooter>
@@ -422,12 +462,13 @@ export default function Feedback() {
   const search = useSearch();
   const [, setLocation] = useLocation();
   const initialRevision = useMemo(() => new URLSearchParams(search).get('revision') ?? '', [search]);
+  const requestedShare = useMemo(() => new URLSearchParams(search).get('share') ?? '', [search]);
   const inviteCode = parseFeedbackInviteCode(search);
   const { data: learning } = useGetLearning();
   const tz = safeTz(learning?.profile.timezone);
   const { data: shares, isLoading, isError, refetch } = useGetFeedbackShares({ query: { queryKey: getGetFeedbackSharesQueryKey(), refetchInterval: 15_000, refetchOnWindowFocus: true, staleTime: 0 } });
   const chapters = useChapterMap();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(requestedShare || null);
   const [freshCode, setFreshCode] = useState<string | null>(null);
 
   if (isLoading) return <PageSkeleton />;
@@ -436,13 +477,13 @@ export default function Feedback() {
   const mine = shares.filter((s) => s.owner);
   const reviewing = shares.filter((s) => !s.owner);
   // Always derive the selected object from the latest query data.
-  const selected = shares.find((s) => s.id === selectedId) ?? null;
+  const selected = shares.find((s) => s.id === (requestedShare || selectedId)) ?? null;
 
   const Row = ({ s }: { s: FeedbackShare }) => {
     const st = shareStatus(s);
     return (
       <li>
-        <button type="button" onClick={() => setSelectedId(s.id)} aria-current={selectedId === s.id}
+          <button type="button" onClick={() => { setSelectedId(s.id); if (requestedShare) setLocation('/feedback'); }} aria-current={selectedId === s.id}
           className={cn('flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-colors', selectedId === s.id ? 'bg-[hsl(var(--forest))] text-[hsl(var(--cream))]' : 'hover:bg-muted')}
           data-testid={`button-share-${s.id}`}>
           <span className="min-w-0">

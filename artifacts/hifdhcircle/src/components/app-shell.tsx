@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useClerk, useUser } from '@clerk/react';
-import { BookOpen, CalendarRange, ClipboardList, LayoutGrid, LineChart, LogOut, Menu, MessageSquareText, RefreshCcw, Settings, Users, X, CalendarClock } from 'lucide-react';
-import { useGetAdminAccess, useGetLearning } from '@workspace/api-client-react';
+import { BookOpen, CalendarRange, ClipboardList, LayoutGrid, LineChart, LogOut, Menu, MessageSquareText, RefreshCcw, Settings, Users, X, CalendarClock, Bell, ScrollText } from 'lucide-react';
+import { getGetNotificationsQueryKey, useGetAdminAccess, useGetLearning, useGetNotifications } from '@workspace/api-client-react';
 import { Wordmark } from '@/components/brand';
 import { isDue, safeTz } from '@/lib/hifdh';
 import { cn } from '@/lib/utils';
@@ -16,6 +16,8 @@ const NAV = [
   { href: '/revision', label: 'Revision', icon: RefreshCcw },
   { href: '/progress', label: 'Progress', icon: LineChart },
   { href: '/feedback', label: 'Feedback', icon: MessageSquareText },
+  { href: '/weekly-reviews', label: 'Weekly reviews', icon: ScrollText },
+  { href: '/notifications', label: 'Notifications', icon: Bell },
   { href: '/sessions', label: 'Sessions', icon: CalendarClock },
   { href: '/circles', label: 'Circles', icon: Users },
   { href: '/settings', label: 'Settings', icon: Settings },
@@ -28,6 +30,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user } = useUser();
   const { data } = useGetLearning();
   const { data: adminAccess } = useGetAdminAccess();
+  const { data: notifications } = useGetNotifications({
+    query: { queryKey: getGetNotificationsQueryKey(), refetchInterval: 30_000, refetchOnWindowFocus: true },
+  });
   const dueCount = (data?.revisions ?? []).filter((r) => isDue(r.dueAt, safeTz(data?.profile.timezone))).length;
   const name = data?.profile.displayName || user?.firstName || 'Learner';
   const navItems = adminAccess?.isAdmin
@@ -54,6 +59,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             {label}
             {label === 'Revision' && dueCount > 0 && (
               <span className="ml-auto rounded-full bg-sidebar-primary px-2 py-0.5 font-mono text-[11px] text-sidebar-primary-foreground pop ring-2 ring-sidebar" data-testid="badge-due-count">{dueCount}</span>
+            )}
+            {label === 'Notifications' && (notifications?.unreadCount ?? 0) > 0 && (
+              <span className="ml-auto rounded-full bg-sidebar-primary px-2 py-0.5 font-mono text-[11px] text-sidebar-primary-foreground pop ring-2 ring-sidebar" data-testid="badge-unread-notifications">{notifications?.unreadCount}</span>
             )}
           </Link>
         );

@@ -555,6 +555,7 @@ export const GetPassageResponse = zod.object({
 export const GetFeedbackSharesResponseItem = zod.object({
   "id": zod.string(),
   "owner": zod.boolean(),
+  "relationshipKey": zod.string().nullable(),
   "learnerName": zod.string(),
   "reviewerName": zod.string(),
   "surah": zod.int(),
@@ -570,6 +571,11 @@ export const GetFeedbackSharesResponseItem = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
+})),
+  "learnerNotes": zod.array(zod.object({
+  "id": zod.string(),
+  "note": zod.string(),
+  "createdAt": zod.coerce.date()
 })),
   "recording": zod.union([zod.object({
   "id": zod.string(),
@@ -597,6 +603,7 @@ export const CreateFeedbackShareResponse = zod.object({
   "share": zod.object({
   "id": zod.string(),
   "owner": zod.boolean(),
+  "relationshipKey": zod.string().nullable(),
   "learnerName": zod.string(),
   "reviewerName": zod.string(),
   "surah": zod.int(),
@@ -612,6 +619,11 @@ export const CreateFeedbackShareResponse = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
+})),
+  "learnerNotes": zod.array(zod.object({
+  "id": zod.string(),
+  "note": zod.string(),
+  "createdAt": zod.coerce.date()
 })),
   "recording": zod.union([zod.object({
   "id": zod.string(),
@@ -638,6 +650,7 @@ export const AcceptFeedbackInviteBody = zod.object({
 export const AcceptFeedbackInviteResponse = zod.object({
   "id": zod.string(),
   "owner": zod.boolean(),
+  "relationshipKey": zod.string().nullable(),
   "learnerName": zod.string(),
   "reviewerName": zod.string(),
   "surah": zod.int(),
@@ -653,6 +666,11 @@ export const AcceptFeedbackInviteResponse = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
+})),
+  "learnerNotes": zod.array(zod.object({
+  "id": zod.string(),
+  "note": zod.string(),
+  "createdAt": zod.coerce.date()
 })),
   "recording": zod.union([zod.object({
   "id": zod.string(),
@@ -672,6 +690,7 @@ export const RevokeFeedbackShareParams = zod.object({
 export const RevokeFeedbackShareResponse = zod.object({
   "id": zod.string(),
   "owner": zod.boolean(),
+  "relationshipKey": zod.string().nullable(),
   "learnerName": zod.string(),
   "reviewerName": zod.string(),
   "surah": zod.int(),
@@ -687,6 +706,11 @@ export const RevokeFeedbackShareResponse = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
+})),
+  "learnerNotes": zod.array(zod.object({
+  "id": zod.string(),
+  "note": zod.string(),
+  "createdAt": zod.coerce.date()
 })),
   "recording": zod.union([zod.object({
   "id": zod.string(),
@@ -715,6 +739,7 @@ export const AddTeacherFeedbackBody = zod.object({
 export const AddTeacherFeedbackResponse = zod.object({
   "id": zod.string(),
   "owner": zod.boolean(),
+  "relationshipKey": zod.string().nullable(),
   "learnerName": zod.string(),
   "reviewerName": zod.string(),
   "surah": zod.int(),
@@ -730,6 +755,63 @@ export const AddTeacherFeedbackResponse = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
+})),
+  "learnerNotes": zod.array(zod.object({
+  "id": zod.string(),
+  "note": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "recording": zod.union([zod.object({
+  "id": zod.string(),
+  "fileName": zod.string(),
+  "contentType": zod.string(),
+  "sizeBytes": zod.int(),
+  "durationSeconds": zod.number(),
+  "createdAt": zod.string()
+}),zod.null()])
+})
+
+
+
+
+
+export const AddLearnerPassageNoteParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const addLearnerPassageNoteBodyNoteMin = 3;
+export const addLearnerPassageNoteBodyNoteMax = 2000;
+
+
+
+export const AddLearnerPassageNoteBody = zod.object({
+  "note": zod.string().min(addLearnerPassageNoteBodyNoteMin).max(addLearnerPassageNoteBodyNoteMax)
+})
+
+export const AddLearnerPassageNoteResponse = zod.object({
+  "id": zod.string(),
+  "owner": zod.boolean(),
+  "relationshipKey": zod.string().nullable(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "surah": zod.int(),
+  "startAyah": zod.int(),
+  "endAyah": zod.int(),
+  "message": zod.string(),
+  "createdAt": zod.string(),
+  "inviteExpiresAt": zod.string(),
+  "revoked": zod.boolean(),
+  "accepted": zod.boolean(),
+  "comments": zod.array(zod.object({
+  "id": zod.string(),
+  "authorName": zod.string(),
+  "comment": zod.string(),
+  "createdAt": zod.string()
+})),
+  "learnerNotes": zod.array(zod.object({
+  "id": zod.string(),
+  "note": zod.string(),
+  "createdAt": zod.coerce.date()
 })),
   "recording": zod.union([zod.object({
   "id": zod.string(),
@@ -785,6 +867,7 @@ export const CompleteFeedbackRecordingUploadBody = zod.object({
 export const CompleteFeedbackRecordingUploadResponse = zod.object({
   "id": zod.string(),
   "owner": zod.boolean(),
+  "relationshipKey": zod.string().nullable(),
   "learnerName": zod.string(),
   "reviewerName": zod.string(),
   "surah": zod.int(),
@@ -800,6 +883,11 @@ export const CompleteFeedbackRecordingUploadResponse = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
+})),
+  "learnerNotes": zod.array(zod.object({
+  "id": zod.string(),
+  "note": zod.string(),
+  "createdAt": zod.coerce.date()
 })),
   "recording": zod.union([zod.object({
   "id": zod.string(),
@@ -988,6 +1076,243 @@ export const CancelReviewSessionResponse = zod.object({
   "response": zod.enum(['pending', 'confirmed', 'declined']),
   "isCurrentUser": zod.boolean()
 }))
+})
+
+
+export const getWeeklyReviewsResponsePassagesItemSurahMax = 114;
+
+
+
+
+
+export const GetWeeklyReviewsResponseItem = zod.object({
+  "id": zod.string(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "weekStart": zod.string(),
+  "weekEnd": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "summary": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "passages": zod.array(zod.object({
+  "shareId": zod.string(),
+  "surah": zod.int().min(1).max(getWeeklyReviewsResponsePassagesItemSurahMax),
+  "startAyah": zod.int().min(1),
+  "endAyah": zod.int().min(1),
+  "feedback": zod.string()
+}))
+})
+export const GetWeeklyReviewsResponse = zod.array(GetWeeklyReviewsResponseItem)
+
+
+
+export const createWeeklyReviewBodySummaryMin = 3;
+export const createWeeklyReviewBodySummaryMax = 4000;
+
+
+export const createWeeklyReviewBodyPassagesItemFeedbackMin = 3;
+export const createWeeklyReviewBodyPassagesItemFeedbackMax = 2000;
+
+export const createWeeklyReviewBodyPassagesMax = 30;
+
+
+
+export const CreateWeeklyReviewBody = zod.object({
+  "relationshipKey": zod.string().min(1),
+  "weekStart": zod.coerce.date(),
+  "weekEnd": zod.coerce.date(),
+  "summary": zod.string().min(createWeeklyReviewBodySummaryMin).max(createWeeklyReviewBodySummaryMax),
+  "passages": zod.array(zod.object({
+  "shareId": zod.string().min(1),
+  "feedback": zod.string().min(createWeeklyReviewBodyPassagesItemFeedbackMin).max(createWeeklyReviewBodyPassagesItemFeedbackMax)
+})).min(1).max(createWeeklyReviewBodyPassagesMax)
+})
+
+export const createWeeklyReviewResponsePassagesItemSurahMax = 114;
+
+
+
+
+
+export const CreateWeeklyReviewResponse = zod.object({
+  "id": zod.string(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "weekStart": zod.string(),
+  "weekEnd": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "summary": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "passages": zod.array(zod.object({
+  "shareId": zod.string(),
+  "surah": zod.int().min(1).max(createWeeklyReviewResponsePassagesItemSurahMax),
+  "startAyah": zod.int().min(1),
+  "endAyah": zod.int().min(1),
+  "feedback": zod.string()
+}))
+})
+
+
+
+
+
+export const GetWeeklyReviewParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const getWeeklyReviewResponsePassagesItemSurahMax = 114;
+
+
+
+
+
+export const GetWeeklyReviewResponse = zod.object({
+  "id": zod.string(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "weekStart": zod.string(),
+  "weekEnd": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "summary": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "passages": zod.array(zod.object({
+  "shareId": zod.string(),
+  "surah": zod.int().min(1).max(getWeeklyReviewResponsePassagesItemSurahMax),
+  "startAyah": zod.int().min(1),
+  "endAyah": zod.int().min(1),
+  "feedback": zod.string()
+}))
+})
+
+
+
+
+
+export const UpdateWeeklyReviewParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const updateWeeklyReviewBodySummaryMin = 3;
+export const updateWeeklyReviewBodySummaryMax = 4000;
+
+
+export const updateWeeklyReviewBodyPassagesItemFeedbackMin = 3;
+export const updateWeeklyReviewBodyPassagesItemFeedbackMax = 2000;
+
+export const updateWeeklyReviewBodyPassagesMax = 30;
+
+
+
+export const UpdateWeeklyReviewBody = zod.object({
+  "weekStart": zod.coerce.date(),
+  "weekEnd": zod.coerce.date(),
+  "summary": zod.string().min(updateWeeklyReviewBodySummaryMin).max(updateWeeklyReviewBodySummaryMax),
+  "passages": zod.array(zod.object({
+  "shareId": zod.string().min(1),
+  "feedback": zod.string().min(updateWeeklyReviewBodyPassagesItemFeedbackMin).max(updateWeeklyReviewBodyPassagesItemFeedbackMax)
+})).min(1).max(updateWeeklyReviewBodyPassagesMax)
+})
+
+export const updateWeeklyReviewResponsePassagesItemSurahMax = 114;
+
+
+
+
+
+export const UpdateWeeklyReviewResponse = zod.object({
+  "id": zod.string(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "weekStart": zod.string(),
+  "weekEnd": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "summary": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "passages": zod.array(zod.object({
+  "shareId": zod.string(),
+  "surah": zod.int().min(1).max(updateWeeklyReviewResponsePassagesItemSurahMax),
+  "startAyah": zod.int().min(1),
+  "endAyah": zod.int().min(1),
+  "feedback": zod.string()
+}))
+})
+
+
+
+
+
+export const PublishWeeklyReviewParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const publishWeeklyReviewResponsePassagesItemSurahMax = 114;
+
+
+
+
+
+export const PublishWeeklyReviewResponse = zod.object({
+  "id": zod.string(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "weekStart": zod.string(),
+  "weekEnd": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "summary": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "publishedAt": zod.coerce.date().nullable(),
+  "passages": zod.array(zod.object({
+  "shareId": zod.string(),
+  "surah": zod.int().min(1).max(publishWeeklyReviewResponsePassagesItemSurahMax),
+  "startAyah": zod.int().min(1),
+  "endAyah": zod.int().min(1),
+  "feedback": zod.string()
+}))
+})
+
+
+export const getNotificationsResponseUnreadCountMin = 0;
+
+
+
+export const GetNotificationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['weekly_review_published', 'learner_note_added', 'learner_recording_uploaded']),
+  "targetType": zod.enum(['weekly_review', 'feedback_share']),
+  "targetId": zod.string(),
+  "actorName": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "readAt": zod.coerce.date().nullable()
+})),
+  "unreadCount": zod.int().min(getNotificationsResponseUnreadCountMin)
+})
+
+
+
+
+
+export const MarkNotificationReadParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const MarkNotificationReadResponse = zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['weekly_review_published', 'learner_note_added', 'learner_recording_uploaded']),
+  "targetType": zod.enum(['weekly_review', 'feedback_share']),
+  "targetId": zod.string(),
+  "actorName": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "readAt": zod.coerce.date().nullable()
 })
 
 

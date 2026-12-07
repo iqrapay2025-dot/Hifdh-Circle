@@ -19,3 +19,7 @@
 
 export * from "./learning";
 export * from "./review";
+export * from "./learner-passage-notes";
+export * from "./assessor-reports";
+export * from "./assessor-report-passages";
+export * from "./user-notifications";

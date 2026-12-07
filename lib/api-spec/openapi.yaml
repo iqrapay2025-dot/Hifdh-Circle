@@ -244,6 +244,22 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/FeedbackShare" }
+  /feedback/{id}/notes:
+    post:
+      operationId: addLearnerPassageNote
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LearnerPassageNoteInput" }
+      responses:
+        "201":
+          description: Learner note saved for the explicitly shared passage
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedbackShare" }
   /feedback/{id}/recording/upload-url:
     post:
       operationId: requestFeedbackRecordingUpload
@@ -353,6 +369,89 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ReviewSession" }
+  /weekly-reviews:
+    get:
+      operationId: getWeeklyReviews
+      responses:
+        "200":
+          description: Published reviews for the learner and active reviews for the assessor
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/WeeklyReview" }
+    post:
+      operationId: createWeeklyReview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WeeklyReviewInput" }
+      responses:
+        "201":
+          description: Draft weekly review created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WeeklyReview" }
+  /weekly-reviews/{id}:
+    get:
+      operationId: getWeeklyReview
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      responses:
+        "200":
+          description: Private review visible to its learner or active assessor
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WeeklyReview" }
+        "404":
+          description: Review is not available to this account
+    patch:
+      operationId: updateWeeklyReview
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WeeklyReviewUpdate" }
+      responses:
+        "200":
+          description: Draft review updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WeeklyReview" }
+  /weekly-reviews/{id}/publish:
+    post:
+      operationId: publishWeeklyReview
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      responses:
+        "200":
+          description: Review published and learner notified
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WeeklyReview" }
+  /notifications:
+    get:
+      operationId: getNotifications
+      responses:
+        "200":
+          description: Private in-app notifications for the signed-in account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotificationsResponse" }
+  /notifications/{id}/read:
+    post:
+      operationId: markNotificationRead
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Notification" }
   /reports:
     post:
       operationId: createReport
@@ -443,12 +542,25 @@ components:
         authorName: { type: string }
         comment: { type: string }
         createdAt: { type: string }
+    LearnerPassageNoteInput:
+      type: object
+      required: [note]
+      properties:
+        note: { type: string, minLength: 3, maxLength: 2000 }
+    LearnerPassageNote:
+      type: object
+      required: [id, note, createdAt]
+      properties:
+        id: { type: string }
+        note: { type: string }
+        createdAt: { type: string, format: date-time }
     FeedbackShare:
       type: object
-      required: [id, owner, learnerName, reviewerName, surah, startAyah, endAyah, message, createdAt, inviteExpiresAt, revoked, accepted, comments, recording]
+      required: [id, owner, relationshipKey, learnerName, reviewerName, surah, startAyah, endAyah, message, createdAt, inviteExpiresAt, revoked, accepted, comments, learnerNotes, recording]
       properties:
         id: { type: string }
         owner: { type: boolean }
+        relationshipKey: { type: ["string", "null"] }
         learnerName: { type: string }
         reviewerName: { type: string }
         surah: { type: integer }
@@ -462,6 +574,9 @@ components:
         comments:
           type: array
           items: { $ref: "#/components/schemas/TeacherComment" }
+        learnerNotes:
+          type: array
+          items: { $ref: "#/components/schemas/LearnerPassageNote" }
         recording: { oneOf: [{ $ref: "#/components/schemas/FeedbackRecording" }, { type: "null" }] }
     FeedbackRecordingUploadInput:
       type: object
@@ -548,6 +663,82 @@ components:
         participants:
           type: array
           items: { $ref: "#/components/schemas/ReviewSessionParticipant" }
+    WeeklyReviewPassageInput:
+      type: object
+      required: [shareId, feedback]
+      properties:
+        shareId: { type: string, minLength: 1 }
+        feedback: { type: string, minLength: 3, maxLength: 2000 }
+    WeeklyReviewInput:
+      type: object
+      required: [relationshipKey, weekStart, weekEnd, summary, passages]
+      properties:
+        relationshipKey: { type: string, minLength: 1 }
+        weekStart: { type: string, format: date }
+        weekEnd: { type: string, format: date }
+        summary: { type: string, minLength: 3, maxLength: 4000 }
+        passages:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items: { $ref: "#/components/schemas/WeeklyReviewPassageInput" }
+    WeeklyReviewUpdate:
+      type: object
+      required: [weekStart, weekEnd, summary, passages]
+      properties:
+        weekStart: { type: string, format: date }
+        weekEnd: { type: string, format: date }
+        summary: { type: string, minLength: 3, maxLength: 4000 }
+        passages:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items: { $ref: "#/components/schemas/WeeklyReviewPassageInput" }
+    WeeklyReviewPassage:
+      type: object
+      required: [shareId, surah, startAyah, endAyah, feedback]
+      properties:
+        shareId: { type: string }
+        surah: { type: integer, minimum: 1, maximum: 114 }
+        startAyah: { type: integer, minimum: 1 }
+        endAyah: { type: integer, minimum: 1 }
+        feedback: { type: string }
+    WeeklyReview:
+      type: object
+      required: [id, learnerName, reviewerName, weekStart, weekEnd, status, summary, createdAt, updatedAt, publishedAt, passages]
+      properties:
+        id: { type: string }
+        learnerName: { type: string }
+        reviewerName: { type: string }
+        weekStart: { type: string }
+        weekEnd: { type: string }
+        status: { type: string, enum: [draft, published] }
+        summary: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        publishedAt: { type: ["string", "null"], format: date-time }
+        passages:
+          type: array
+          items: { $ref: "#/components/schemas/WeeklyReviewPassage" }
+    Notification:
+      type: object
+      required: [id, kind, targetType, targetId, actorName, createdAt, readAt]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [weekly_review_published, learner_note_added, learner_recording_uploaded] }
+        targetType: { type: string, enum: [weekly_review, feedback_share] }
+        targetId: { type: string }
+        actorName: { type: string }
+        createdAt: { type: string, format: date-time }
+        readAt: { type: ["string", "null"], format: date-time }
+    NotificationsResponse:
+      type: object
+      required: [items, unreadCount]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Notification" }
+        unreadCount: { type: integer, minimum: 0 }
     FeedbackInvitation:
       type: object
       required: [share, code]
