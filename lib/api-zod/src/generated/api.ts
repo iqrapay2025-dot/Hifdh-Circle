@@ -570,7 +570,15 @@ export const GetFeedbackSharesResponseItem = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
-}))
+})),
+  "recording": zod.union([zod.object({
+  "id": zod.string(),
+  "fileName": zod.string(),
+  "contentType": zod.string(),
+  "sizeBytes": zod.int(),
+  "durationSeconds": zod.number(),
+  "createdAt": zod.string()
+}),zod.null()])
 })
 export const GetFeedbackSharesResponse = zod.array(GetFeedbackSharesResponseItem)
 
@@ -604,7 +612,15 @@ export const CreateFeedbackShareResponse = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
-}))
+})),
+  "recording": zod.union([zod.object({
+  "id": zod.string(),
+  "fileName": zod.string(),
+  "contentType": zod.string(),
+  "sizeBytes": zod.int(),
+  "durationSeconds": zod.number(),
+  "createdAt": zod.string()
+}),zod.null()])
 }),
   "code": zod.string()
 })
@@ -637,7 +653,15 @@ export const AcceptFeedbackInviteResponse = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
-}))
+})),
+  "recording": zod.union([zod.object({
+  "id": zod.string(),
+  "fileName": zod.string(),
+  "contentType": zod.string(),
+  "sizeBytes": zod.int(),
+  "durationSeconds": zod.number(),
+  "createdAt": zod.string()
+}),zod.null()])
 })
 
 
@@ -663,7 +687,15 @@ export const RevokeFeedbackShareResponse = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
-}))
+})),
+  "recording": zod.union([zod.object({
+  "id": zod.string(),
+  "fileName": zod.string(),
+  "contentType": zod.string(),
+  "sizeBytes": zod.int(),
+  "durationSeconds": zod.number(),
+  "createdAt": zod.string()
+}),zod.null()])
 })
 
 
@@ -698,6 +730,263 @@ export const AddTeacherFeedbackResponse = zod.object({
   "authorName": zod.string(),
   "comment": zod.string(),
   "createdAt": zod.string()
+})),
+  "recording": zod.union([zod.object({
+  "id": zod.string(),
+  "fileName": zod.string(),
+  "contentType": zod.string(),
+  "sizeBytes": zod.int(),
+  "durationSeconds": zod.number(),
+  "createdAt": zod.string()
+}),zod.null()])
+})
+
+
+
+
+
+export const RequestFeedbackRecordingUploadParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const requestFeedbackRecordingUploadBodyFileNameMax = 120;
+
+export const requestFeedbackRecordingUploadBodySizeBytesMax = 26214400;
+
+
+
+export const RequestFeedbackRecordingUploadBody = zod.object({
+  "fileName": zod.string().min(1).max(requestFeedbackRecordingUploadBodyFileNameMax),
+  "contentType": zod.enum(['audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/webm', 'audio/flac']),
+  "sizeBytes": zod.int().min(1).max(requestFeedbackRecordingUploadBodySizeBytesMax)
+})
+
+export const RequestFeedbackRecordingUploadResponse = zod.object({
+  "uploadId": zod.string(),
+  "uploadURL": zod.url(),
+  "expiresAt": zod.coerce.date()
+})
+
+
+
+
+
+export const CompleteFeedbackRecordingUploadParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+
+
+
+export const CompleteFeedbackRecordingUploadBody = zod.object({
+  "uploadId": zod.string().min(1)
+})
+
+export const CompleteFeedbackRecordingUploadResponse = zod.object({
+  "id": zod.string(),
+  "owner": zod.boolean(),
+  "learnerName": zod.string(),
+  "reviewerName": zod.string(),
+  "surah": zod.int(),
+  "startAyah": zod.int(),
+  "endAyah": zod.int(),
+  "message": zod.string(),
+  "createdAt": zod.string(),
+  "inviteExpiresAt": zod.string(),
+  "revoked": zod.boolean(),
+  "accepted": zod.boolean(),
+  "comments": zod.array(zod.object({
+  "id": zod.string(),
+  "authorName": zod.string(),
+  "comment": zod.string(),
+  "createdAt": zod.string()
+})),
+  "recording": zod.union([zod.object({
+  "id": zod.string(),
+  "fileName": zod.string(),
+  "contentType": zod.string(),
+  "sizeBytes": zod.int(),
+  "durationSeconds": zod.number(),
+  "createdAt": zod.string()
+}),zod.null()])
+})
+
+
+
+
+
+export const GetFeedbackRecordingParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const GetFeedbackRecordingResponse = zod.unknown()
+
+
+
+
+
+export const DeleteFeedbackRecordingParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const DeleteFeedbackRecordingResponse = zod.object({
+  "deleted": zod.boolean()
+})
+
+
+export const getReviewSessionsResponsePassageOneSurahMax = 114;
+
+
+
+
+
+export const GetReviewSessionsResponseItem = zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['individual', 'circle']),
+  "title": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "timeZone": zod.string(),
+  "status": zod.enum(['pending', 'confirmed', 'declined', 'cancelled', 'past']),
+  "creatorName": zod.string(),
+  "createdAt": zod.string(),
+  "circleName": zod.string().nullable(),
+  "passage": zod.union([zod.object({
+  "surah": zod.int().min(1).max(getReviewSessionsResponsePassageOneSurahMax),
+  "startAyah": zod.int().min(1),
+  "endAyah": zod.int().min(1)
+}),zod.null()]),
+  "participants": zod.array(zod.object({
+  "displayName": zod.string(),
+  "response": zod.enum(['pending', 'confirmed', 'declined']),
+  "isCurrentUser": zod.boolean()
+}))
+})
+export const GetReviewSessionsResponse = zod.array(GetReviewSessionsResponseItem)
+
+
+
+
+export const createReviewSessionBodyTitleMax = 100;
+
+export const createReviewSessionBodyTimeZoneMax = 80;
+
+
+
+export const CreateReviewSessionBody = zod.object({
+  "kind": zod.enum(['individual', 'circle']),
+  "feedbackShareId": zod.string().min(1).optional(),
+  "circleId": zod.string().min(1).optional(),
+  "title": zod.string().min(1).max(createReviewSessionBodyTitleMax),
+  "startsAt": zod.coerce.date(),
+  "endsAt": zod.coerce.date(),
+  "timeZone": zod.string().min(1).max(createReviewSessionBodyTimeZoneMax)
+})
+
+export const createReviewSessionResponsePassageOneSurahMax = 114;
+
+
+
+
+
+export const CreateReviewSessionResponse = zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['individual', 'circle']),
+  "title": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "timeZone": zod.string(),
+  "status": zod.enum(['pending', 'confirmed', 'declined', 'cancelled', 'past']),
+  "creatorName": zod.string(),
+  "createdAt": zod.string(),
+  "circleName": zod.string().nullable(),
+  "passage": zod.union([zod.object({
+  "surah": zod.int().min(1).max(createReviewSessionResponsePassageOneSurahMax),
+  "startAyah": zod.int().min(1),
+  "endAyah": zod.int().min(1)
+}),zod.null()]),
+  "participants": zod.array(zod.object({
+  "displayName": zod.string(),
+  "response": zod.enum(['pending', 'confirmed', 'declined']),
+  "isCurrentUser": zod.boolean()
+}))
+})
+
+
+
+
+
+export const RespondToReviewSessionParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const RespondToReviewSessionBody = zod.object({
+  "response": zod.enum(['confirmed', 'declined'])
+})
+
+export const respondToReviewSessionResponsePassageOneSurahMax = 114;
+
+
+
+
+
+export const RespondToReviewSessionResponse = zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['individual', 'circle']),
+  "title": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "timeZone": zod.string(),
+  "status": zod.enum(['pending', 'confirmed', 'declined', 'cancelled', 'past']),
+  "creatorName": zod.string(),
+  "createdAt": zod.string(),
+  "circleName": zod.string().nullable(),
+  "passage": zod.union([zod.object({
+  "surah": zod.int().min(1).max(respondToReviewSessionResponsePassageOneSurahMax),
+  "startAyah": zod.int().min(1),
+  "endAyah": zod.int().min(1)
+}),zod.null()]),
+  "participants": zod.array(zod.object({
+  "displayName": zod.string(),
+  "response": zod.enum(['pending', 'confirmed', 'declined']),
+  "isCurrentUser": zod.boolean()
+}))
+})
+
+
+
+
+
+export const CancelReviewSessionParams = zod.object({
+  "id": zod.coerce.string().min(1)
+})
+
+export const cancelReviewSessionResponsePassageOneSurahMax = 114;
+
+
+
+
+
+export const CancelReviewSessionResponse = zod.object({
+  "id": zod.string(),
+  "kind": zod.enum(['individual', 'circle']),
+  "title": zod.string(),
+  "startsAt": zod.string(),
+  "endsAt": zod.string(),
+  "timeZone": zod.string(),
+  "status": zod.enum(['pending', 'confirmed', 'declined', 'cancelled', 'past']),
+  "creatorName": zod.string(),
+  "createdAt": zod.string(),
+  "circleName": zod.string().nullable(),
+  "passage": zod.union([zod.object({
+  "surah": zod.int().min(1).max(cancelReviewSessionResponsePassageOneSurahMax),
+  "startAyah": zod.int().min(1),
+  "endAyah": zod.int().min(1)
+}),zod.null()]),
+  "participants": zod.array(zod.object({
+  "displayName": zod.string(),
+  "response": zod.enum(['pending', 'confirmed', 'declined']),
+  "isCurrentUser": zod.boolean()
 }))
 })
 

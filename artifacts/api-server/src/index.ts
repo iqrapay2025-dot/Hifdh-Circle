@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { cleanupExpiredRecordingUploads } from "./routes/feedback-recordings";
 
 const rawPort = process.env["PORT"];
 
@@ -22,4 +23,10 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+  void cleanupExpiredRecordingUploads().catch((error) => logger.warn({ err: error }, "Expired audio upload cleanup failed"));
 });
+
+const cleanupTimer = setInterval(() => {
+  void cleanupExpiredRecordingUploads().catch((error) => logger.warn({ err: error }, "Expired audio upload cleanup failed"));
+}, 5 * 60 * 1000);
+cleanupTimer.unref();

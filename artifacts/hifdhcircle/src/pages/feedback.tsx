@@ -1,15 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, Inbox, KeyRound, Link2, MessageSquareText, Send, ShieldOff, X } from 'lucide-react';
+import { Check, Inbox, KeyRound, Link2, MessageSquareText, Send, ShieldOff, X, AudioLines, Upload, Trash2, RotateCcw } from 'lucide-react';
 import {
+  getGetFeedbackRecordingQueryKey,
   getGetFeedbackSharesQueryKey,
   useAcceptFeedbackInvite,
   useAddTeacherFeedback,
+  useCompleteFeedbackRecordingUpload,
   useCreateFeedbackShare,
+  useDeleteFeedbackRecording,
+  useGetFeedbackRecording,
   useGetFeedbackShares,
   useGetLearning,
+  useRequestFeedbackRecordingUpload,
   useRevokeFeedbackShare,
+  type FeedbackRecordingUploadInputContentType,
   type FeedbackShare,
 } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
@@ -35,6 +41,174 @@ function shareStatus(s: FeedbackShare): { label: string; tone: string } {
 function useInvalidateFeedback() {
   const qc = useQueryClient();
   return () => qc.invalidateQueries({ queryKey: getGetFeedbackSharesQueryKey() });
+}
+
+const AUDIO_TYPES = ['audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/wav', 'audio/x-wav', 'audio/ogg', 'audio/webm', 'audio/flac'];
+const AUDIO_ACCEPT = `${AUDIO_TYPES.join(',')},.mp3,.m4a,.mp4,.aac,.wav,.ogg,.oga,.webm,.flac`;
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+const MAX_AUDIO_SECONDS = 15 * 60;
+const AUDIO_TYPE_BY_EXTENSION: Record<string, string> = {
+  mp3: 'audio/mpeg', m4a: 'audio/mp4', mp4: 'audio/mp4', aac: 'audio/aac',
+  wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', webm: 'audio/webm', flac: 'audio/flac',
+};
+
+function audioTypeForFile(file: File) {
+  const declared = file.type.split(';', 1)[0]?.trim().toLowerCase();
+  if (declared && AUDIO_TYPES.includes(declared)) return declared;
+  const extension = file.name.toLowerCase().split('.').pop() ?? '';
+  return AUDIO_TYPE_BY_EXTENSION[extension] ?? null;
+}
+
+type PendingAudioUpload = { uploadId: string; uploadURL: string; contentType: string; expiresAt: string };
+
+function RecordingControls({ share, allowed }: { share: FeedbackShare; allowed: boolean }) {
+  const qc = useQueryClient();
+  const requestUpload = useRequestFeedbackRecordingUpload();
+  const completeUpload = useCompleteFeedbackRecordingUpload();
+  const removeRecording = useDeleteFeedbackRecording();
+  const { toast } = useToast();
+  const [file, setFile] = useState<File | null>(null);
+  const [duration, setDuration] = useState<number | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
+  const [contentType, setContentType] = useState<string | null>(null);
+  const [pendingUpload, setPendingUpload] = useState<PendingAudioUpload | null>(null);
+  const [playbackRequested, setPlaybackRequested] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const recordingId = share.recording?.id ?? '';
+  const recordingQuery = useGetFeedbackRecording(recordingId, {
+    query: { enabled: allowed && playbackRequested && !!recordingId, queryKey: getGetFeedbackRecordingQueryKey(recordingId) },
+  });
+  const [playbackUrl, setPlaybackUrl] = useState('');
+  const [selectedPreviewUrl, setSelectedPreviewUrl] = useState('');
+
+  useEffect(() => {
+    if (!recordingQuery.data) { setPlaybackUrl(''); return; }
+    const url = URL.createObjectURL(recordingQuery.data);
+    setPlaybackUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [recordingQuery.data]);
+  useEffect(() => {
+    if (!file) { setSelectedPreviewUrl(''); return; }
+    const url = URL.createObjectURL(file);
+    setSelectedPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  useEffect(() => {
+    if (!allowed && recordingId) {
+      setPlaybackRequested(false);
+      setPlaybackUrl('');
+      qc.removeQueries({ queryKey: getGetFeedbackRecordingQueryKey(recordingId) });
+    }
+  }, [allowed, recordingId, qc]);
+
+  const inspect = (candidate: File) => {
+    setError('');
+    const detectedType = audioTypeForFile(candidate);
+    if (!detectedType) { setFile(null); setContentType(null); setError('Choose a supported audio file (MP3, MP4, AAC, WAV, OGG, WebM or FLAC).'); return; }
+    if (candidate.size > MAX_AUDIO_BYTES) { setFile(null); setError('Audio must be 25 MB or smaller.'); return; }
+    const objectUrl = URL.createObjectURL(candidate);
+    const probe = new Audio();
+    probe.preload = 'metadata';
+    probe.onloadedmetadata = () => {
+      URL.revokeObjectURL(objectUrl);
+      if (!Number.isFinite(probe.duration) || probe.duration <= 0 || probe.duration > MAX_AUDIO_SECONDS) {
+        setFile(null); setDuration(null); setError('Recording must be 15 minutes or shorter.'); return;
+      }
+      setFile(candidate); setDuration(probe.duration); setContentType(detectedType); setPendingUpload(null); setProgress(0);
+    };
+    probe.onerror = () => { URL.revokeObjectURL(objectUrl); setFile(null); setError('This audio file could not be read. Try another file.'); };
+    probe.src = objectUrl;
+  };
+
+  const sendFile = async () => {
+    if (!file || !duration || !contentType) return;
+    setError(''); setProgress(0); setUploading(true);
+    try {
+      let upload = pendingUpload;
+      if (!upload || new Date(upload.expiresAt).getTime() <= Date.now()) {
+        const requested = await requestUpload.mutateAsync({
+          id: share.id,
+          data: { fileName: Array.from(file.name).slice(0, 120).join(''), contentType: contentType as FeedbackRecordingUploadInputContentType, sizeBytes: file.size },
+        });
+        upload = { uploadId: requested.uploadId, uploadURL: requested.uploadURL, contentType, expiresAt: requested.expiresAt };
+        setPendingUpload(upload);
+      }
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', upload.uploadURL);
+        xhr.setRequestHeader('Content-Type', upload.contentType);
+        xhr.upload.onprogress = (event) => { if (event.lengthComputable) setProgress(Math.round((event.loaded / event.total) * 100)); };
+        xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('The file could not be uploaded. Please try again.'));
+        xhr.onerror = () => reject(new Error('Connection interrupted. Please try the upload again.'));
+        xhr.onabort = () => reject(new Error('Upload cancelled.'));
+        xhr.send(file);
+      });
+      await completeUpload.mutateAsync({ id: share.id, data: { uploadId: upload.uploadId } });
+      if (recordingId) qc.removeQueries({ queryKey: getGetFeedbackRecordingQueryKey(recordingId) });
+      await qc.invalidateQueries({ queryKey: getGetFeedbackSharesQueryKey() });
+      setFile(null); setDuration(null); setContentType(null); setPendingUpload(null); setProgress(100); setPlaybackRequested(false);
+      toast({ title: 'Recording added', description: 'Your reviewer can listen to this passage now.' });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The upload did not finish. Please try again.');
+    } finally { setUploading(false); }
+  };
+
+  if (!allowed) return null;
+  return (
+    <section className="mt-6 rounded-2xl border border-[hsl(var(--forest)/0.14)] bg-[hsl(var(--lime)/0.10)] p-4" aria-label="Passage recording">
+      <div className="flex items-start gap-3">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-card text-[hsl(var(--forest))]"><AudioLines className="h-5 w-5" /></div>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">{share.owner ? 'Your recitation' : 'Learner recording'}</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">A private audio recording for this passage only. Up to 25 MB and 15 minutes.</p>
+        </div>
+      </div>
+      {share.recording ? (
+        <div className="mt-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span className="truncate font-medium text-foreground">{share.recording.fileName}</span>
+            <span>{Math.floor(share.recording.durationSeconds / 60)}:{String(Math.floor(share.recording.durationSeconds % 60)).padStart(2, '0')} · {(share.recording.sizeBytes / 1024 / 1024).toFixed(1)} MB</span>
+          </div>
+          {recordingQuery.isLoading ? <div className="h-10 animate-pulse rounded-full bg-muted" aria-label="Loading recording" /> :
+            recordingQuery.isError ? <button className="text-sm font-semibold text-primary underline" onClick={() => void recordingQuery.refetch()}>Retry loading recording</button> :
+              playbackUrl ? <audio ref={audioRef} controls preload="none" src={playbackUrl} className="h-10 w-full" aria-label="Play passage recording" /> :
+                <button type="button" className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-background" onClick={() => setPlaybackRequested(true)}>Load recording to listen</button>}
+          {share.owner && <div className="flex flex-wrap gap-2">
+            <label className="inline-flex cursor-pointer items-center rounded-full border border-border px-3 py-2 text-sm font-semibold hover:bg-background">
+              <RotateCcw className="mr-1.5 h-4 w-4" /> Replace recording
+              <input type="file" accept={AUDIO_ACCEPT} className="sr-only" disabled={uploading} onChange={(e) => { const next = e.target.files?.[0]; if (next) inspect(next); e.currentTarget.value = ''; }} aria-label="Choose replacement recording" />
+            </label>
+            <button type="button" disabled={removeRecording.isPending} onClick={() => removeRecording.mutate({ id: share.id }, {
+              onSuccess: () => { setPlaybackRequested(false); void qc.invalidateQueries({ queryKey: getGetFeedbackSharesQueryKey() }); void qc.removeQueries({ queryKey: getGetFeedbackRecordingQueryKey(recordingId) }); toast({ title: 'Recording removed' }); },
+              onError: (e) => toast({ title: 'Could not remove recording', description: errorMessage(e), variant: 'destructive' }),
+            })} className="inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold text-[hsl(var(--rose))] hover:bg-[hsl(var(--rose)/0.08)]"><Trash2 className="mr-1.5 h-4 w-4" /> Remove</button>
+          </div>}
+          {share.owner && file && <div className="rounded-xl border border-border bg-background/75 p-3">
+            <div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-sm font-semibold">Replace with {file.name}</span><button type="button" onClick={() => { setFile(null); setDuration(null); setContentType(null); setPendingUpload(null); setProgress(0); }} className="rounded-full p-1.5 text-muted-foreground hover:bg-muted" aria-label="Discard replacement recording"><X className="h-4 w-4" /></button></div>
+            {selectedPreviewUrl && <audio controls src={selectedPreviewUrl} className="mt-2 h-9 w-full" aria-label="Preview replacement recitation" />}
+            {uploading && <div className="mt-3" role="status" aria-live="polite"><div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progress}%` }} /></div><p className="mt-1 text-xs text-muted-foreground">Uploading · {progress}%</p></div>}
+            {!uploading && <button type="button" onClick={() => void sendFile()} disabled={requestUpload.isPending || completeUpload.isPending} className="mt-3 w-full rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{requestUpload.isPending || completeUpload.isPending ? 'Preparing upload…' : 'Upload replacement'}</button>}
+          </div>}
+          {error && <p className="text-sm text-[hsl(var(--rose))]" role="alert">{error}</p>}
+        </div>
+      ) : share.owner ? (
+        <div className="mt-4">
+          {!file ? <label className="flex min-h-24 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[hsl(var(--forest)/0.3)] bg-card/60 px-4 py-4 text-center hover:bg-card">
+            <Upload className="mb-2 h-5 w-5 text-primary" /><span className="text-sm font-semibold">Choose an audio file</span><span className="mt-1 text-xs text-muted-foreground">MP3, MP4, AAC, WAV, OGG, WebM or FLAC</span>
+            <input type="file" accept={AUDIO_ACCEPT} className="sr-only" disabled={uploading} onChange={(e) => { const next = e.target.files?.[0]; if (next) inspect(next); e.currentTarget.value = ''; }} aria-label="Choose audio file" />
+          </label> : <div className="rounded-xl bg-card/70 p-3">
+            <div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-sm font-semibold">{file.name}</span><button type="button" onClick={() => { setFile(null); setDuration(null); setContentType(null); setPendingUpload(null); setProgress(0); }} className="rounded-full p-1.5 text-muted-foreground hover:bg-muted" aria-label="Remove selected file"><X className="h-4 w-4" /></button></div>
+            {selectedPreviewUrl && <audio controls src={selectedPreviewUrl} className="mt-2 h-9 w-full" aria-label="Preview selected recitation" />}
+            {uploading && <div className="mt-3" role="status" aria-live="polite"><div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${progress}%` }} /></div><p className="mt-1 text-xs text-muted-foreground">Uploading · {progress}%</p></div>}
+            {!uploading && <button type="button" onClick={() => void sendFile()} disabled={requestUpload.isPending || completeUpload.isPending} className="mt-3 w-full rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{requestUpload.isPending || completeUpload.isPending ? 'Preparing upload…' : 'Upload recording'}</button>}
+          </div>}
+          {error && <p className="mt-2 text-sm text-[hsl(var(--rose))]" role="alert">{error}</p>}
+        </div>
+      ) : <p className="mt-4 text-sm text-muted-foreground">The learner has not added a recording yet.</p>}
+    </section>
+  );
 }
 
 function CopyInvitationLink({ code }: { code: string }) {
@@ -114,6 +288,7 @@ function ShareForm({ initialRevision, onCreated }: { initialRevision: string; on
           <li>{chosen ? `${surahLabel(chapters, chosen.surah)}, ${rangeLabel(chosen.startAyah, chosen.endAyah)}` : 'The selected passage'}</li>
           <li>Your display name{message.trim() ? ' and the message above' : ''}</li>
           <li>Comments written on this share</li>
+          <li>Any recording you later choose to attach to this passage</li>
         </ul>
         <p className="mt-2 text-xs text-muted-foreground">Not shared: your notes, review history, email, plans or circles.</p>
       </div>
@@ -188,6 +363,7 @@ function ShareDetail({ share, tz, onRevoked }: { share: FeedbackShare; tz: strin
           {share.message}
         </blockquote>
       )}
+      <RecordingControls share={share} allowed={share.owner || (!share.revoked && share.accepted)} />
       {share.owner && !share.accepted && !share.revoked && (
         <p className="mt-4 text-sm text-muted-foreground">Invitation expires {fmtInstant(share.inviteExpiresAt, tz)}. The code was shown once when you created it. If it was lost, revoke this and create a new one.</p>
       )}

@@ -48,26 +48,30 @@ Join from the second account. Show that progress sharing starts off, then explic
 
 Return to the first account and refresh/show the permitted summary. Private notes and full history must not appear.
 
-### 2:35–3:25 — Learner-controlled teacher support
+### 2:35–3:15 — Learner-controlled teacher support
 
 From the learner’s feedback page, select the memorised portion, write an optional request and create a reviewer invitation.
 
-Accept the single-use code from the second account. Write text feedback.
+Accept the single-use code from the second account. Show the passage-specific recording, play it, and write one short text comment.
 
 Return to the learner, show the comment, then revoke reviewer access. Refresh the reviewer’s page to show the passage is no longer accessible.
 
 “The learner shares one selected passage, not their account or complete history, and can withdraw that access.”
 
-### 3:25–3:40 — Close
+### 3:15–3:30 — Confirm a review time
 
-“Plan what to memorise. Know what to revise next. See what needs practice. Stay accountable with people you trust.”
+From Sessions, propose a one-to-one review with the accepted reviewer. On the second account, confirm it. Mention that the same page can schedule a class with current circle members.
 
-If asked about scope, be explicit: personal recordings, AI grading, live classes and school administration are not included. The focus is the connected, private retention workflow.
+### 3:30–3:40 — Close
+
+“Plan what to memorise. Know what to revise next. Return to a passage with someone you trust.”
+
+If asked about scope, be explicit: AI grading, live audio/video calls and school administration are not included. The focus is the connected, private retention workflow.
 
 ## Honest answers to likely questions
 
 - **How is it different?** A connected retention journey and small, ongoing private circles, not a claim to have invented planning or revision.
 - **What does the AI do?** The application does not grade recitation or generate religious content. quran.ai is used as a source-retrieval interface.
 - **Is memory measured objectively?** No. Outcomes are learner self-assessments, and the scheduler uses transparent, configurable rules.
-- **Who sees my data?** Personal plans and notes stay private. Circle summaries are opt-in. Teacher invitations expose only one selected passage and explicitly entered request text.
+- **Who sees my data?** Personal plans and notes stay private. Circle summaries are opt-in. A reviewer sees only one selected passage and an optional recording attached to it. Session details go only to invited participants.
 - **Is it launch-ready?** Distinguish verified demo flows from remaining production, operator/privacy and domain-review gates in `docs/prd-audit.md`.

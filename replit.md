@@ -10,7 +10,7 @@ A responsive Qur’an memorisation companion focused on personal Hifdh, transpar
 - `PORT=21765 BASE_PATH=/ pnpm --filter @workspace/hifdhcircle run build` — standalone frontend production-build check
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `DATABASE_URL` — Postgres connection string; `PRIVATE_OBJECT_DIR` — private App Storage object directory
 
 ## Stack
 
@@ -40,7 +40,9 @@ The public homepage leads into managed Clerk sign-in and onboarding. Learners cr
 - Text comes live from quran.ai MCP, Uthmani Hafs; translation is Abdel Haleem. Chapter metadata comes from QUL and selectable reciter audio resources from Quran.com, with Alafasy as the default. Source text is never edited or stored in the database.
 - QUL integration uses the verified live `/api/v1/chapters` endpoint, with one-hour in-memory metadata caching. Its base `/api/v1` returns 404 and its public documentation still describes the broader API as coming soon; do not infer endpoint availability from either alone.
 - Review defaults are adjustable study aids, not religious or universal pedagogical claims.
-- Personal recordings are deferred. Teacher feedback uses explicit single-passage, single-reviewer invitations with learner-controlled revocation; it never shares private notes or complete learning history. Reports are stored for manual operator review, without automated notification. The private report queue is at `/admin/reports`; server access is allowlisted through the comma-separated `ADMIN_USER_IDS` environment variable and fails closed when unset. Configure Clerk IDs separately in development and production. The queue exposes report reference/message and review state only, not learner plans, notes or progress.
+- Learners may attach one private audio recording to an explicitly shared passage. Only the learner and accepted reviewer can play it; removing it deletes the app link and object, and revocation immediately blocks reviewer playback. One-to-one review sessions require an active accepted feedback relationship; circle sessions include current members, and every invitee confirms or declines. Session details never expose private progress. Teacher feedback remains limited to one passage and one reviewer and never shares notes or complete learning history. Reports are stored for manual operator review, without automated notification. The private report queue is at `/admin/reports`; server access is allowlisted through the comma-separated `ADMIN_USER_IDS` environment variable and fails closed when unset. Configure Clerk IDs separately in development and production. The queue exposes report reference/message and review state only, not learner plans, notes or progress.
+- User audio lives in private App Storage. The API stores only an object path and safe metadata, validates the actual uploaded file and duration, checks the current learner/reviewer relationship on every playback request, and removes expired unfinished uploads every five minutes. Never return a storage URL or object path in normal API responses.
+- Review-session date-times are stored as instants plus the proposing learner's IANA time zone. Group participants are snapshotted when proposed, but current circle membership is rechecked for every read or response.
 - Database row-level security policies exist as defence in depth. The server uses the database owner, so explicit authenticated ownership/membership checks remain essential.
 - Legal pages describe the initial version; operator contact and a fuller data-deletion/support process must be established before a public release.
 - Keep the existing React/Vite, Express, Clerk and PostgreSQL stack: the PRD's alternative stack is a recommendation, not an instruction to replace this project's database.

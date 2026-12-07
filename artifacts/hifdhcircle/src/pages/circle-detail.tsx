@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'wouter';
-import { ArrowLeft, EyeOff, RefreshCw, UserMinus } from 'lucide-react';
+import { ArrowLeft, EyeOff, RefreshCw, UserMinus, CalendarClock } from 'lucide-react';
 import { CopyCode } from '@/components/copy-code';
 import { ReportDialog } from '@/components/report-dialog';
 import { useGetLearning, useUpdateCircle, type CircleUpdate } from '@workspace/api-client-react';
@@ -73,6 +73,18 @@ export default function CircleDetail() {
             </ul>
           </Panel>
 
+          <Panel>
+            <div className="flex items-start gap-4">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[hsl(var(--dawn-soft))] text-[hsl(var(--forest))]"><CalendarClock className="h-5 w-5" /></div>
+              <div className="flex-1">
+                <p className="font-semibold">Arrange a circle review</p>
+                <p className="mt-1 text-sm text-muted-foreground">Invite current circle members to agree on a time. Progress remains private unless each person has chosen to share it.</p>
+                <Button asChild className="press mt-4 rounded-full" data-testid="link-schedule-circle">
+                  <Link href={`/sessions?circle=${encodeURIComponent(c.id)}`}>Schedule a class</Link>
+                </Button>
+              </div>
+            </div>
+          </Panel>
           {c.owner && (
             <Panel>
               <PanelTitle>Circle goal</PanelTitle>

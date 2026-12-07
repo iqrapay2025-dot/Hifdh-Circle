@@ -46,7 +46,7 @@ Development test identities and Preview data are not evidence that production ac
 
 ## Day-one check-in draft
 
-Built the core Hifdh → revision → private-circle workflow, added revocable passage-level teacher feedback, and applied the new visual direction. Checking source-text integrity and rehearsing the authenticated demo.
+Built the core Hifdh → revision → private-circle workflow, added revocable passage-level feedback with private audio uploads, and added review sessions that each invitee confirms. Today I’m checking both roles and rehearsing the authenticated demo.
 
 ## Final submission checklist
 

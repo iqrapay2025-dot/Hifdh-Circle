@@ -244,6 +244,115 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/FeedbackShare" }
+  /feedback/{id}/recording/upload-url:
+    post:
+      operationId: requestFeedbackRecordingUpload
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FeedbackRecordingUploadInput" }
+      responses:
+        "200":
+          description: Short-lived private upload URL
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedbackRecordingUpload" }
+  /feedback/{id}/recording/complete:
+    post:
+      operationId: completeFeedbackRecordingUpload
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FeedbackRecordingCompleteInput" }
+      responses:
+        "200":
+          description: Recording attached to the selected passage
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedbackShare" }
+  /feedback/{id}/recording:
+    get:
+      operationId: getFeedbackRecording
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      responses:
+        "200":
+          description: Private audio recording; access is checked on every request
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "206":
+          description: Partial audio content for playback seeking
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+    delete:
+      operationId: deleteFeedbackRecording
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      responses:
+        "200":
+          description: Learner removed the recording
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecordingDeletionResult" }
+  /review-sessions:
+    get:
+      operationId: getReviewSessions
+      responses:
+        "200":
+          description: Sessions for the signed-in participant
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ReviewSession" }
+    post:
+      operationId: createReviewSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReviewSessionInput" }
+      responses:
+        "201":
+          description: Proposed session awaiting participant confirmations
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewSession" }
+  /review-sessions/{id}/response:
+    post:
+      operationId: respondToReviewSession
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReviewSessionResponseInput" }
+      responses:
+        "200":
+          description: Participant response saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewSession" }
+  /review-sessions/{id}/cancel:
+    post:
+      operationId: cancelReviewSession
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, minLength: 1 } }
+      responses:
+        "200":
+          description: Session cancelled for all participants
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewSession" }
   /reports:
     post:
       operationId: createReport
@@ -336,7 +445,7 @@ components:
         createdAt: { type: string }
     FeedbackShare:
       type: object
-      required: [id, owner, learnerName, reviewerName, surah, startAyah, endAyah, message, createdAt, inviteExpiresAt, revoked, accepted, comments]
+      required: [id, owner, learnerName, reviewerName, surah, startAyah, endAyah, message, createdAt, inviteExpiresAt, revoked, accepted, comments, recording]
       properties:
         id: { type: string }
         owner: { type: boolean }
@@ -353,6 +462,92 @@ components:
         comments:
           type: array
           items: { $ref: "#/components/schemas/TeacherComment" }
+        recording: { oneOf: [{ $ref: "#/components/schemas/FeedbackRecording" }, { type: "null" }] }
+    FeedbackRecordingUploadInput:
+      type: object
+      required: [fileName, contentType, sizeBytes]
+      properties:
+        fileName: { type: string, minLength: 1, maxLength: 120 }
+        contentType:
+          type: string
+          enum: [audio/mpeg, audio/mp4, audio/aac, audio/wav, audio/x-wav, audio/ogg, audio/webm, audio/flac]
+        sizeBytes: { type: integer, minimum: 1, maximum: 26214400 }
+    FeedbackRecordingUpload:
+      type: object
+      required: [uploadId, uploadURL, expiresAt]
+      properties:
+        uploadId: { type: string }
+        uploadURL: { type: string, format: uri }
+        expiresAt: { type: string, format: date-time }
+    FeedbackRecordingCompleteInput:
+      type: object
+      required: [uploadId]
+      properties:
+        uploadId: { type: string, minLength: 1 }
+    FeedbackRecording:
+      type: object
+      required: [id, fileName, contentType, sizeBytes, durationSeconds, createdAt]
+      properties:
+        id: { type: string }
+        fileName: { type: string }
+        contentType: { type: string }
+        sizeBytes: { type: integer }
+        durationSeconds: { type: number }
+        createdAt: { type: string }
+    RecordingDeletionResult:
+      type: object
+      required: [deleted]
+      properties:
+        deleted: { type: boolean }
+    ReviewSessionInput:
+      type: object
+      required: [kind, title, startsAt, endsAt, timeZone]
+      properties:
+        kind: { type: string, enum: [individual, circle] }
+        feedbackShareId: { type: string, minLength: 1 }
+        circleId: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1, maxLength: 100 }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        timeZone: { type: string, minLength: 1, maxLength: 80 }
+    ReviewSessionResponseInput:
+      type: object
+      required: [response]
+      properties:
+        response: { type: string, enum: [confirmed, declined] }
+    ReviewSessionParticipant:
+      type: object
+      required: [displayName, response, isCurrentUser]
+      properties:
+        displayName: { type: string }
+        response: { type: string, enum: [pending, confirmed, declined] }
+        isCurrentUser: { type: boolean }
+    ReviewSession:
+      type: object
+      required: [id, kind, title, startsAt, endsAt, timeZone, status, creatorName, createdAt, circleName, passage, participants]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [individual, circle] }
+        title: { type: string }
+        startsAt: { type: string }
+        endsAt: { type: string }
+        timeZone: { type: string }
+        status: { type: string, enum: [pending, confirmed, declined, cancelled, past] }
+        creatorName: { type: string }
+        createdAt: { type: string }
+        circleName: { type: ["string", "null"] }
+        passage:
+          oneOf:
+            - type: object
+              required: [surah, startAyah, endAyah]
+              properties:
+                surah: { type: integer, minimum: 1, maximum: 114 }
+                startAyah: { type: integer, minimum: 1 }
+                endAyah: { type: integer, minimum: 1 }
+            - type: "null"
+        participants:
+          type: array
+          items: { $ref: "#/components/schemas/ReviewSessionParticipant" }
     FeedbackInvitation:
       type: object
       required: [share, code]

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useClerk, useUser } from '@clerk/react';
-import { BookOpen, CalendarRange, ClipboardList, LayoutGrid, LineChart, LogOut, Menu, MessageSquareText, RefreshCcw, Settings, Users, X } from 'lucide-react';
+import { BookOpen, CalendarRange, ClipboardList, LayoutGrid, LineChart, LogOut, Menu, MessageSquareText, RefreshCcw, Settings, Users, X, CalendarClock } from 'lucide-react';
 import { useGetAdminAccess, useGetLearning } from '@workspace/api-client-react';
 import { Wordmark } from '@/components/brand';
 import { isDue, safeTz } from '@/lib/hifdh';
@@ -16,6 +16,7 @@ const NAV = [
   { href: '/revision', label: 'Revision', icon: RefreshCcw },
   { href: '/progress', label: 'Progress', icon: LineChart },
   { href: '/feedback', label: 'Feedback', icon: MessageSquareText },
+  { href: '/sessions', label: 'Sessions', icon: CalendarClock },
   { href: '/circles', label: 'Circles', icon: Users },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];

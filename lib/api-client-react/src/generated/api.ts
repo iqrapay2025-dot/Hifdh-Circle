@@ -33,6 +33,9 @@ import type {
   CompletionInput,
   FeedbackInvitation,
   FeedbackInviteInput,
+  FeedbackRecordingCompleteInput,
+  FeedbackRecordingUpload,
+  FeedbackRecordingUploadInput,
   FeedbackShare,
   FeedbackShareInput,
   GetAdminReportsParams,
@@ -46,9 +49,13 @@ import type {
   PlanUpdate,
   ProfileInput,
   Reciter,
+  RecordingDeletionResult,
   ReportInput,
   ReportReviewUpdate,
   ReviewInput,
+  ReviewSession,
+  ReviewSessionInput,
+  ReviewSessionResponseInput,
   Revision,
   TeacherCommentInput
 } from './api.schemas';
@@ -1630,6 +1637,663 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getAddTeacherFeedbackMutationOptions(options), queryClient);
+    }
+
+export const getRequestFeedbackRecordingUploadUrl = (id: string,) => {
+
+
+
+
+  return `/api/feedback/${id}/recording/upload-url`
+}
+
+export const requestFeedbackRecordingUpload = async (id: string,
+    feedbackRecordingUploadInput: FeedbackRecordingUploadInput, options?: Parameters<typeof customFetch>[1]): Promise<FeedbackRecordingUpload> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<FeedbackRecordingUpload>(getRequestFeedbackRecordingUploadUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(feedbackRecordingUploadInput)
+  }
+);}
+
+
+
+
+
+export const getRequestFeedbackRecordingUploadMutationKey = () => ['requestFeedbackRecordingUpload'] as const;
+
+export const getRequestFeedbackRecordingUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestFeedbackRecordingUpload>>, TError,RequestFeedbackRecordingUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestFeedbackRecordingUpload>>, TError,RequestFeedbackRecordingUploadMutationVariables, TContext> => {
+
+const mutationKey = getRequestFeedbackRecordingUploadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestFeedbackRecordingUpload>>, RequestFeedbackRecordingUploadMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  requestFeedbackRecordingUpload(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestFeedbackRecordingUploadMutationResult = NonNullable<Awaited<ReturnType<typeof requestFeedbackRecordingUpload>>>
+    export type RequestFeedbackRecordingUploadMutationBody = BodyType<FeedbackRecordingUploadInput>
+    export type RequestFeedbackRecordingUploadMutationError = ErrorType<unknown>
+    export type RequestFeedbackRecordingUploadMutationVariables = {id: string;data: BodyType<FeedbackRecordingUploadInput>}
+
+    export const useRequestFeedbackRecordingUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestFeedbackRecordingUpload>>, TError,RequestFeedbackRecordingUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof requestFeedbackRecordingUpload>>,
+        TError,
+        RequestFeedbackRecordingUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestFeedbackRecordingUploadMutationOptions(options), queryClient);
+    }
+
+export const getCompleteFeedbackRecordingUploadUrl = (id: string,) => {
+
+
+
+
+  return `/api/feedback/${id}/recording/complete`
+}
+
+export const completeFeedbackRecordingUpload = async (id: string,
+    feedbackRecordingCompleteInput: FeedbackRecordingCompleteInput, options?: Parameters<typeof customFetch>[1]): Promise<FeedbackShare> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<FeedbackShare>(getCompleteFeedbackRecordingUploadUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(feedbackRecordingCompleteInput)
+  }
+);}
+
+
+
+
+
+export const getCompleteFeedbackRecordingUploadMutationKey = () => ['completeFeedbackRecordingUpload'] as const;
+
+export const getCompleteFeedbackRecordingUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeFeedbackRecordingUpload>>, TError,CompleteFeedbackRecordingUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeFeedbackRecordingUpload>>, TError,CompleteFeedbackRecordingUploadMutationVariables, TContext> => {
+
+const mutationKey = getCompleteFeedbackRecordingUploadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeFeedbackRecordingUpload>>, CompleteFeedbackRecordingUploadMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  completeFeedbackRecordingUpload(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteFeedbackRecordingUploadMutationResult = NonNullable<Awaited<ReturnType<typeof completeFeedbackRecordingUpload>>>
+    export type CompleteFeedbackRecordingUploadMutationBody = BodyType<FeedbackRecordingCompleteInput>
+    export type CompleteFeedbackRecordingUploadMutationError = ErrorType<unknown>
+    export type CompleteFeedbackRecordingUploadMutationVariables = {id: string;data: BodyType<FeedbackRecordingCompleteInput>}
+
+    export const useCompleteFeedbackRecordingUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeFeedbackRecordingUpload>>, TError,CompleteFeedbackRecordingUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof completeFeedbackRecordingUpload>>,
+        TError,
+        CompleteFeedbackRecordingUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompleteFeedbackRecordingUploadMutationOptions(options), queryClient);
+    }
+
+export const getGetFeedbackRecordingUrl = (id: string,) => {
+
+
+
+
+  return `/api/feedback/${id}/recording`
+}
+
+export const getFeedbackRecording = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetFeedbackRecordingUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFeedbackRecordingQueryKey = (id: string,) => {
+    return [
+    `/api/feedback/${id}/recording`
+    ] as const;
+    }
+
+
+export const getGetFeedbackRecordingQueryOptions = <TData = Awaited<ReturnType<typeof getFeedbackRecording>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedbackRecording>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFeedbackRecordingQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFeedbackRecording>>> = ({ signal }) => getFeedbackRecording(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFeedbackRecording>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetFeedbackRecordingQueryResult = NonNullable<Awaited<ReturnType<typeof getFeedbackRecording>>>
+export type GetFeedbackRecordingQueryError = ErrorType<unknown>
+
+
+export function useGetFeedbackRecording<TData = Awaited<ReturnType<typeof getFeedbackRecording>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedbackRecording>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFeedbackRecording>>,
+          TError,
+          Awaited<ReturnType<typeof getFeedbackRecording>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFeedbackRecording<TData = Awaited<ReturnType<typeof getFeedbackRecording>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedbackRecording>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFeedbackRecording>>,
+          TError,
+          Awaited<ReturnType<typeof getFeedbackRecording>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFeedbackRecording<TData = Awaited<ReturnType<typeof getFeedbackRecording>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedbackRecording>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetFeedbackRecording<TData = Awaited<ReturnType<typeof getFeedbackRecording>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFeedbackRecording>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetFeedbackRecordingQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteFeedbackRecordingUrl = (id: string,) => {
+
+
+
+
+  return `/api/feedback/${id}/recording`
+}
+
+export const deleteFeedbackRecording = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<RecordingDeletionResult> => {
+
+  return customFetch<RecordingDeletionResult>(getDeleteFeedbackRecordingUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteFeedbackRecordingMutationKey = () => ['deleteFeedbackRecording'] as const;
+
+export const getDeleteFeedbackRecordingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFeedbackRecording>>, TError,DeleteFeedbackRecordingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteFeedbackRecording>>, TError,DeleteFeedbackRecordingMutationVariables, TContext> => {
+
+const mutationKey = getDeleteFeedbackRecordingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteFeedbackRecording>>, DeleteFeedbackRecordingMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteFeedbackRecording(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteFeedbackRecordingMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFeedbackRecording>>>
+
+    export type DeleteFeedbackRecordingMutationError = ErrorType<unknown>
+    export type DeleteFeedbackRecordingMutationVariables = {id: string}
+
+    export const useDeleteFeedbackRecording = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFeedbackRecording>>, TError,DeleteFeedbackRecordingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteFeedbackRecording>>,
+        TError,
+        DeleteFeedbackRecordingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteFeedbackRecordingMutationOptions(options), queryClient);
+    }
+
+export const getGetReviewSessionsUrl = () => {
+
+
+
+
+  return `/api/review-sessions`
+}
+
+export const getReviewSessions = async ( options?: Parameters<typeof customFetch>[1]): Promise<ReviewSession[]> => {
+
+  return customFetch<ReviewSession[]>(getGetReviewSessionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReviewSessionsQueryKey = () => {
+    return [
+    `/api/review-sessions`
+    ] as const;
+    }
+
+
+export const getGetReviewSessionsQueryOptions = <TData = Awaited<ReturnType<typeof getReviewSessions>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewSessions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReviewSessionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReviewSessions>>> = ({ signal }) => getReviewSessions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReviewSessions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReviewSessionsQueryResult = NonNullable<Awaited<ReturnType<typeof getReviewSessions>>>
+export type GetReviewSessionsQueryError = ErrorType<unknown>
+
+
+export function useGetReviewSessions<TData = Awaited<ReturnType<typeof getReviewSessions>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewSessions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewSessions>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewSessions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewSessions<TData = Awaited<ReturnType<typeof getReviewSessions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewSessions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReviewSessions>>,
+          TError,
+          Awaited<ReturnType<typeof getReviewSessions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReviewSessions<TData = Awaited<ReturnType<typeof getReviewSessions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewSessions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetReviewSessions<TData = Awaited<ReturnType<typeof getReviewSessions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReviewSessions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReviewSessionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateReviewSessionUrl = () => {
+
+
+
+
+  return `/api/review-sessions`
+}
+
+export const createReviewSession = async (reviewSessionInput: ReviewSessionInput, options?: Parameters<typeof customFetch>[1]): Promise<ReviewSession> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReviewSession>(getCreateReviewSessionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reviewSessionInput)
+  }
+);}
+
+
+
+
+
+export const getCreateReviewSessionMutationKey = () => ['createReviewSession'] as const;
+
+export const getCreateReviewSessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReviewSession>>, TError,CreateReviewSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createReviewSession>>, TError,CreateReviewSessionMutationVariables, TContext> => {
+
+const mutationKey = getCreateReviewSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createReviewSession>>, CreateReviewSessionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createReviewSession(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateReviewSessionMutationResult = NonNullable<Awaited<ReturnType<typeof createReviewSession>>>
+    export type CreateReviewSessionMutationBody = BodyType<ReviewSessionInput>
+    export type CreateReviewSessionMutationError = ErrorType<unknown>
+    export type CreateReviewSessionMutationVariables = {data: BodyType<ReviewSessionInput>}
+
+    export const useCreateReviewSession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReviewSession>>, TError,CreateReviewSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createReviewSession>>,
+        TError,
+        CreateReviewSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateReviewSessionMutationOptions(options), queryClient);
+    }
+
+export const getRespondToReviewSessionUrl = (id: string,) => {
+
+
+
+
+  return `/api/review-sessions/${id}/response`
+}
+
+export const respondToReviewSession = async (id: string,
+    reviewSessionResponseInput: ReviewSessionResponseInput, options?: Parameters<typeof customFetch>[1]): Promise<ReviewSession> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReviewSession>(getRespondToReviewSessionUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(reviewSessionResponseInput)
+  }
+);}
+
+
+
+
+
+export const getRespondToReviewSessionMutationKey = () => ['respondToReviewSession'] as const;
+
+export const getRespondToReviewSessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof respondToReviewSession>>, TError,RespondToReviewSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof respondToReviewSession>>, TError,RespondToReviewSessionMutationVariables, TContext> => {
+
+const mutationKey = getRespondToReviewSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof respondToReviewSession>>, RespondToReviewSessionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  respondToReviewSession(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RespondToReviewSessionMutationResult = NonNullable<Awaited<ReturnType<typeof respondToReviewSession>>>
+    export type RespondToReviewSessionMutationBody = BodyType<ReviewSessionResponseInput>
+    export type RespondToReviewSessionMutationError = ErrorType<unknown>
+    export type RespondToReviewSessionMutationVariables = {id: string;data: BodyType<ReviewSessionResponseInput>}
+
+    export const useRespondToReviewSession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof respondToReviewSession>>, TError,RespondToReviewSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof respondToReviewSession>>,
+        TError,
+        RespondToReviewSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRespondToReviewSessionMutationOptions(options), queryClient);
+    }
+
+export const getCancelReviewSessionUrl = (id: string,) => {
+
+
+
+
+  return `/api/review-sessions/${id}/cancel`
+}
+
+export const cancelReviewSession = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ReviewSession> => {
+
+  return customFetch<ReviewSession>(getCancelReviewSessionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelReviewSessionMutationKey = () => ['cancelReviewSession'] as const;
+
+export const getCancelReviewSessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelReviewSession>>, TError,CancelReviewSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelReviewSession>>, TError,CancelReviewSessionMutationVariables, TContext> => {
+
+const mutationKey = getCancelReviewSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelReviewSession>>, CancelReviewSessionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  cancelReviewSession(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelReviewSessionMutationResult = NonNullable<Awaited<ReturnType<typeof cancelReviewSession>>>
+
+    export type CancelReviewSessionMutationError = ErrorType<unknown>
+    export type CancelReviewSessionMutationVariables = {id: string}
+
+    export const useCancelReviewSession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelReviewSession>>, TError,CancelReviewSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelReviewSession>>,
+        TError,
+        CancelReviewSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelReviewSessionMutationOptions(options), queryClient);
     }
 
 export const getCreateReportUrl = () => {

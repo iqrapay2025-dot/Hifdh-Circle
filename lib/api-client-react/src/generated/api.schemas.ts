@@ -34,6 +34,15 @@ export interface TeacherComment {
   createdAt: string;
 }
 
+export interface FeedbackRecording {
+  id: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  durationSeconds: number;
+  createdAt: string;
+}
+
 export interface FeedbackShare {
   id: string;
   owner: boolean;
@@ -48,6 +57,152 @@ export interface FeedbackShare {
   revoked: boolean;
   accepted: boolean;
   comments: TeacherComment[];
+  recording: FeedbackRecording | null;
+}
+
+export type FeedbackRecordingUploadInputContentType = typeof FeedbackRecordingUploadInputContentType[keyof typeof FeedbackRecordingUploadInputContentType];
+
+
+export const FeedbackRecordingUploadInputContentType = {
+  'audio/mpeg': 'audio/mpeg',
+  'audio/mp4': 'audio/mp4',
+  'audio/aac': 'audio/aac',
+  'audio/wav': 'audio/wav',
+  'audio/x-wav': 'audio/x-wav',
+  'audio/ogg': 'audio/ogg',
+  'audio/webm': 'audio/webm',
+  'audio/flac': 'audio/flac',
+} as const;
+
+export interface FeedbackRecordingUploadInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  fileName: string;
+  contentType: FeedbackRecordingUploadInputContentType;
+  /**
+     * @minimum 1
+     * @maximum 26214400
+     */
+  sizeBytes: number;
+}
+
+export interface FeedbackRecordingUpload {
+  uploadId: string;
+  uploadURL: string;
+  expiresAt: string;
+}
+
+export interface FeedbackRecordingCompleteInput {
+  /** @minLength 1 */
+  uploadId: string;
+}
+
+export interface RecordingDeletionResult {
+  deleted: boolean;
+}
+
+export type ReviewSessionInputKind = typeof ReviewSessionInputKind[keyof typeof ReviewSessionInputKind];
+
+
+export const ReviewSessionInputKind = {
+  individual: 'individual',
+  circle: 'circle',
+} as const;
+
+export interface ReviewSessionInput {
+  kind: ReviewSessionInputKind;
+  /** @minLength 1 */
+  feedbackShareId?: string;
+  /** @minLength 1 */
+  circleId?: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  timeZone: string;
+}
+
+export type ReviewSessionResponseInputResponse = typeof ReviewSessionResponseInputResponse[keyof typeof ReviewSessionResponseInputResponse];
+
+
+export const ReviewSessionResponseInputResponse = {
+  confirmed: 'confirmed',
+  declined: 'declined',
+} as const;
+
+export interface ReviewSessionResponseInput {
+  response: ReviewSessionResponseInputResponse;
+}
+
+export type ReviewSessionParticipantResponse = typeof ReviewSessionParticipantResponse[keyof typeof ReviewSessionParticipantResponse];
+
+
+export const ReviewSessionParticipantResponse = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  declined: 'declined',
+} as const;
+
+export interface ReviewSessionParticipant {
+  displayName: string;
+  response: ReviewSessionParticipantResponse;
+  isCurrentUser: boolean;
+}
+
+export type ReviewSessionKind = typeof ReviewSessionKind[keyof typeof ReviewSessionKind];
+
+
+export const ReviewSessionKind = {
+  individual: 'individual',
+  circle: 'circle',
+} as const;
+
+export type ReviewSessionStatus = typeof ReviewSessionStatus[keyof typeof ReviewSessionStatus];
+
+
+export const ReviewSessionStatus = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  declined: 'declined',
+  cancelled: 'cancelled',
+  past: 'past',
+} as const;
+
+export type ReviewSessionPassage = {
+  /**
+     * @minimum 1
+     * @maximum 114
+     */
+  surah: number;
+  /** @minimum 1 */
+  startAyah: number;
+  /** @minimum 1 */
+  endAyah: number;
+} | null;
+
+export interface ReviewSession {
+  id: string;
+  kind: ReviewSessionKind;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+  timeZone: string;
+  status: ReviewSessionStatus;
+  creatorName: string;
+  createdAt: string;
+  /** @nullable */
+  circleName: string | null;
+  passage: ReviewSessionPassage;
+  participants: ReviewSessionParticipant[];
 }
 
 export interface FeedbackInvitation {

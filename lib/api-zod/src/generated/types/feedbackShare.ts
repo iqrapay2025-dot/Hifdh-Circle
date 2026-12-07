@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { FeedbackRecording } from './feedbackRecording';
 import type { TeacherComment } from './teacherComment';
 
 export interface FeedbackShare {
@@ -20,4 +21,5 @@ export interface FeedbackShare {
   revoked: boolean;
   accepted: boolean;
   comments: TeacherComment[];
+  recording: FeedbackRecording | null;
 }
