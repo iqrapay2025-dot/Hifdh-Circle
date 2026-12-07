@@ -1,0 +1,66 @@
+[
+  {
+    "id": "2e5db7e1-89f4-4e45-89a4-2a82a139e801",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide1.tsx",
+    "title": "HifdhCircle",
+    "description": "Memorise with purpose. Return with a rhythm.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "2e5db7e1-89f4-4e45-89a4-2a82a139e802",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide2.tsx",
+    "title": "Memorisation needs a next step",
+    "description": "One personal workflow connects planning, review and accountability.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "2e5db7e1-89f4-4e45-89a4-2a82a139e803",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide3.tsx",
+    "title": "One loop from Hifdh to Muraja’ah",
+    "description": "A transparent four-step memorisation and revision loop.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "2e5db7e1-89f4-4e45-89a4-2a82a139e804",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide4.tsx",
+    "title": "A reader built for focused practice",
+    "description": "A branded reader diagram for passage selection and recitation.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "2e5db7e1-89f4-4e45-89a4-2a82a139e805",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide5.tsx",
+    "title": "Revision rules learners can understand",
+    "description": "Learner-selected outcomes shape an adjustable review timeline.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "2e5db7e1-89f4-4e45-89a4-2a82a139e806",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide6.tsx",
+    "title": "Accountability with boundaries",
+    "description": "Consent-first circles and revocable passage-level review.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "2e5db7e1-89f4-4e45-89a4-2a82a139e807",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide7.tsx",
+    "title": "Trust is part of the product",
+    "description": "Source attribution and learner control are built into the workflow.",
+    "speakerNotes": ""
+  },
+  {
+    "id": "2e5db7e1-89f4-4e45-89a4-2a82a139e808",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide8.tsx",
+    "title": "Plan. Memorise. Return.",
+    "description": "A focused companion for personal Hifdh and trusted, consent-based support.",
+    "speakerNotes": ""
+  }
+]

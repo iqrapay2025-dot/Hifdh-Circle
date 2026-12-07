@@ -1,0 +1,28 @@
+kind = "slides"
+previewPath = "/hifdhcircle-deck/"
+title = "HifdhCircle Project Deck"
+description = "An eight-slide hackathon presentation introducing HifdhCircle’s Qur’an memorisation and Muraja’ah workflow, reader controls, private-circle boundaries, and source-integrity commitments."
+version = "1.0.0"
+id = "artifacts/hifdhcircle-deck"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/hifdhcircle-deck/" ]
+localPort = 22931
+
+[services.development]
+run = "pnpm --filter @workspace/hifdhcircle-deck run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/hifdhcircle-deck", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/hifdhcircle-deck/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22931"
+BASE_PATH = "/hifdhcircle-deck/"
