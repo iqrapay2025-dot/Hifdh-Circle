@@ -118,3 +118,9 @@ id = "rzD-W3Trs-te2x8s1NmUw"
 uri = "file://.local/outputs/HifdhCircle-Project-Deck.pdf"
 type = "pdf"
 title = "HifdhCircle Project Deck.pdf"
+
+[[outputs]]
+id = "uhyqv0k7_CCon2BR7t7fj"
+uri = "file://.local/outputs/HifdhCircle-Project-Deck.pptx"
+type = "slides"
+title = "HifdhCircle Project Deck.pptx"
