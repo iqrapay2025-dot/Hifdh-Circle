@@ -44,7 +44,7 @@ export default function Home() {
       {/* HERO: rounded image stage like an editorial cover */}
       <section className="p-3 md:p-4">
         <div className="relative overflow-hidden rounded-[2rem] bg-[hsl(var(--forest))] text-[hsl(var(--cream))] md:rounded-[2.5rem]">
-          <img src={img('hero-study.jpg')} width={1024} height={1024} fetchPriority="high" decoding="async" alt="A learner sitting by a window with a closed book on a wooden stand, reciting quietly" className="absolute inset-0 h-full w-full object-cover object-[70%_center]" />
+          <img src={img('hero-study.jpg')} width={1024} height={1024} fetchPriority="high" decoding="async" alt="A Muslim learner wearing a hijab studying beside a window" className="absolute inset-0 h-full w-full object-cover object-[70%_center]" />
           <div className="absolute inset-0 bg-gradient-to-r from-[hsl(var(--forest)/0.95)] via-[hsl(var(--forest)/0.7)] to-[hsl(var(--forest)/0.1)]" />
           <header className="relative z-10 flex items-center justify-between px-5 py-5 md:px-10">
             <Wordmark light iconOnly />
@@ -96,10 +96,10 @@ export default function Home() {
           <Reveal className="flex flex-col justify-between rounded-[2rem] bg-card p-7 md:p-8">
             <div className="flex items-start justify-between"><Eyebrow>The principle</Eyebrow><ArrowUpRight className="h-5 w-5 text-[hsl(var(--forest-2))]" /></div>
             <p className="mt-8 font-display text-3xl font-semibold leading-tight tracking-tight">Memorising a page is the beginning. Keeping it is the work.</p>
-            <div className="img-zoom mt-8 overflow-hidden rounded-2xl"><img src={img('revision-hands.jpg')} width={1024} height={1024} decoding="async" alt="Hands resting on a closed book beside a notebook" className="aspect-[4/3] w-full object-cover" loading="lazy" /></div>
+            <div className="img-zoom mt-8 overflow-hidden rounded-2xl"><img src={img('revision-hands.jpg')} width={1024} height={1024} decoding="async" alt="A woman in a dark green khimar planning memorisation beside a closed green book" className="aspect-[4/3] w-full object-cover" loading="lazy" /></div>
           </Reveal>
           <Reveal delay={120} className="relative flex flex-col overflow-hidden rounded-[2rem] bg-[hsl(var(--lime))] p-7 text-[hsl(var(--forest))] md:p-8">
-            <div className="img-zoom overflow-hidden rounded-2xl [clip-path:polygon(0_0,100%_0,100%_78%,72%_100%,0_100%)]"><img src={img('circle-together.jpg')} width={1024} height={1024} decoding="async" alt="Three family members studying together on floor cushions" className="aspect-square w-full object-cover" loading="lazy" /></div>
+            <div className="img-zoom overflow-hidden rounded-2xl [clip-path:polygon(0_0,100%_0,100%_78%,72%_100%,0_100%)]"><img src={img('circle-together.jpg')} width={1024} height={1024} decoding="async" alt="Three Muslim women in hijab sharing a private study circle" className="aspect-square w-full object-cover" loading="lazy" /></div>
             <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.2em]">Private circles</p>
             <p className="mt-2 font-display text-2xl font-semibold leading-tight">A family, a study group, or two friends. Invite-only.</p>
             <a href="#circles" className="mt-6 grid h-11 w-11 place-items-center self-end rounded-full bg-[hsl(var(--forest))] text-[hsl(var(--lime))]" aria-label="Read about circles"><ArrowRight className="h-4 w-4" /></a>
@@ -107,7 +107,7 @@ export default function Home() {
           <Reveal delay={240} className="flex flex-col justify-between rounded-[2rem] bg-card p-7 md:p-8">
             <div className="flex items-start justify-between"><Eyebrow>New</Eyebrow><ArrowUpRight className="h-5 w-5 text-[hsl(var(--forest-2))]" /></div>
             <p className="mt-8 font-display text-3xl font-semibold leading-tight tracking-tight">Ask a teacher to listen to one passage.</p>
-            <div className="img-zoom mt-8 overflow-hidden rounded-2xl"><img src={img('teacher-listening.jpg')} width={1024} height={1024} decoding="async" alt="An older teacher listening as a young man recites" className="aspect-[4/3] w-full object-cover" loading="lazy" /></div>
+            <div className="img-zoom mt-8 overflow-hidden rounded-2xl"><img src={img('teacher-listening.jpg')} width={1024} height={1024} decoding="async" alt="A hijabi teacher listening as an adult learner practices" className="aspect-[4/3] w-full object-cover" loading="lazy" /></div>
           </Reveal>
         </div>
       </section>
@@ -175,7 +175,7 @@ export default function Home() {
       <section id="circles" className="mx-auto max-w-7xl px-5 pb-24 md:px-10 md:pb-32">
         <div className="grid items-center gap-10 md:grid-cols-2">
           <Reveal className="img-zoom relative overflow-hidden rounded-[2rem] rounded-tr-[8rem]">
-            <img src={img('circle-together.jpg')} width={1024} height={1024} decoding="async" alt="A small family circle studying together" className="aspect-[4/5] w-full object-cover" loading="lazy" />
+            <img src={img('circle-together.jpg')} width={1024} height={1024} decoding="async" alt="Three Muslim women in hijab studying together" className="aspect-[4/5] w-full object-cover" loading="lazy" />
             <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-[hsl(var(--lime))] px-4 py-2 text-sm font-bold text-[hsl(var(--forest))]"><Users className="h-4 w-4" /> Invite-only</div>
           </Reveal>
           <Reveal delay={150}>
@@ -212,7 +212,7 @@ export default function Home() {
             </ul>
           </div>
           <div className="img-zoom relative min-h-[320px] overflow-hidden">
-            <img src={img('teacher-listening.jpg')} width={1024} height={1024} decoding="async" alt="A teacher listening to a student recite" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+            <img src={img('teacher-listening.jpg')} width={1024} height={1024} decoding="async" alt="A hijabi teacher listening to a learner practice" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
           </div>
         </div>
       </section>

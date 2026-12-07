@@ -7,7 +7,7 @@ export default function Slide5() {
         <img
           src={`${base}images/revision-hands.jpg`}
           crossOrigin="anonymous"
-          alt="Hands returning to a memorisation notebook"
+          alt="A woman wearing a khimar planning her memorisation beside a closed green book"
           className="h-full w-full object-cover object-[52%_center]"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#f4f2e9] via-[#f4f2e9]/35 to-transparent" />

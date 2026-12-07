@@ -14,3 +14,11 @@ Never generate, paraphrase, normalise, or manually substitute Qur’anic Arabic.
 **Why:** The PRD makes Qur’anic text integrity a release blocker.
 
 **How to apply:** Preserve exact source text and identifiers, separate learning data from content, and verify representative source responses when changing the reader or its adapters.
+
+## Visual representation
+
+Use Muslim-centered imagery on the website and project deck. Do not use Christian imagery, and ensure women shown have their hair covered with hijab or khimar.
+
+**Why:** The user explicitly requested this visual direction for HifdhCircle.
+
+**How to apply:** Review existing and generated photos before adding them to the website, deck, or related promotional assets.

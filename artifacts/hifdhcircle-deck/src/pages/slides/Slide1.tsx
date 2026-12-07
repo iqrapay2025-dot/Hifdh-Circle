@@ -8,7 +8,7 @@ export default function Slide1() {
         <img
           src={`${base}images/hero-study.jpg`}
           crossOrigin="anonymous"
-          alt="A learner studying beside a window"
+          alt="A Muslim learner wearing a hijab studying beside a window"
           className="h-full w-full object-cover object-[58%_center] opacity-55"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#183f32] via-[#183f32]/45 to-transparent" />

@@ -112,3 +112,9 @@ mtime_ms = 1796647993805
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/07d7ffae-1741-4e63-b1d1-58dae3cb2bd7/4903b1de-9ebd-49be-a8db-cccacb6411af"
 storage_version_token = "1796648099698200"
 content_type = "image/webp"
+
+[[outputs]]
+id = "rzD-W3Trs-te2x8s1NmUw"
+uri = "file://.local/outputs/HifdhCircle-Project-Deck.pdf"
+type = "pdf"
+title = "HifdhCircle Project Deck.pdf"
