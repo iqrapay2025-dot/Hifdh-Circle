@@ -17,8 +17,8 @@ Never generate, paraphrase, normalise, or manually substitute Qur’anic Arabic.
 
 ## Visual representation
 
-Use Muslim-centered imagery on the website and project deck. Do not use Christian imagery, and ensure women shown have their hair covered with hijab or khimar.
+Use Muslim-centered imagery across genders on the website and project deck. Include men as well as women; ensure women shown have their hair covered with hijab or khimar, and do not use Christian imagery.
 
 **Why:** The user explicitly requested this visual direction for HifdhCircle.
 
-**How to apply:** Review existing and generated photos before adding them to the website, deck, or related promotional assets.
+**How to apply:** Review existing and generated photos before adding them to the website, deck, or related promotional assets; avoid women-only representation across the full set.

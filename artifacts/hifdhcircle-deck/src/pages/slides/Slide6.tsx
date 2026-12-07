@@ -7,7 +7,7 @@ export default function Slide6() {
         <img
           src={`${base}images/circle-together.jpg`}
           crossOrigin="anonymous"
-          alt="Three Muslim women in hijab sharing a private study circle"
+          alt="Two Muslim women in hijab and a Muslim man studying together"
           className="h-full w-full object-cover object-[45%_center] opacity-75"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#183f32]/25 to-[#183f32]" />
@@ -41,7 +41,7 @@ export default function Slide6() {
                 <img
                   src={`${base}images/teacher-listening.jpg`}
                   crossOrigin="anonymous"
-                  alt="A hijabi teacher listening to an adult learner"
+                  alt="A Muslim male teacher listening to an adult learner in hijab"
                   className="h-[5vw] w-[8vw] rounded-full object-cover object-[38%_42%]"
                 />
                 <div className="mt-[0.5vh] text-[1.5vw]">Reviewer</div>
