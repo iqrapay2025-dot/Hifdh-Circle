@@ -149,7 +149,7 @@ export default function Quran() {
               Text provided by <strong className="text-foreground">{passage.source || 'quran.ai'}</strong>{passage.script ? <> ({passage.script} script)</> : null}, fetched through our server with Quran Foundation data, and shown exactly as returned. It is read-only here.
               English translation: M. A. S. Abdel Haleem. Recitation: Mishary Rashid Alafasy.
             </p>
-            <p className="mt-2 text-muted-foreground">The Quranic Universal Library (QUL) public API is listed as coming soon in its documentation; it is not connected.
+            <p className="mt-2 text-muted-foreground">Surah names and verse counts are provided by the Quranic Universal Library (QUL) API. Arabic verses and translations come from quran.ai; audio comes from Quran Foundation.
               <a href="https://qul.tarteel.ai/" target="_blank" rel="noreferrer" className="ml-1 inline-flex items-center gap-1 font-semibold text-primary hover:underline" data-testid="link-qul-reader">QUL <ExternalLink className="h-3 w-3" /></a></p>
             <Button variant="outline" size="sm" className="press mt-4" onClick={() => { setReportRef(`${surah}:${from}-${params.to}`); setReportMsg(''); setReportOpen(true); }} data-testid="button-report-passage"><Flag className="mr-1.5 h-3.5 w-3.5" /> Report an issue with this passage</Button>
           </aside>

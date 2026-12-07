@@ -185,7 +185,7 @@ export default function Home() {
             <h2 className="font-display text-3xl font-medium">Where the text comes from</h2>
             <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
               Arabic text, translation (M. A. S. Abdel Haleem) and recitation audio (Mishary Rashid Alafasy) in the reader are fetched from quran.ai, with Quran Foundation data, through our server and displayed exactly as returned, read-only. HifdhCircle never types or edits Quran text itself. If something looks wrong, every passage has a report action so it can be checked.
-              We are also following the Quranic Universal Library (QUL) API, whose documentation currently says it is coming soon. It is not connected today.
+              Surah names and verse counts are provided by the Quranic Universal Library (QUL) API, helping you select valid passages for your learning plan.
             </p>
             <a href="https://qul.tarteel.ai/" target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline" data-testid="link-qul">
               About QUL <ExternalLink className="h-3.5 w-3.5" />

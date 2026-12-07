@@ -1,10 +1,12 @@
 import type { Chapter, Passage } from "@workspace/api-zod";
+import { GetChaptersResponse } from "@workspace/api-zod";
 
 type RpcResult = { isError?: boolean; structuredContent?: Record<string, any>; content?: { type: string; text?: string }[] };
 let session = "";
 let nonce = "";
 let ready: Promise<void> | undefined;
 let chapters: Chapter[] | undefined;
+let chaptersExpiresAt = 0;
 
 async function rpc(method: string, params: object): Promise<any> {
   const response = await fetch("https://mcp.quran.ai", {
@@ -43,12 +45,18 @@ async function call(name: string, args: object): Promise<Record<string, any>> {
 }
 
 export async function getChapters(): Promise<Chapter[]> {
-  if (chapters) return chapters;
-  const response = await fetch("https://api.quran.com/api/v4/chapters?language=en", { signal: AbortSignal.timeout(15000) });
+  if (chapters && Date.now() < chaptersExpiresAt) return chapters;
+  const response = await fetch("https://qul.tarteel.ai/api/v1/chapters", {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(15000),
+  });
   if (!response.ok) throw new Error("Chapter metadata unavailable");
   const data = await response.json() as { chapters: any[] };
   if (!Array.isArray(data.chapters) || data.chapters.length !== 114) throw new Error("Invalid chapter metadata");
-  chapters = data.chapters.map((c: any) => ({ id: c.id, name: c.name_simple, arabicName: c.name_arabic, versesCount: c.verses_count, revelation: c.revelation_place }));
+  const validated = GetChaptersResponse.parse(data.chapters.map((c: any) => ({ id: c.id, name: c.name_simple, arabicName: c.name_arabic, versesCount: c.verses_count, revelation: c.revelation_place })));
+  if (validated.some((c, i) => c.id !== i + 1 || c.versesCount < 1 || !c.name || !c.arabicName)) throw new Error("Invalid chapter metadata");
+  chapters = validated;
+  chaptersExpiresAt = Date.now() + 60 * 60 * 1000;
   return chapters!;
 }
 
