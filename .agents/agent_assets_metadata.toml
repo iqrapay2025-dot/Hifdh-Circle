@@ -140,3 +140,17 @@ mtime_ms = 1796661999032
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/a2a46389-f6e9-41bf-82b6-3c3f6bd758be/ca06708e-3014-4a85-80be-8ff6d102c7ec"
 storage_version_token = "1796662015326968"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "hd2HRl8EJw0X_5DkKvmMn"
+uri = "file://generated-artifacts/day2-hifdhcircle-progress.jpg"
+type = "image"
+title = "HifdhCircle Day 2 progress graphic"
+description = "A share-ready 16:9 graphic showing private passage recording, assessor listening, and weekly review updates."
+logical_id = "2c1ec3d5-2a5f-461f-98bb-84f124f87502"
+content_hash = "sha256:a423213ca2763499f37091538eb5342558431129361082fecbc06891e8ff74e5"
+size = 253241
+mtime_ms = 1796728774568
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/2c1ec3d5-2a5f-461f-98bb-84f124f87502/28f83ad3-44c2-47dc-b1f1-57398ff6adef"
+storage_version_token = "1796728793385986"
+content_type = "image/jpeg"
