@@ -81,8 +81,9 @@ function RecordingControls({ share, allowed }: { share: FeedbackShare; allowed: 
   const [playbackRequested, setPlaybackRequested] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recordingId = share.recording?.id ?? '';
-  const recordingQuery = useGetFeedbackRecording(recordingId, {
-    query: { enabled: allowed && playbackRequested && !!recordingId, queryKey: getGetFeedbackRecordingQueryKey(recordingId) },
+  // The playback endpoint is scoped to the share; recordingId is only upload metadata.
+  const recordingQuery = useGetFeedbackRecording(share.id, {
+    query: { enabled: allowed && playbackRequested && !!recordingId, queryKey: getGetFeedbackRecordingQueryKey(share.id) },
   });
   const [playbackUrl, setPlaybackUrl] = useState('');
   const [selectedPreviewUrl, setSelectedPreviewUrl] = useState('');
@@ -103,9 +104,9 @@ function RecordingControls({ share, allowed }: { share: FeedbackShare; allowed: 
     if (!allowed && recordingId) {
       setPlaybackRequested(false);
       setPlaybackUrl('');
-      qc.removeQueries({ queryKey: getGetFeedbackRecordingQueryKey(recordingId) });
+      qc.removeQueries({ queryKey: getGetFeedbackRecordingQueryKey(share.id) });
     }
-  }, [allowed, recordingId, qc]);
+  }, [allowed, recordingId, qc, share.id]);
 
   const inspect = (candidate: File) => {
     setError('');
@@ -150,7 +151,7 @@ function RecordingControls({ share, allowed }: { share: FeedbackShare; allowed: 
         xhr.send(file);
       });
       await completeUpload.mutateAsync({ id: share.id, data: { uploadId: upload.uploadId } });
-      if (recordingId) qc.removeQueries({ queryKey: getGetFeedbackRecordingQueryKey(recordingId) });
+      if (recordingId) qc.removeQueries({ queryKey: getGetFeedbackRecordingQueryKey(share.id) });
       await qc.invalidateQueries({ queryKey: getGetFeedbackSharesQueryKey() });
       await qc.invalidateQueries({ queryKey: getGetNotificationsQueryKey() });
       setFile(null); setDuration(null); setContentType(null); setPendingUpload(null); setProgress(100); setPlaybackRequested(false);
@@ -186,7 +187,7 @@ function RecordingControls({ share, allowed }: { share: FeedbackShare; allowed: 
               <input type="file" accept={AUDIO_ACCEPT} className="sr-only" disabled={uploading} onChange={(e) => { const next = e.target.files?.[0]; if (next) inspect(next); e.currentTarget.value = ''; }} aria-label="Choose replacement recording" />
             </label>
             <button type="button" disabled={removeRecording.isPending} onClick={() => removeRecording.mutate({ id: share.id }, {
-              onSuccess: () => { setPlaybackRequested(false); void qc.invalidateQueries({ queryKey: getGetFeedbackSharesQueryKey() }); void qc.removeQueries({ queryKey: getGetFeedbackRecordingQueryKey(recordingId) }); toast({ title: 'Recording removed' }); },
+              onSuccess: () => { setPlaybackRequested(false); void qc.invalidateQueries({ queryKey: getGetFeedbackSharesQueryKey() }); void qc.removeQueries({ queryKey: getGetFeedbackRecordingQueryKey(share.id) }); toast({ title: 'Recording removed' }); },
               onError: (e) => toast({ title: 'Could not remove recording', description: errorMessage(e), variant: 'destructive' }),
             })} className="inline-flex items-center rounded-full px-3 py-2 text-sm font-semibold text-[hsl(var(--rose))] hover:bg-[hsl(var(--rose)/0.08)]"><Trash2 className="mr-1.5 h-4 w-4" /> Remove</button>
           </div>}

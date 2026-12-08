@@ -12,7 +12,7 @@ export default function Slide7() {
             <p className="border-l-[0.35vw] border-[#c7df63] pl-[1.3vw] text-[2vw] leading-[1.33]">Recitation audio streams from Quran.com, with the selected reciter credited.</p>
             <p className="border-l-[0.35vw] border-[#c7df63] pl-[1.3vw] text-[2vw] leading-[1.33]">No AI grading, generated Qur’anic text, public rankings or invented retention scores.</p>
             <p className="border-l-[0.35vw] border-[#c7df63] pl-[1.3vw] text-[2vw] leading-[1.33]">Review timing is transparent and adjustable by the learner.</p>
-            <p className="border-l-[0.35vw] border-[#c7df63] pl-[1.3vw] text-[2vw] leading-[1.33]">Assessors draft from only passages the learner shares; drafts stay assessor-private. Learners see only published weekly reviews.</p>
+            <p className="border-l-[0.35vw] border-[#c7df63] pl-[1.3vw] text-[2vw] leading-[1.33]">Assessors draft from selected active shared passages; drafts stay assessor-private. Learners see only published weekly reviews.</p>
           </div>
           <div className="relative flex flex-col gap-[1vh]">
             <div className="flex items-center justify-between gap-[1vw]">
