@@ -1,2 +1,3 @@
 - [Product scope and trust](product-trust.md) — retention-centred learning, private circles, and strict source-text integrity.
 - [PNPM override ownership](pnpm-overrides.md) — keep security overrides in the workspace configuration that already owns the lockfile override set.
+- [Audio playback after deployment](audio-playback-deploy-refresh.md) — refresh already-open learner and assessor tabs after changing the private recording playback route.
