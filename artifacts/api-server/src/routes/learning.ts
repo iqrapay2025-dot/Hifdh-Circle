@@ -6,6 +6,7 @@ import {
   CreateCircleBody, CreateCircleResponse, JoinCircleBody, JoinCircleResponse, UpdateCircleBody, UpdateCircleResponse,
   GetChaptersResponse, GetRecitersResponse, GetPassageQueryParams, GetPassageResponse, CreateReportBody,
 } from "@workspace/api-zod";
+import { normalizeReviewIntervals } from "@workspace/api-zod";
 import { getChapters, getPassage, getReciters, validateRange } from "../lib/quran";
 import { aggregate, circleView, event, findPlan, getLearning, hashInvite, inviteCode, inviteExpiry, mutateLearner, transact, validateProfile, type StoredCircle } from "../lib/learning-store";
 import { generateTasks, nextReview } from "../lib/scheduler";
@@ -26,8 +27,14 @@ router.get("/quran/passage", handle(async (req, res) => {
 
 router.get("/learning", protect, handle(async (req, res) => { res.setHeader("Cache-Control", "no-store"); res.json(GetLearningResponse.parse(await getLearning(uid(req)))); }));
 router.patch("/profile", protect, handle(async (req, res) => {
-  const profile = UpdateProfileBody.parse(req.body);
-  validateProfile(profile);
+  let requestBody = req.body as unknown;
+  if (requestBody && typeof requestBody === "object" && !Array.isArray(requestBody)) {
+    const body = requestBody as Record<string, unknown>;
+    if (Array.isArray(body.intervals)) {
+      requestBody = { ...body, intervals: normalizeReviewIntervals(body.intervals) };
+    }
+  }
+  const profile = validateProfile(UpdateProfileBody.parse(requestBody));
   await mutateLearner(uid(req), data => { data.profile = profile; });
   res.json(UpdateProfileResponse.parse(profile));
 }));

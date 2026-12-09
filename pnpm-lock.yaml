@@ -258,6 +258,10 @@ importers:
         version: 3.1.0
 
   artifacts/hifdhcircle:
+    dependencies:
+      '@workspace/api-zod':
+        specifier: workspace:*
+        version: link:../../lib/api-zod
     devDependencies:
       '@clerk/react':
         specifier: ^6.20.1

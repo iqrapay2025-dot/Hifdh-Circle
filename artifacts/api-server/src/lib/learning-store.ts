@@ -1,5 +1,6 @@
 import { pool } from "@workspace/db";
 import type { Learning, Circle, Review, Plan, ProfileInput } from "@workspace/api-zod";
+import { normalizeReviewIntervals } from "@workspace/api-zod";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { addDays, localDate } from "./scheduler";
 
@@ -106,9 +107,9 @@ export function findPlan(data: Learner, id: string): Plan {
   return plan;
 }
 
-export function validateProfile(profile: ProfileInput) {
+export function validateProfile(profile: ProfileInput): ProfileInput {
   try { new Intl.DateTimeFormat("en", { timeZone: profile.timezone }).format(); }
   catch { throw new Error("Choose a valid timezone"); }
   if (!profile.displayName.trim()) throw new Error("Enter a display name");
-  if (profile.intervals[0] !== 0 || profile.intervals.some((n, i) => i > 0 && n <= profile.intervals[i - 1]!)) throw new Error("Review intervals must begin at 0 and increase, for example 0, 1, 3, 7, 14, 30");
+  return { ...profile, intervals: normalizeReviewIntervals(profile.intervals) };
 }
