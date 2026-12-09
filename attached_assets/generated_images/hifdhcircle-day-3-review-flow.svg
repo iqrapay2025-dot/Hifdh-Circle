@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" role="img" aria-labelledby="title description">
+  <title id="title">HifdhCircle Day 3: Review, reflect, return</title>
+  <desc id="description">A visual guide to the learner-led review flow. Strong advances the review cycle, Needs practice returns sooner, and Weak receives priority.</desc>
+  <defs>
+    <linearGradient id="forest" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123d32"/>
+      <stop offset="1" stop-color="#1d5848"/>
+    </linearGradient>
+    <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d6f064"/>
+      <stop offset="1" stop-color="#a8d532"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#18372d" flood-opacity=".12"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto">
+      <path d="M2 2 10 6 2 10" fill="none" stroke="#b9dc48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="1080" height="1350" fill="#f5f5ef"/>
+  <path d="M0 0h1080v430H0z" fill="url(#forest)"/>
+  <path d="M0 390c190 54 365 29 539 4 195-28 365-29 541 5v70H0z" fill="#f5f5ef"/>
+
+  <!-- Brand and day label -->
+  <g font-family="Inter, Arial, sans-serif">
+    <circle cx="79" cy="73" r="8" fill="#b9dc48"/>
+    <text x="101" y="81" fill="#f8f8f2" font-size="20" font-weight="700" letter-spacing="2.4">HIFDHCIRCLE</text>
+    <rect x="850" y="48" width="154" height="46" rx="23" fill="#b9dc48"/>
+    <text x="927" y="77" text-anchor="middle" fill="#183d31" font-size="16" font-weight="800" letter-spacing="1.6">DAY 3</text>
+
+    <!-- Main message -->
+    <text x="78" y="169" fill="#fbfbf6" font-size="55" font-weight="750" letter-spacing="-1.8">Review. Reflect.</text>
+    <text x="78" y="234" fill="#d4ee69" font-size="55" font-weight="750" letter-spacing="-1.8">Return with a plan.</text>
+    <text x="82" y="287" fill="#e1e9e1" font-size="23" font-weight="400">Your recall guides the next review—not an automated score.</text>
+  </g>
+
+  <!-- Illustrated review loop -->
+  <g transform="translate(795 135)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="100" cy="100" r="88" stroke="#d8e7dc" stroke-opacity=".18" stroke-width="2"/>
+    <circle cx="100" cy="100" r="65" stroke="#b9dc48" stroke-opacity=".44" stroke-width="2" stroke-dasharray="5 9"/>
+    <path d="M54 89a48 48 0 0 1 81-25" stroke="#b9dc48" stroke-width="5" marker-end="url(#arrow)"/>
+    <path d="M146 111a48 48 0 0 1-81 25" stroke="#d8e7dc" stroke-width="4" marker-end="url(#arrow)"/>
+    <rect x="62" y="65" width="76" height="70" rx="16" fill="#f5f5ef" stroke="none"/>
+    <path d="M72 83c12-7 21-7 28-2 7-5 16-5 28 2v35c-11-6-20-6-28-1-8-5-17-5-28 1z" stroke="#1d5848" stroke-width="3"/>
+    <path d="M100 81v35M78 91h14m-14 9h14m16-9h12m-12 9h12" stroke="#7c9b69" stroke-width="2"/>
+    <circle cx="49" cy="101" r="8" fill="#b9dc48" stroke="none"/>
+    <circle cx="153" cy="101" r="8" fill="#d8e7dc" stroke="none"/>
+  </g>
+
+  <!-- Main flow card -->
+  <rect x="54" y="370" width="972" height="790" rx="32" fill="#fffefa" filter="url(#shadow)"/>
+  <g font-family="Inter, Arial, sans-serif">
+    <text x="96" y="434" fill="#183d31" font-size="29" font-weight="750">How the review loop works</text>
+    <text x="96" y="471" fill="#65736a" font-size="18">Choose the outcome that matches your own recall.</text>
+
+    <!-- Strong -->
+    <rect x="92" y="510" width="896" height="162" rx="24" fill="#f0f5e7"/>
+    <rect x="92" y="510" width="9" height="162" rx="4.5" fill="#6b963e"/>
+    <circle cx="152" cy="590" r="32" fill="#d9e9c5"/>
+    <path d="m138 590 9 9 19-21" fill="none" stroke="#386d43" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="208" y="567" fill="#305d38" font-size="15" font-weight="800" letter-spacing="1.8">STRONG</text>
+    <text x="208" y="601" fill="#193e31" font-size="23" font-weight="700">Recall felt clear.</text>
+    <text x="208" y="632" fill="#647169" font-size="17">The passage advances to the next review interval.</text>
+    <path d="M682 590h54" stroke="#6b963e" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="760" y="555" width="188" height="70" rx="18" fill="#183d31"/>
+    <text x="854" y="583" text-anchor="middle" fill="#d4ee69" font-size="12" font-weight="800" letter-spacing="1.4">NEXT STEP</text>
+    <text x="854" y="608" text-anchor="middle" fill="#fffefa" font-size="17" font-weight="700">Advance cycle</text>
+
+    <!-- Needs practice -->
+    <rect x="92" y="700" width="896" height="162" rx="24" fill="#faf3df"/>
+    <rect x="92" y="700" width="9" height="162" rx="4.5" fill="#c28b26"/>
+    <circle cx="152" cy="780" r="32" fill="#f3e2b3"/>
+    <path d="M152 761v20l14 9" fill="none" stroke="#91671c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="152" cy="780" r="20" fill="none" stroke="#91671c" stroke-width="3"/>
+    <text x="208" y="757" fill="#8d671d" font-size="15" font-weight="800" letter-spacing="1.4">NEEDS PRACTICE</text>
+    <text x="208" y="791" fill="#193e31" font-size="23" font-weight="700">Some parts need another pass.</text>
+    <text x="208" y="822" fill="#647169" font-size="17">Bring the passage back sooner.</text>
+    <path d="M682 780h54" stroke="#c28b26" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="760" y="745" width="188" height="70" rx="18" fill="#a97822"/>
+    <text x="854" y="773" text-anchor="middle" fill="#fff4d5" font-size="12" font-weight="800" letter-spacing="1.4">NEXT STEP</text>
+    <text x="854" y="798" text-anchor="middle" fill="#fffefa" font-size="17" font-weight="700">Return sooner</text>
+
+    <!-- Weak -->
+    <rect x="92" y="890" width="896" height="162" rx="24" fill="#f8ece8"/>
+    <rect x="92" y="890" width="9" height="162" rx="4.5" fill="#b86452"/>
+    <circle cx="152" cy="970" r="32" fill="#f0d6cc"/>
+    <path d="M152 951v22m0 10v1" fill="none" stroke="#9c4f42" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="152" cy="970" r="20" fill="none" stroke="#9c4f42" stroke-width="3"/>
+    <text x="208" y="947" fill="#984d40" font-size="15" font-weight="800" letter-spacing="1.8">WEAK</text>
+    <text x="208" y="981" fill="#193e31" font-size="23" font-weight="700">This passage needs focused help.</text>
+    <text x="208" y="1012" fill="#647169" font-size="17">Give it priority in the review queue.</text>
+    <path d="M682 970h54" stroke="#b86452" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="760" y="935" width="188" height="70" rx="18" fill="#9c4f42"/>
+    <text x="854" y="963" text-anchor="middle" fill="#ffe5dc" font-size="12" font-weight="800" letter-spacing="1.4">NEXT STEP</text>
+    <text x="854" y="988" text-anchor="middle" fill="#fffefa" font-size="17" font-weight="700">Review first</text>
+
+    <!-- Agency note -->
+    <circle cx="112" cy="1100" r="10" fill="url(#lime)"/>
+    <text x="136" y="1107" fill="#506258" font-size="16" font-weight="600">Learner-selected outcomes</text>
+    <circle cx="442" cy="1100" r="10" fill="url(#lime)"/>
+    <text x="466" y="1107" fill="#506258" font-size="16" font-weight="600">Adjustable timing</text>
+    <circle cx="698" cy="1100" r="10" fill="url(#lime)"/>
+    <text x="722" y="1107" fill="#506258" font-size="16" font-weight="600">No AI grading</text>
+  </g>
+
+  <!-- Footer -->
+  <g font-family="Inter, Arial, sans-serif">
+    <text x="78" y="1240" fill="#183d31" font-size="15" font-weight="800" letter-spacing="2">PLAN</text>
+    <path d="M150 1234h52" stroke="#a7cb35" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="224" y="1240" fill="#183d31" font-size="15" font-weight="800" letter-spacing="2">MEMORISE</text>
+    <path d="M342 1234h52" stroke="#a7cb35" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="416" y="1240" fill="#183d31" font-size="15" font-weight="800" letter-spacing="2">REVIEW</text>
+    <text x="1002" y="1240" text-anchor="end" fill="#6d7a70" font-size="15" font-weight="600">HifdhCircle • Day 3</text>
+  </g>
+</svg>

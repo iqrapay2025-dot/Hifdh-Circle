@@ -168,3 +168,17 @@ mtime_ms = 1796825810891
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/d035c03a-e858-48a7-aa49-583dc258300d/9ff7e12d-9ac0-451b-acd0-86824d4ca33a"
 storage_version_token = "1796825811662721"
 content_type = "image/png"
+
+[[outputs]]
+id = "VIYh7pKH-7jB8Jg7VYzjB"
+uri = "file://attached_assets/generated_images/hifdhcircle-day-3-review-flow.png"
+type = "image"
+title = "HifdhCircle Day 3 review-flow illustration"
+description = "A 4:5 illustrated graphic showing Strong, Needs practice and Weak outcomes and their next review actions."
+logical_id = "68702e66-504b-4b87-9b39-5ce484bca1e6"
+content_hash = "sha256:9b389ff575408f5956808874a587ea883a673ce6aa18f4da75792d5230e5c455"
+size = 201053
+mtime_ms = 1796825952132
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/68702e66-504b-4b87-9b39-5ce484bca1e6/ca36a4c0-9173-4528-ba1f-6c1a25a01581"
+storage_version_token = "1796825964760576"
+content_type = "image/png"
