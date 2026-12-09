@@ -154,3 +154,17 @@ mtime_ms = 1796728774568
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/2c1ec3d5-2a5f-461f-98bb-84f124f87502/28f83ad3-44c2-47dc-b1f1-57398ff6adef"
 storage_version_token = "1796728793385986"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "yccHAfwgwhFHgxm-xn6Xu"
+uri = "file://attached_assets/generated_images/hifdhcircle-day-3-review-rhythm.png"
+type = "image"
+title = "HifdhCircle Day 3 progress image"
+description = "A share-ready image featuring Muslim learners working on a review rhythm, in HifdhCircle’s forest-green and lime palette."
+logical_id = "d035c03a-e858-48a7-aa49-583dc258300d"
+content_hash = "sha256:2dd4907f7a47540419ed6eee69a28143f38ab86dd016e59b53bcafaf0739df4f"
+size = 1420333
+mtime_ms = 1796825810891
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/d035c03a-e858-48a7-aa49-583dc258300d/9ff7e12d-9ac0-451b-acd0-86824d4ca33a"
+storage_version_token = "1796825811662721"
+content_type = "image/png"
