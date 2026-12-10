@@ -9,10 +9,7 @@ export default function Slide2() {
         <div className="mt-[5vh] grid grid-cols-[1.02fr_0.98fr] gap-[5vw]">
           <div className="space-y-[2.2vh] pt-[1vh]">
             <p className="border-l-[0.35vw] border-[#c7df63] pl-[1.4vw] text-[2vw] leading-[1.38]">
-              New portions, review queues and accountability can become separate routines.
-            </p>
-            <p className="border-l-[0.35vw] border-[#c7df63] pl-[1.4vw] text-[2vw] leading-[1.38]">
-              Learners need to know what to memorise, what to revisit, and what needs more practice.
+              Qur&rsquo;an memorisation learners who study alone or with a trusted teacher struggle to coordinate new passages, Muraja&rsquo;ah, and feedback, leaving them unsure what to practise next or when to revisit a passage.
             </p>
             <p className="border-l-[0.35vw] border-[#c7df63] pl-[1.4vw] text-[2vw] leading-[1.38]">
               HifdhCircle connects those moments in one personal workflow.

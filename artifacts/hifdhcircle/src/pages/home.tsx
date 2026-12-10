@@ -73,7 +73,7 @@ export default function Home() {
                 Memorise the Qur&rsquo;an.<br /><span className="text-[hsl(var(--lime))]">Keep</span> what you learn.
               </h1>
               <p className="rise rise-2 mt-6 max-w-lg text-lg leading-relaxed text-[hsl(var(--cream)/0.8)]">
-                A private Quran memorisation planner to organise your hifdh, keep a Muraja&rsquo;ah rhythm, and study with a small circle you trust. Not a race through verses.
+                Qur&rsquo;an learners often juggle new memorisation, Muraja&rsquo;ah, and feedback, leaving the next practice step unclear. HifdhCircle connects planning, review, and a trusted circle in one private routine—not a race through verses.
               </p>
               <div className="rise rise-3 mt-9 flex flex-wrap items-center gap-3">
                 <Link href="/sign-up" className="press group inline-flex items-center gap-3 rounded-full bg-[hsl(var(--lime))] py-2 pl-6 pr-2 text-[15px] font-bold text-[hsl(var(--forest))]" data-testid="button-hero-start">
