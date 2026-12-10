@@ -182,3 +182,17 @@ mtime_ms = 1796825952132
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/68702e66-504b-4b87-9b39-5ce484bca1e6/ca36a4c0-9173-4528-ba1f-6c1a25a01581"
 storage_version_token = "1796825964760576"
 content_type = "image/png"
+
+[[outputs]]
+id = "9dvv1CufkySt5zbFKrG9f"
+uri = "file://attached_assets/generated_images/hifdhcircle-day3-review-loop.png"
+type = "image"
+title = "HifdhCircle Day 3 review-flow image"
+description = "A branded illustration showing a learner recording a selected passage, an assessor listening, and feedback returning privately."
+logical_id = "57576f28-3d6e-4e77-ad31-fc06bb366bb2"
+content_hash = "sha256:091e0cd60237812bc821a3182be437cfaa379c95bc6c33dd9399724cbe2f03f7"
+size = 960600
+mtime_ms = 1796908409577
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/57576f28-3d6e-4e77-ad31-fc06bb366bb2/8ebdb223-a6dc-4b15-9841-7889152e61e5"
+storage_version_token = "1796908433364489"
+content_type = "image/png"
