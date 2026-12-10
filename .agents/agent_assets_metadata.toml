@@ -196,3 +196,17 @@ mtime_ms = 1796908409577
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/57576f28-3d6e-4e77-ad31-fc06bb366bb2/8ebdb223-a6dc-4b15-9841-7889152e61e5"
 storage_version_token = "1796908433364489"
 content_type = "image/png"
+
+[[outputs]]
+id = "FJqCZBl77hfZfK6axXla1"
+uri = "file://attached_assets/generated_images/hifdhcircle-day3-review-loop-no-eyes.png"
+type = "image"
+title = "Revised Day 3 review-flow image"
+description = "The learner and assessor illustrations now have no visible eyes; the passage, audio, assessor review, and return-flow graphics remain intact."
+logical_id = "d93dabc9-7630-4119-accf-c332bd61ebb7"
+content_hash = "sha256:683edd7491a2309062d77d2ae07877a29305bdc567045808db448a6e759b2f4c"
+size = 953404
+mtime_ms = 1796910195117
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/d93dabc9-7630-4119-accf-c332bd61ebb7/2ede4645-ca28-4277-b4db-37da0a5acffe"
+storage_version_token = "1796910205249787"
+content_type = "image/png"
