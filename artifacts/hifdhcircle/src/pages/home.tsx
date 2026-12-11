@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { ArrowRight, ArrowUpRight, Bell, BookOpen, CalendarRange, ExternalLink, FileText, KeyRound, Lock, MessageSquareText, Mic, RefreshCcw, ShieldCheck, Users } from 'lucide-react';
 import { Wordmark } from '@/components/brand';
+import { TestimonialsSection } from '@/components/testimonials-section';
 import { cn } from '@/lib/utils';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -227,6 +228,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <TestimonialsSection />
 
       {/* SOURCES */}
       <section className="mx-auto max-w-7xl px-5 py-24 md:px-10">
