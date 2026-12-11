@@ -1,6 +1,7 @@
 import { getAuth } from "@clerk/express";
 import type { NextFunction, Request, Response } from "express";
 import { getClerkProxyHost } from "../middlewares/clerkProxyMiddleware";
+import { isAllowedMutationOrigin } from "./origin-policy";
 
 export const uid = (req: Request) => getAuth(req).userId!;
 export const pid = (req: Request) => String(req.params.id);
@@ -11,9 +12,7 @@ export function protect(req: Request, res: Response, next: NextFunction) {
   if (!["GET", "HEAD"].includes(req.method)) {
     const origin = req.get("origin");
     const host = getClerkProxyHost(req);
-    try {
-      if (origin && new URL(origin).host !== host) { res.status(403).json({ error: "Request origin not permitted" }); return; }
-    } catch {
+    if (!isAllowedMutationOrigin(origin, host)) {
       res.status(403).json({ error: "Request origin not permitted" }); return;
     }
   }
