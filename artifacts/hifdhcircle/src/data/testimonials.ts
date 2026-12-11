@@ -17,4 +17,16 @@ export const TESTIMONIALS = [
     name: "Saabi'ah Muhyideen",
     location: "Lagos",
   },
+  {
+    id: "saeeda-saeed",
+    quote: "I would prefer the Hifdh planner to include pages for those who like to memorise page by page instead of Ayah by Ayah.",
+    name: "Saeeda Saeed",
+    location: "Kaduna",
+  },
+  {
+    id: "maryam-abdulganiyy",
+    quote: "This is really, really nice! Well done!",
+    name: "Maryam Abdulganiyy",
+    location: "Oyo State",
+  },
 ] as const;
