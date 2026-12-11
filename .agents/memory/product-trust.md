@@ -9,6 +9,12 @@ HifdhCircle serves individual learners and small, trusted memorisation circles. 
 
 **How to apply:** Keep new memorisation distinct from revision outcomes, prioritise weak portions without erasing memorised status, and preserve review history. Circles remain private with explicit progress-sharing consent.
 
+Plans may change Surah and Ayah range before any portion is memorised. Once a plan has completed sessions, keep its passage identity fixed; deleting the plan removes future plan sessions but preserves memorisation records, revision outcomes, notes, and assessor shares.
+
+**Why:** Replacing a completed plan’s Surah would relabel old tasks and damage the learner’s history; the user asked learners to be able to change or delete a plan.
+
+**How to apply:** Enforce the passage lock in the API as well as the UI, explain the reason, and make deletion consequences explicit before confirmation.
+
 Never generate, paraphrase, normalise, or manually substitute Qur’anic Arabic. If source retrieval fails, display an error rather than reconstructed text.
 
 **Why:** The PRD makes Qur’anic text integrity a release blocker.

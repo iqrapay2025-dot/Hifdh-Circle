@@ -12,6 +12,15 @@ export interface PlanUpdate {
   status?: PlanUpdateStatus;
   /**
      * @minimum 1
+     * @maximum 114
+     */
+  surah?: number;
+  /** @minimum 1 */
+  startAyah?: number;
+  /** @minimum 1 */
+  endAyah?: number;
+  /**
+     * @minimum 1
      * @maximum 100
      */
   dailyTarget?: number;

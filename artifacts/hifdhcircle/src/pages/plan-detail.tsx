@@ -1,28 +1,36 @@
 import { useState } from 'react';
-import { Link, useParams } from 'wouter';
-import { ArrowLeft, BookOpen, Check, MessageSquareText, Pause, Pencil, Play } from 'lucide-react';
-import { useCompleteMemorisation, useGetLearning, useUpdatePlan } from '@workspace/api-client-react';
+import { Link, useLocation, useParams } from 'wouter';
+import { ArrowLeft, BookOpen, Check, MessageSquareText, Pause, Pencil, Play, Trash2 } from 'lucide-react';
+import { useCompleteMemorisation, useDeletePlan, useGetChapters, useGetLearning, useUpdatePlan } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { EmptyState, ErrorState, PageSkeleton, Panel, PanelTitle, Ring } from '@/components/brand';
 import { useToast } from '@/hooks/use-toast';
 import { DAY_SHORT, errorMessage, expectedFinish, feedbackHref, fmtDay, rangeLabel, readerHref, safeTz, surahLabel, todayISO, useChapterMap, useInvalidateLearning } from '@/lib/hifdh';
-import { DayPicker } from '@/components/plan-dialog';
+import { DayPicker, selectClass } from '@/components/plan-dialog';
 import type { PlanUpdate } from '@workspace/api-client-react';
 import { cn } from '@/lib/utils';
 
 export default function PlanDetail() {
   const { id } = useParams<{ id: string }>();
   const { data, isLoading, isError, refetch } = useGetLearning();
+  const { data: chapterList, isLoading: chaptersLoading } = useGetChapters();
   const chapters = useChapterMap();
   const update = useUpdatePlan();
+  const remove = useDeletePlan();
   const complete = useCompleteMemorisation();
   const invalidate = useInvalidateLearning();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [name, setName] = useState('');
+  const [eSurah, setESurah] = useState(1);
+  const [eStartAyah, setEStartAyah] = useState(1);
+  const [eEndAyah, setEEndAyah] = useState(1);
   const [target, setTarget] = useState(1);
   const [eStart, setEStart] = useState('');
   const [eDays, setEDays] = useState<number[]>([]);
@@ -35,13 +43,19 @@ export default function PlanDetail() {
 
   const total = plan.endAyah - plan.startAyah + 1;
   const next = plan.tasks.find((t) => !t.completed);
+  const passageLocked = plan.completedAyahs > 0 || plan.tasks.some((task) => task.completed);
+  const selectedChapter = chapterList?.find((chapter) => chapter.id === eSurah);
+  const editMax = selectedChapter?.versesCount ?? 286;
+  const editPassageValid = eStartAyah >= 1 && eStartAyah <= eEndAyah && eEndAyah <= editMax;
   const tz = safeTz(data.profile.timezone);
   const today = todayISO(tz);
   const lastTask = plan.tasks[plan.tasks.length - 1];
   const actualFinish = lastTask ? lastTask.date.slice(0, 10) : null;
   const goal = plan.targetDate ? plan.targetDate.slice(0, 10) : null;
   const pending = plan.tasks.filter((t) => !t.completed).length;
-  const editFinish = expectedFinish(eStart, Math.ceil((total - plan.completedAyahs) / Math.max(1, target)), eDays);
+  const passageChanged = eSurah !== plan.surah || eStartAyah !== plan.startAyah || eEndAyah !== plan.endAyah;
+  const remainingAyahs = passageLocked ? total - plan.completedAyahs : eEndAyah - eStartAyah + 1;
+  const editFinish = expectedFinish(eStart, Math.ceil(remainingAyahs / Math.max(1, target)), eDays);
   const paused = plan.status === 'paused';
 
   const save = (body: PlanUpdate, msg: string) =>
@@ -60,10 +74,11 @@ export default function PlanDetail() {
           <p className="mt-2 text-muted-foreground">Started {fmtDay(plan.startDate, tz, { day: 'numeric', month: 'long', year: 'numeric' })} · {plan.dailyTarget} ayahs per session · {plan.studyDays.map((d) => DAY_SHORT[d]).join(', ')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="press rounded-full" onClick={() => { setName(plan.name); setTarget(plan.dailyTarget); setEStart((next?.date ?? plan.startDate).slice(0, 10)); setEDays(plan.studyDays); setETargetDate(plan.targetDate ? plan.targetDate.slice(0, 10) : ''); setEditing(true); }} data-testid="button-edit-plan"><Pencil className="mr-1.5 h-4 w-4" /> Edit</Button>
+          <Button variant="outline" className="press rounded-full" onClick={() => { setName(plan.name); setESurah(plan.surah); setEStartAyah(plan.startAyah); setEEndAyah(plan.endAyah); setTarget(plan.dailyTarget); setEStart((next?.date ?? plan.startDate).slice(0, 10)); setEDays(plan.studyDays); setETargetDate(plan.targetDate ? plan.targetDate.slice(0, 10) : ''); setEditing(true); }} data-testid="button-edit-plan"><Pencil className="mr-1.5 h-4 w-4" /> Edit</Button>
           <Button variant="outline" className="press rounded-full" disabled={update.isPending} onClick={() => save({ status: paused ? 'active' : 'paused' }, paused ? 'Plan resumed' : 'Plan paused')} data-testid="button-toggle-pause">
             {paused ? <><Play className="mr-1.5 h-4 w-4" /> Resume</> : <><Pause className="mr-1.5 h-4 w-4" /> Pause</>}
           </Button>
+          <Button variant="outline" className="press rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setDeleteOpen(true)} data-testid="button-delete-plan"><Trash2 className="mr-1.5 h-4 w-4" /> Delete plan</Button>
         </div>
       </header>
 
@@ -133,10 +148,49 @@ export default function PlanDetail() {
       </div>
 
       <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-lg">
           <DialogHeader><DialogTitle className="font-display text-2xl font-medium">Edit plan</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5"><Label htmlFor="edit-name">Name</Label><Input id="edit-name" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} data-testid="input-edit-name" /></div>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-surah">Surah</Label>
+              <select
+                id="edit-surah"
+                className={selectClass}
+                value={eSurah}
+                disabled={passageLocked || chaptersLoading || !chapterList?.length}
+                onChange={(event) => {
+                  const nextSurah = Number(event.target.value);
+                  const nextChapter = chapterList?.find((chapter) => chapter.id === nextSurah);
+                  const oldDefaultName = chapters.get(plan.surah)?.name;
+                  if (name === oldDefaultName && nextChapter) setName(nextChapter.name);
+                  setESurah(nextSurah);
+                  setEStartAyah(1);
+                  setEEndAyah(nextChapter?.versesCount ?? 1);
+                }}
+                data-testid="select-edit-surah"
+              >
+                {(chapterList ?? []).map((chapter) => (
+                  <option key={chapter.id} value={chapter.id}>{chapter.id}. {chapter.name} ({chapter.versesCount} ayahs)</option>
+                ))}
+              </select>
+              {passageLocked ? (
+                <p className="rounded-xl bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground" data-testid="text-passage-locked">This plan already has memorised sessions. To change its Surah or range, delete this plan and start a new one. Your memorisation and review history will be kept.</p>
+              ) : (
+                <p className="text-xs text-muted-foreground">Changing the Surah starts with its full range; you can adjust the Ayah range below.</p>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-from-ayah">From Ayah</Label>
+                <Input id="edit-from-ayah" type="number" min={1} max={editMax} value={eStartAyah} disabled={passageLocked || chaptersLoading} onChange={(e) => setEStartAyah(Number(e.target.value))} data-testid="input-edit-from-ayah" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-to-ayah">To Ayah</Label>
+                <Input id="edit-to-ayah" type="number" min={eStartAyah} max={editMax} value={eEndAyah} disabled={passageLocked || chaptersLoading} onChange={(e) => setEEndAyah(Number(e.target.value))} data-testid="input-edit-to-ayah" />
+              </div>
+            </div>
+            {!editPassageValid && <p className="text-xs font-medium text-destructive" role="alert" data-testid="text-edit-range-error">Choose a valid Ayah range from 1 to {editMax}.</p>}
             <div className="space-y-1.5"><Label htmlFor="edit-target">Ayahs per session</Label><Input id="edit-target" type="number" min={1} max={100} value={target} onChange={(e) => setTarget(Number(e.target.value))} data-testid="input-edit-target" />
               <p className="text-xs text-muted-foreground">Remaining sessions are re-laid out by the server.</p></div>
             <div className="grid grid-cols-2 gap-3">
@@ -148,12 +202,44 @@ export default function PlanDetail() {
             <p className="text-xs text-muted-foreground">Start date only moves the {pending} pending session{pending === 1 ? '' : 's'}. Completed sessions keep their records.</p>
             <div className="space-y-1.5"><Label>Study days</Label><DayPicker value={eDays} onChange={setEDays} testPrefix="edit-day" /></div>
             {editFinish && <p className="rounded-xl bg-accent/60 px-3 py-2 text-sm" data-testid="text-edit-estimate">Expected last session around <strong>{fmtDay(editFinish, tz, { day: 'numeric', month: 'short', year: 'numeric' })}</strong>{eTargetDate ? (editFinish <= eTargetDate ? ', before your target.' : ', after your target. The server may reject this.') : '.'}</p>}
-            <Button className="press w-full" disabled={!name.trim() || target < 1 || target > 100 || eDays.length === 0 || !eStart || update.isPending} onClick={() => save({ name: name.trim(), dailyTarget: target, startDate: eStart, studyDays: eDays, targetDate: eTargetDate || null }, 'Plan updated')} data-testid="button-save-plan">
+            <Button className="press w-full" disabled={!name.trim() || target < 1 || target > 100 || eDays.length === 0 || !eStart || !editPassageValid || update.isPending} onClick={() => save({ name: name.trim(), ...(passageChanged ? { surah: eSurah, startAyah: eStartAyah, endAyah: eEndAyah } : {}), dailyTarget: target, startDate: eStart, studyDays: eDays, targetDate: eTargetDate || null }, 'Plan updated')} data-testid="button-save-plan">
               {update.isPending ? 'Saving...' : 'Save changes'}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete “{plan.name}”?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This removes the plan and its future study sessions. Ayahs already marked memorised, revision outcomes and notes, and existing assessor shares and recordings stay in your account. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={remove.isPending}>Keep plan</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={remove.isPending}
+              onClick={(event) => {
+                event.preventDefault();
+                remove.mutate({ id: plan.id }, {
+                  onSuccess: () => {
+                    invalidate();
+                    setDeleteOpen(false);
+                    toast({ title: 'Plan deleted', description: 'Your memorisation and review history were kept.' });
+                    setLocation('/plans');
+                  },
+                  onError: (error) => toast({ title: 'Could not delete plan', description: errorMessage(error), variant: 'destructive' }),
+                });
+              }}
+              data-testid="button-confirm-delete-plan"
+            >
+              {remove.isPending ? 'Deleting…' : 'Delete plan'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

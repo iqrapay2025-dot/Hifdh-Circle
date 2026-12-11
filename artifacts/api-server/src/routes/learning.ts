@@ -10,6 +10,7 @@ import { normalizeReviewIntervals } from "@workspace/api-zod";
 import { getChapters, getPassage, getReciters, validateRange } from "../lib/quran";
 import { aggregate, circleView, event, findPlan, getLearning, hashInvite, inviteCode, inviteExpiry, mutateLearner, transact, validateProfile, type StoredCircle } from "../lib/learning-store";
 import { generateTasks, nextReview } from "../lib/scheduler";
+import { assertPlanPassageEditable, removePlanPreservingHistory } from "../lib/plan-policy";
 import { handle, limitInviteAttempts, pid, protect, uid } from "../lib/http";
 
 const router: IRouter = Router();
@@ -49,18 +50,36 @@ router.post("/plans", protect, handle(async (req, res) => {
 }));
 router.patch("/plans/:id", protect, handle(async (req, res) => {
   const input = UpdatePlanBody.parse(req.body);
+  const passageFields = [input.surah, input.startAyah, input.endAyah];
+  const hasPassageUpdate = passageFields.some(value => value !== undefined);
+  if (hasPassageUpdate && passageFields.some(value => value === undefined)) {
+    throw new Error("Choose a Surah and complete Ayah range together");
+  }
+  if (hasPassageUpdate) await validateRange(input.surah!, input.startAyah!, input.endAyah!);
   const result = await mutateLearner(uid(req), data => {
     const plan = findPlan(data, pid(req));
+    const passageChanged = hasPassageUpdate && (
+      input.surah !== plan.surah ||
+      input.startAyah !== plan.startAyah ||
+      input.endAyah !== plan.endAyah
+    );
+    if (passageChanged) {
+      assertPlanPassageEditable(plan);
+      plan.surah = input.surah!;
+      plan.startAyah = input.startAyah!;
+      plan.endAyah = input.endAyah!;
+    }
     if (input.name !== undefined) { if (!input.name.trim()) throw new Error("Enter a plan name"); plan.name = input.name; }
     if (input.status) plan.status = input.status;
-    if (input.dailyTarget !== undefined || input.studyDays !== undefined || input.startDate !== undefined || input.targetDate !== undefined) {
+    if (passageChanged || input.dailyTarget !== undefined || input.studyDays !== undefined || input.startDate !== undefined || input.targetDate !== undefined) {
       const completed = plan.tasks.filter(t => t.completed);
       const pending = plan.tasks.find(t => !t.completed);
       const target = input.dailyTarget ?? plan.dailyTarget;
       const days = input.studyDays ?? plan.studyDays;
       const start = input.startDate ?? pending?.date ?? plan.startDate;
       const deadline = input.targetDate !== undefined ? input.targetDate : plan.targetDate;
-      if (pending) plan.tasks = [...completed, ...generateTasks(pending.startAyah, plan.endAyah, target, start, days, deadline)];
+      if (passageChanged) plan.tasks = generateTasks(plan.startAyah, plan.endAyah, target, start, days, deadline);
+      else if (pending) plan.tasks = [...completed, ...generateTasks(pending.startAyah, plan.endAyah, target, start, days, deadline)];
       plan.dailyTarget = target;
       plan.studyDays = days;
       if (input.startDate !== undefined && !completed.length) plan.startDate = input.startDate;
@@ -69,6 +88,12 @@ router.patch("/plans/:id", protect, handle(async (req, res) => {
     return plan;
   });
   res.json(UpdatePlanResponse.parse(result));
+}));
+router.delete("/plans/:id", protect, handle(async (req, res) => {
+  await mutateLearner(uid(req), data => {
+    data.plans = removePlanPreservingHistory(data, pid(req)).plans;
+  });
+  res.sendStatus(204);
 }));
 router.post("/plans/:id/complete", protect, handle(async (req, res) => {
   const input = CompleteMemorisationBody.parse(req.body);

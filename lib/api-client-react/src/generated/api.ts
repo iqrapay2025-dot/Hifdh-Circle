@@ -530,6 +530,74 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getUpdatePlanMutationOptions(options), queryClient);
     }
 
+export const getDeletePlanUrl = (id: string,) => {
+
+
+
+
+  return `/api/plans/${id}`
+}
+
+export const deletePlan = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeletePlanUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeletePlanMutationKey = () => ['deletePlan'] as const;
+
+export const getDeletePlanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlan>>, TError,DeletePlanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePlan>>, TError,DeletePlanMutationVariables, TContext> => {
+
+const mutationKey = getDeletePlanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePlan>>, DeletePlanMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletePlan(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePlanMutationResult = NonNullable<Awaited<ReturnType<typeof deletePlan>>>
+
+    export type DeletePlanMutationError = ErrorType<unknown>
+    export type DeletePlanMutationVariables = {id: string}
+
+    export const useDeletePlan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePlan>>, TError,DeletePlanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deletePlan>>,
+        TError,
+        DeletePlanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeletePlanMutationOptions(options), queryClient);
+    }
+
 export const getCompleteMemorisationUrl = (id: string,) => {
 
 

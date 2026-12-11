@@ -232,6 +232,10 @@ export const UpdatePlanParams = zod.object({
 })
 
 
+export const updatePlanBodySurahMax = 114;
+
+
+
 export const updatePlanBodyDailyTargetMax = 100;
 
 export const updatePlanBodyStudyDaysItemMin = 0;
@@ -243,6 +247,9 @@ export const updatePlanBodyStudyDaysItemMax = 6;
 export const UpdatePlanBody = zod.object({
   "name": zod.string().min(1).optional(),
   "status": zod.enum(['active', 'paused']).optional(),
+  "surah": zod.int().min(1).max(updatePlanBodySurahMax).optional(),
+  "startAyah": zod.int().min(1).optional(),
+  "endAyah": zod.int().min(1).optional(),
   "dailyTarget": zod.int().min(1).max(updatePlanBodyDailyTargetMax).optional(),
   "startDate": zod.string().optional(),
   "studyDays": zod.array(zod.int().min(updatePlanBodyStudyDaysItemMin).max(updatePlanBodyStudyDaysItemMax)).min(1).optional(),
@@ -285,6 +292,13 @@ export const UpdatePlanResponse = zod.object({
   "completed": zod.boolean()
 }))
 }))
+
+
+export const DeletePlanParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DeletePlanResponse = zod.void()
 
 
 export const CompleteMemorisationParams = zod.object({
