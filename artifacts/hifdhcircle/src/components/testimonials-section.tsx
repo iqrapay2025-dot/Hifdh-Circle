@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Quote } from 'lucide-react';
 import {
   Carousel,
@@ -12,10 +12,18 @@ import { Button } from '@/components/ui/button';
 import { MapPin } from 'lucide-react';
 import { TESTIMONIALS } from '@/data/testimonials';
 
+const AUTO_ADVANCE_MS = 8_000;
+const INTERACTION_PAUSE_MS = 10_000;
+
 export function TestimonialsSection() {
   const [api, setApi] = useState<CarouselApi>();
   const [selectedSnap, setSelectedSnap] = useState(0);
   const [snapCount, setSnapCount] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const [interactionPaused, setInteractionPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const interactionTimer = useRef<number | null>(null);
 
   useEffect(() => {
     if (!api) return;
@@ -34,14 +42,53 @@ export function TestimonialsSection() {
     };
   }, [api]);
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncPreference = () => setPrefersReducedMotion(mediaQuery.matches);
+    syncPreference();
+    mediaQuery.addEventListener('change', syncPreference);
+    return () => mediaQuery.removeEventListener('change', syncPreference);
+  }, []);
+
+  useEffect(() => () => {
+    if (interactionTimer.current !== null) window.clearTimeout(interactionTimer.current);
+  }, []);
+
+  const pauseAfterInteraction = () => {
+    setInteractionPaused(true);
+    if (interactionTimer.current !== null) window.clearTimeout(interactionTimer.current);
+    interactionTimer.current = window.setTimeout(() => {
+      setInteractionPaused(false);
+      interactionTimer.current = null;
+    }, INTERACTION_PAUSE_MS);
+  };
+
+  const autoplayPaused = isHovered || hasFocus || interactionPaused || prefersReducedMotion;
+
+  useEffect(() => {
+    if (!api || autoplayPaused || snapCount < 2) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') api.scrollNext();
+    }, AUTO_ADVANCE_MS);
+    return () => window.clearInterval(timer);
+  }, [api, autoplayPaused, snapCount]);
+
   return (
     <section id="testimonials" className="mx-auto w-full min-w-0 max-w-7xl overflow-x-clip px-5 py-20 md:px-10 md:py-28" aria-labelledby="testimonials-title">
       <Carousel
         setApi={setApi}
         opts={{ align: 'start', loop: true }}
         aria-label="Testimonials from HifdhCircle testers"
+        aria-describedby="testimonial-carousel-help"
         className="w-full min-w-0 max-w-full overflow-x-clip"
         data-testid="carousel-testimonials"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocusCapture={() => setHasFocus(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHasFocus(false);
+        }}
+        onPointerDownCapture={pauseAfterInteraction}
       >
         <div className="flex min-w-0 flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
@@ -120,6 +167,9 @@ export function TestimonialsSection() {
           </div>
         )}
       </Carousel>
+      <p id="testimonial-carousel-help" className="sr-only">
+        Testimonials change every eight seconds. Hover, focus, or interact to pause. Use the arrows or slide buttons to choose a testimonial.
+      </p>
     </section>
   );
 }
