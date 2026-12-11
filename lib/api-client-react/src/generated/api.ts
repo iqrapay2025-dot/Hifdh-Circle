@@ -40,6 +40,7 @@ import type {
   FeedbackShareInput,
   GetAdminReportsParams,
   GetPassageParams,
+  GetSurahPagesParams,
   HealthStatus,
   InviteInput,
   LearnerPassageNoteInput,
@@ -60,6 +61,7 @@ import type {
   ReviewSessionInput,
   ReviewSessionResponseInput,
   Revision,
+  SurahPages,
   TeacherCommentInput,
   WeeklyReview,
   WeeklyReviewInput,
@@ -1094,6 +1096,108 @@ export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetChaptersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSurahPagesUrl = (params: GetSurahPagesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/quran/pages?${stringifiedParams}` : `/api/quran/pages`
+}
+
+export const getSurahPages = async (params: GetSurahPagesParams, options?: Parameters<typeof customFetch>[1]): Promise<SurahPages> => {
+
+  return customFetch<SurahPages>(getGetSurahPagesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSurahPagesQueryKey = (params?: GetSurahPagesParams,) => {
+    return [
+    `/api/quran/pages`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetSurahPagesQueryOptions = <TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<unknown>>(params: GetSurahPagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSurahPagesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSurahPages>>> = ({ signal }) => getSurahPages(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSurahPagesQueryResult = NonNullable<Awaited<ReturnType<typeof getSurahPages>>>
+export type GetSurahPagesQueryError = ErrorType<unknown>
+
+
+export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<unknown>>(
+ params: GetSurahPagesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSurahPages>>,
+          TError,
+          Awaited<ReturnType<typeof getSurahPages>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<unknown>>(
+ params: GetSurahPagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSurahPages>>,
+          TError,
+          Awaited<ReturnType<typeof getSurahPages>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<unknown>>(
+ params: GetSurahPagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<unknown>>(
+ params: GetSurahPagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSurahPagesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

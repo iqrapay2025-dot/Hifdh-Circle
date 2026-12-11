@@ -10,5 +10,15 @@ export interface PlanTask {
   date: string;
   startAyah: number;
   endAyah: number;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  startPage?: number;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  endPage?: number;
   completed: boolean;
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, atLocalNine, generateTasks, localDate, nextReview } from "./scheduler.ts";
+import { addDays, atLocalNine, generatePageTasks, generateTasks, localDate, nextReview } from "./scheduler.ts";
 
 test("planner preserves exact ranges and only schedules chosen weekdays", () => {
   const tasks = generateTasks(1, 30, 3, "2026-12-07", [1, 3, 5]);
@@ -21,6 +21,24 @@ test("completion deadlines respect study days without changing the chosen daily 
   assert.throws(() => generateTasks(1, 30, 3, "2026-12-07", [1], "2027-02-30"), /valid completion date/);
   assert.throws(() => generateTasks(1, 30, 3, "2026-12-07", [1], ""), /valid completion date/);
   assert.equal(generateTasks(1, 30, 3, "2026-12-07", [1, 3, 5], null).length, 10);
+});
+test("page plans keep whole page boundaries in each scheduled session", () => {
+  const pages = [
+    { page: 2, startAyah: 1, endAyah: 3 },
+    { page: 3, startAyah: 4, endAyah: 10 },
+    { page: 4, startAyah: 11, endAyah: 12 },
+  ];
+  const tasks = generatePageTasks(pages, 2, 4, 2, "2026-12-07", [1, 3]);
+  assert.deepEqual(tasks.map(task => [task.startPage, task.endPage, task.startAyah, task.endAyah]), [
+    [2, 3, 1, 10],
+    [4, 4, 11, 12],
+  ]);
+  assert.deepEqual(tasks.map(task => task.date), ["2026-12-07", "2026-12-09"]);
+});
+test("page planner rejects page ranges that are not present in the selected Surah", () => {
+  const pages = [{ page: 2, startAyah: 1, endAyah: 3 }, { page: 4, startAyah: 4, endAyah: 8 }];
+  assert.throws(() => generatePageTasks(pages, 2, 4, 1, "2026-12-07", [1]), /valid page range/);
+  assert.throws(() => generatePageTasks(pages, 2, 2, 0, "2026-12-07", [1]), /pages per session/);
 });
 test("strong advances cycle while weak retains cycle and prioritises tomorrow", () => {
   const now = new Date("2026-12-07T23:30:00Z");

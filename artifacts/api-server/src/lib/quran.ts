@@ -1,5 +1,7 @@
-import type { Chapter, Passage, Reciter } from "@workspace/api-zod";
-import { GetChaptersResponse, GetRecitersResponse } from "@workspace/api-zod";
+import type { Chapter, Passage, Reciter, SurahPages } from "@workspace/api-zod";
+import { GetChaptersResponse, GetRecitersResponse, GetSurahPagesResponse } from "@workspace/api-zod";
+import { groupChapterPages, resolvePageRange } from "./quran-pages";
+export { groupChapterPages, resolvePageRange } from "./quran-pages";
 
 type RpcResult = { isError?: boolean; structuredContent?: Record<string, any>; content?: { type: string; text?: string }[] };
 let session = "";
@@ -9,6 +11,7 @@ let chapters: Chapter[] | undefined;
 let chaptersExpiresAt = 0;
 let reciters: Reciter[] | undefined;
 let recitersExpiresAt = 0;
+const pageMaps = new Map<number, { data: SurahPages; expiresAt: number }>();
 export const DEFAULT_RECITER_ID = 7;
 
 async function rpc(method: string, params: object): Promise<any> {
@@ -78,6 +81,23 @@ export async function getChapters(): Promise<Chapter[]> {
   chapters = validated;
   chaptersExpiresAt = Date.now() + 60 * 60 * 1000;
   return chapters!;
+}
+
+export async function getSurahPages(surah: number): Promise<SurahPages> {
+  const cached = pageMaps.get(surah);
+  if (cached && Date.now() < cached.expiresAt) return cached.data;
+
+  const chapter = (await getChapters()).find(item => item.id === surah);
+  if (!chapter) throw new Error("Select an existing Surah");
+  const response = await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surah}?fields=page_number&per_page=300`, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error("Mushaf page metadata unavailable");
+  const data = await response.json() as { verses?: { verse_key: unknown; page_number: unknown }[] };
+  const validated = GetSurahPagesResponse.parse(groupChapterPages(surah, chapter.versesCount, data.verses ?? []));
+  pageMaps.set(surah, { data: validated, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
+  return validated;
 }
 
 export async function getReciters(): Promise<Reciter[]> {

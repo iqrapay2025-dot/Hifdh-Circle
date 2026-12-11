@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocation } from 'wouter';
-import { useCreatePlan, useGetChapters, useGetLearning } from '@workspace/api-client-react';
+import { useCreatePlan, useGetChapters, useGetLearning, useGetSurahPages } from '@workspace/api-client-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,6 +33,29 @@ export function DayPicker({ value, onChange, testPrefix = 'day' }: { value: numb
 
 export const selectClass = 'h-10 w-full rounded-md border border-input bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring';
 
+export function PlanUnitPicker({ value, onChange, disabled = false }: { value: 'ayah' | 'page'; onChange: (value: 'ayah' | 'page') => void; disabled?: boolean }) {
+  return (
+    <div className="space-y-1.5">
+      <Label>Plan by</Label>
+      <div className="inline-flex rounded-xl bg-muted p-1" role="group" aria-label="Choose plan unit">
+        {(['ayah', 'page'] as const).map((unit) => (
+          <button
+            key={unit}
+            type="button"
+            aria-pressed={value === unit}
+            disabled={disabled}
+            onClick={() => onChange(unit)}
+            className={cn('rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50', value === unit ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}
+            data-testid={`button-plan-unit-${unit}`}
+          >
+            {unit === 'ayah' ? 'Ayahs' : 'Mushaf pages'}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function PlanDialog({ trigger }: { trigger: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [, setLocation] = useLocation();
@@ -41,12 +64,16 @@ export function PlanDialog({ trigger }: { trigger: ReactNode }) {
   const { data: chapters, isLoading: chLoading } = useGetChapters();
   const { data: learning } = useGetLearning();
   const create = useCreatePlan();
-  const reset = () => { setName(''); setSurah(1); setStartAyah(1); setEndAyah(7); setDailyTarget(3); setStartDate(todayISO(tz)); setTargetDate(''); };
+  const reset = () => { setName(''); setSurah(1); setTargetUnit('ayah'); setStartAyah(1); setEndAyah(7); setStartPage(0); setEndPage(0); setPageRangeSurah(null); setDailyTarget(3); setStartDate(todayISO(tz)); setTargetDate(''); };
 
   const [name, setName] = useState('');
   const [surah, setSurah] = useState(1);
+  const [targetUnit, setTargetUnit] = useState<'ayah' | 'page'>('ayah');
   const [startAyah, setStartAyah] = useState(1);
   const [endAyah, setEndAyah] = useState(7);
+  const [startPage, setStartPage] = useState(1);
+  const [endPage, setEndPage] = useState(1);
+  const [pageRangeSurah, setPageRangeSurah] = useState<number | null>(null);
   const [dailyTarget, setDailyTarget] = useState(3);
   const tz = safeTz(learning?.profile.timezone);
   const [startDate, setStartDate] = useState(todayISO(tz));
@@ -55,27 +82,49 @@ export function PlanDialog({ trigger }: { trigger: ReactNode }) {
 
   const chapter = useMemo(() => chapters?.find((c) => c.id === surah), [chapters, surah]);
   const max = chapter?.versesCount ?? 286;
+  const pageQuery = useGetSurahPages({ surah }, { query: { enabled: open && targetUnit === 'page' } });
+  const pageData = pageQuery.data?.surah === surah ? pageQuery.data : undefined;
+  const selectedPages = pageData?.pages.filter((page) => page.page >= startPage && page.page <= endPage) ?? [];
+  const pageRangeValid = !!pageData && Number.isInteger(startPage) && Number.isInteger(endPage) && selectedPages.length === endPage - startPage + 1 && selectedPages[0]?.page === startPage && selectedPages.at(-1)?.page === endPage;
+  const planStartAyah = targetUnit === 'page' ? selectedPages[0]?.startAyah ?? 0 : startAyah;
+  const planEndAyah = targetUnit === 'page' ? selectedPages.at(-1)?.endAyah ?? 0 : endAyah;
+  const totalUnits = targetUnit === 'page' ? endPage - startPage + 1 : endAyah - startAyah + 1;
 
   useEffect(() => {
     if (open && learning?.profile.studyDays?.length) setStudyDays(learning.profile.studyDays);
   }, [open, learning?.profile.studyDays]);
 
+  useEffect(() => {
+    if (!open || targetUnit !== 'page' || pageData?.surah !== surah || !pageData.pages.length || pageRangeSurah === surah) return;
+    setStartPage(pageData.pages[0].page);
+    setEndPage(pageData.pages.at(-1)!.page);
+    setPageRangeSurah(surah);
+  }, [open, targetUnit, pageData, pageRangeSurah, surah]);
+
   const pickSurah = (id: number) => {
     setSurah(id);
+    setStartPage(0);
+    setEndPage(0);
+    setPageRangeSurah(null);
     const c = chapters?.find((x) => x.id === id);
     setStartAyah(1);
     setEndAyah(c?.versesCount ?? 1);
     if (!name || chapters?.some((x) => x.name === name)) setName(c?.name ?? '');
   };
 
-  const days = Math.ceil((endAyah - startAyah + 1) / Math.max(1, dailyTarget));
+  const chooseUnit = (unit: 'ayah' | 'page') => {
+    if (unit !== targetUnit) setDailyTarget(unit === 'page' ? 1 : 3);
+    setTargetUnit(unit);
+  };
+
+  const days = Math.ceil(totalUnits / Math.max(1, dailyTarget));
   const finish = expectedFinish(startDate, days, studyDays);
   const misses = !!(targetDate && finish && finish > targetDate);
-  const valid = startAyah >= 1 && endAyah >= startAyah && endAyah <= max && dailyTarget >= 1 && studyDays.length > 0;
+  const valid = (targetUnit === 'page' ? pageRangeValid : Number.isInteger(startAyah) && Number.isInteger(endAyah) && startAyah >= 1 && endAyah >= startAyah && endAyah <= max) && Number.isInteger(dailyTarget) && dailyTarget >= 1 && dailyTarget <= 100 && studyDays.length > 0;
 
   const submit = () => {
     create.mutate(
-      { data: { ...(name.trim() ? { name: name.trim() } : {}), surah, startAyah, endAyah, dailyTarget, startDate, studyDays, targetDate: targetDate || null } },
+      { data: { ...(name.trim() ? { name: name.trim() } : {}), surah, startAyah: planStartAyah, endAyah: planEndAyah, targetUnit, ...(targetUnit === 'page' ? { startPage, endPage } : {}), dailyTarget, startDate, studyDays, targetDate: targetDate || null } },
       {
         onSuccess: (plan) => {
           invalidate();
@@ -98,6 +147,7 @@ export function PlanDialog({ trigger }: { trigger: ReactNode }) {
           <DialogDescription>Pick a passage and a pace you can keep. You can pause or adjust it later.</DialogDescription>
         </DialogHeader>
         <div className="space-y-5 pt-2">
+          <PlanUnitPicker value={targetUnit} onChange={chooseUnit} />
           <div className="space-y-1.5">
             <Label htmlFor="plan-surah">Surah</Label>
             <select id="plan-surah" className={selectClass} value={surah} onChange={(e) => pickSurah(Number(e.target.value))} disabled={chLoading} data-testid="select-plan-surah">
@@ -110,20 +160,48 @@ export function PlanDialog({ trigger }: { trigger: ReactNode }) {
             <Label htmlFor="plan-name">Plan name <span className="font-normal text-muted-foreground">(optional, defaults to the surah name)</span></Label>
             <Input id="plan-name" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="e.g. Evenings with Al-Mulk" data-testid="input-plan-name" />
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="plan-start">From ayah</Label>
-              <Input id="plan-start" type="number" min={1} max={max} value={startAyah} onChange={(e) => setStartAyah(Number(e.target.value))} data-testid="input-plan-start" />
+          {targetUnit === 'page' ? (
+            <div className="space-y-2">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="plan-start-page">From page</Label>
+                  <Input id="plan-start-page" type="number" inputMode="numeric" min={pageData?.pages[0]?.page ?? 1} max={pageData?.pages.at(-1)?.page ?? 604} value={startPage} onChange={(e) => setStartPage(Number(e.target.value))} disabled={!pageData} data-testid="input-plan-start-page" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="plan-end-page">To page</Label>
+                  <Input id="plan-end-page" type="number" inputMode="numeric" min={startPage} max={pageData?.pages.at(-1)?.page ?? 604} value={endPage} onChange={(e) => setEndPage(Number(e.target.value))} disabled={!pageData} data-testid="input-plan-end-page" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="plan-daily-pages">Pages per session</Label>
+                  <Input id="plan-daily-pages" type="number" min={1} max={100} value={dailyTarget} onChange={(e) => setDailyTarget(Number(e.target.value))} data-testid="input-plan-daily-pages" />
+                </div>
+              </div>
+              {pageQuery.isLoading ? (
+                <p className="text-xs text-muted-foreground" role="status">Loading verified Mushaf page boundaries…</p>
+              ) : pageQuery.isError ? (
+                <p className="text-xs text-destructive" role="alert">Page boundaries could not be loaded. Try again or choose Ayahs instead.</p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Standard Madani Mushaf page numbers. Within this Surah, the selected pages cover {planStartAyah || '—'}–{planEndAyah || '—'} Ayahs. If a page crosses Surahs, only this Surah&rsquo;s Ayahs are included.
+                </p>
+              )}
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="plan-end">To ayah</Label>
-              <Input id="plan-end" type="number" min={startAyah} max={max} value={endAyah} onChange={(e) => setEndAyah(Number(e.target.value))} data-testid="input-plan-end" />
+          ) : (
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="plan-start">From ayah</Label>
+                <Input id="plan-start" type="number" min={1} max={max} value={startAyah} onChange={(e) => setStartAyah(Number(e.target.value))} data-testid="input-plan-start" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="plan-end">To ayah</Label>
+                <Input id="plan-end" type="number" min={startAyah} max={max} value={endAyah} onChange={(e) => setEndAyah(Number(e.target.value))} data-testid="input-plan-end" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="plan-daily">Ayahs per session</Label>
+                <Input id="plan-daily" type="number" min={1} max={100} value={dailyTarget} onChange={(e) => setDailyTarget(Number(e.target.value))} data-testid="input-plan-daily" />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="plan-daily">Per session</Label>
-              <Input id="plan-daily" type="number" min={1} max={100} value={dailyTarget} onChange={(e) => setDailyTarget(Number(e.target.value))} data-testid="input-plan-daily" />
-            </div>
-          </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="plan-date">Start date</Label>
@@ -142,17 +220,19 @@ export function PlanDialog({ trigger }: { trigger: ReactNode }) {
             <DayPicker value={studyDays} onChange={setStudyDays} testPrefix="plan-day" />
           </div>
           <div className="rounded-xl bg-[hsl(var(--dawn-soft)/0.5)] px-4 py-3 text-sm">
-            {valid ? (
+              {valid ? (
               <div data-testid="text-plan-estimate">
-                About <strong>{days}</strong> study session{days === 1 ? '' : 's'} for {endAyah - startAyah + 1} ayahs, on {studyDays.length} day{studyDays.length === 1 ? '' : 's'} a week.
-                {finish && <> At {dailyTarget} per session the last session falls on <strong>{fmtDay(finish, tz, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</strong>.</>}
+                About <strong>{days}</strong> study session{days === 1 ? '' : 's'} for {totalUnits} {targetUnit === 'page' ? 'page' : 'ayah'}{totalUnits === 1 ? '' : targetUnit === 'page' ? 's' : 's'}, on {studyDays.length} day{studyDays.length === 1 ? '' : 's'} a week.
+                {finish && <> At {dailyTarget} {targetUnit === 'page' ? 'pages' : 'ayahs'} per session, the last session falls on <strong>{fmtDay(finish, tz, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</strong>.</>}
                 {targetDate && finish && (misses
-                  ? <p className="mt-1 font-semibold text-[hsl(var(--rose))]">That is after your target date. Increase ayahs per session or add study days; the server will reject a deadline this pace cannot meet.</p>
+                  ? <p className="mt-1 font-semibold text-[hsl(var(--rose))]">That is after your target date. Increase {targetUnit === 'page' ? 'pages' : 'ayahs'} per session or add study days; the server will reject a deadline this pace cannot meet.</p>
                   : <p className="mt-1 font-semibold text-[hsl(var(--forest-2))]">On track for your target date.</p>)}
               </div>
-            ) : (
-              <span className="text-[hsl(var(--rose))]">Check the range: it must sit within 1 and {max}, and pick at least one study day.</span>
-            )}
+              ) : (
+                <span className="text-[hsl(var(--rose))]">
+                  {targetUnit === 'page' ? 'Choose a valid page range within this Surah.' : `Choose a valid Ayah range from 1 to ${max}.`} Set 1–100 {targetUnit === 'page' ? 'pages' : 'ayahs'} per session and pick at least one study day.
+                </span>
+              )}
           </div>
           <Button className="press h-11 w-full" disabled={!valid || create.isPending} onClick={submit} data-testid="button-create-plan">
             {create.isPending ? 'Laying out your sessions...' : 'Create plan'}

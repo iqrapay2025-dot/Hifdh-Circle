@@ -27,6 +27,46 @@ export function rangeLabel(start: number, end: number) {
   return start === end ? `Ayah ${start}` : `Ayahs ${start}–${end}`;
 }
 
+export function pageRangeLabel(start: number, end: number) {
+  return start === end ? `Page ${start}` : `Pages ${start}–${end}`;
+}
+
+type PlanUnits = {
+  targetUnit?: string;
+  startAyah: number;
+  endAyah: number;
+  startPage?: number;
+  endPage?: number;
+  completedAyahs: number;
+  tasks: { completed: boolean; startPage?: number; endPage?: number }[];
+};
+
+export function planProgress(plan: PlanUnits) {
+  const pagePlan = plan.targetUnit === 'page' &&
+    Number.isInteger(plan.startPage) &&
+    Number.isInteger(plan.endPage) &&
+    Number(plan.endPage) >= Number(plan.startPage) &&
+    plan.tasks.every((task) => Number.isInteger(task.startPage) && Number.isInteger(task.endPage));
+  if (pagePlan) {
+    const total = plan.endPage! - plan.startPage! + 1;
+    const completed = plan.tasks.filter((task) => task.completed).reduce((sum, task) => sum + task.endPage! - task.startPage! + 1, 0);
+    return { total, completed, unit: 'pages' as const };
+  }
+  return { total: plan.endAyah - plan.startAyah + 1, completed: plan.completedAyahs, unit: 'ayahs' as const };
+}
+
+export function planPassageLabel(plan: Pick<PlanUnits, 'targetUnit' | 'startAyah' | 'endAyah' | 'startPage' | 'endPage'>) {
+  return plan.targetUnit === 'page' && Number.isInteger(plan.startPage) && Number.isInteger(plan.endPage)
+    ? pageRangeLabel(plan.startPage!, plan.endPage!)
+    : rangeLabel(plan.startAyah, plan.endAyah);
+}
+
+export function taskPassageLabel(task: { startAyah: number; endAyah: number; startPage?: number; endPage?: number }, targetUnit?: string) {
+  return targetUnit === 'page' && Number.isInteger(task.startPage) && Number.isInteger(task.endPage)
+    ? pageRangeLabel(task.startPage!, task.endPage!)
+    : rangeLabel(task.startAyah, task.endAyah);
+}
+
 /* ---------- timezone-aware calendar helpers (profile.timezone) ---------- */
 export function safeTz(tz?: string | null): string {
   if (!tz) return Intl.DateTimeFormat().resolvedOptions().timeZone;

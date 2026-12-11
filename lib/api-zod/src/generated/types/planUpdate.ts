@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PlanUpdateStatus } from './planUpdateStatus';
+import type { PlanUpdateTargetUnit } from './planUpdateTargetUnit';
 
 export interface PlanUpdate {
   /** @minLength 1 */
@@ -19,6 +20,17 @@ export interface PlanUpdate {
   startAyah?: number;
   /** @minimum 1 */
   endAyah?: number;
+  targetUnit?: PlanUpdateTargetUnit;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  startPage?: number;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  endPage?: number;
   /**
      * @minimum 1
      * @maximum 100

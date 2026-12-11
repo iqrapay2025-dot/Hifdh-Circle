@@ -161,6 +161,17 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Chapter" }
+  /quran/pages:
+    get:
+      operationId: getSurahPages
+      parameters:
+        - { name: surah, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 114 } }
+      responses:
+        "200":
+          description: Verified Madani Mushaf page boundaries for one Surah
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SurahPages" }
   /quran/reciters:
     get:
       operationId: getReciters
@@ -778,6 +789,9 @@ components:
         surah: { type: integer, minimum: 1, maximum: 114 }
         startAyah: { type: integer, minimum: 1 }
         endAyah: { type: integer, minimum: 1 }
+        targetUnit: { type: string, enum: [ayah, page], default: ayah }
+        startPage: { type: integer, minimum: 1, maximum: 604 }
+        endPage: { type: integer, minimum: 1, maximum: 604 }
         dailyTarget: { type: integer, minimum: 1, maximum: 100 }
         startDate: { type: string }
         targetDate: { type: ["string", "null"] }
@@ -790,6 +804,9 @@ components:
         surah: { type: integer, minimum: 1, maximum: 114 }
         startAyah: { type: integer, minimum: 1 }
         endAyah: { type: integer, minimum: 1 }
+        targetUnit: { type: string, enum: [ayah, page] }
+        startPage: { type: integer, minimum: 1, maximum: 604 }
+        endPage: { type: integer, minimum: 1, maximum: 604 }
         dailyTarget: { type: integer, minimum: 1, maximum: 100 }
         startDate: { type: string }
         studyDays: { type: array, items: { type: integer, minimum: 0, maximum: 6 }, minItems: 1 }
@@ -815,7 +832,25 @@ components:
         date: { type: string }
         startAyah: { type: integer }
         endAyah: { type: integer }
+        startPage: { type: integer, minimum: 1, maximum: 604 }
+        endPage: { type: integer, minimum: 1, maximum: 604 }
         completed: { type: boolean }
+    SurahPages:
+      type: object
+      required: [surah, pages]
+      properties:
+        surah: { type: integer, minimum: 1, maximum: 114 }
+        pages:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/SurahPageRange" }
+    SurahPageRange:
+      type: object
+      required: [page, startAyah, endAyah]
+      properties:
+        page: { type: integer, minimum: 1, maximum: 604 }
+        startAyah: { type: integer, minimum: 1 }
+        endAyah: { type: integer, minimum: 1 }
     Revision:
       type: object
       required: [id, surah, startAyah, endAyah, dueAt, priority, cycle, lastOutcome]

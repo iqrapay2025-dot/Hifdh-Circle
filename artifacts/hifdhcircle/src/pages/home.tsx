@@ -29,7 +29,7 @@ function Eyebrow({ children, dark }: { children: ReactNode; dark?: boolean }) {
 }
 
 const LOOP = [
-  { n: '01', title: 'Set a pace you can keep', body: 'Choose a surah, a range, ayahs per session and the weekdays you study. Add a target date if you like, and see honestly when the last session lands.', icon: CalendarRange },
+  { n: '01', title: 'Set a pace you can keep', body: 'Choose a Surah and plan by Ayah range or standard Mushaf pages. Set your daily target and study days, then see honestly when the last session lands.', icon: CalendarRange },
   { n: '02', title: 'Listen, read, recite', body: 'Open each portion in the reader with the source text, a translation and verse-by-verse audio you can replay.', icon: BookOpen },
   { n: '03', title: 'Mark it memorised', body: 'When a portion feels secure, mark it complete. It joins your revision queue the same day.', icon: ShieldCheck },
   { n: '04', title: 'Revise honestly', body: 'Rate each recitation strong, needs practice or weak. Weak passages come back first. Strong ones wait a little longer.', icon: RefreshCcw },

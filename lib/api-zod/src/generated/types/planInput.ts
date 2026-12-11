@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { PlanInputTargetUnit } from './planInputTargetUnit';
 
 export interface PlanInput {
   /** @maxLength 100 */
@@ -17,6 +18,17 @@ export interface PlanInput {
   startAyah: number;
   /** @minimum 1 */
   endAyah: number;
+  targetUnit?: PlanInputTargetUnit;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  startPage?: number;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  endPage?: number;
   /**
      * @minimum 1
      * @maximum 100

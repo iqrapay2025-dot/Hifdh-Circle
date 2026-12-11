@@ -29,11 +29,20 @@ export const getLearningResponsePlansItemOneSurahMax = 114;
 
 
 
+export const getLearningResponsePlansItemOneTargetUnitDefault = `ayah`;
+export const getLearningResponsePlansItemOneStartPageMax = 604;
+
+export const getLearningResponsePlansItemOneEndPageMax = 604;
+
 export const getLearningResponsePlansItemOneDailyTargetMax = 100;
 
 export const getLearningResponsePlansItemOneStudyDaysItemMin = 0;
 export const getLearningResponsePlansItemOneStudyDaysItemMax = 6;
 
+
+export const getLearningResponsePlansItemTwoTasksItemStartPageMax = 604;
+
+export const getLearningResponsePlansItemTwoTasksItemEndPageMax = 604;
 
 export const getLearningResponseCirclesItemOneNameMax = 100;
 
@@ -57,6 +66,9 @@ export const GetLearningResponse = zod.object({
   "surah": zod.int().min(1).max(getLearningResponsePlansItemOneSurahMax),
   "startAyah": zod.int().min(1),
   "endAyah": zod.int().min(1),
+  "targetUnit": zod.enum(['ayah', 'page']).default(getLearningResponsePlansItemOneTargetUnitDefault),
+  "startPage": zod.int().min(1).max(getLearningResponsePlansItemOneStartPageMax).optional(),
+  "endPage": zod.int().min(1).max(getLearningResponsePlansItemOneEndPageMax).optional(),
   "dailyTarget": zod.int().min(1).max(getLearningResponsePlansItemOneDailyTargetMax),
   "startDate": zod.string(),
   "targetDate": zod.string().nullish(),
@@ -71,6 +83,8 @@ export const GetLearningResponse = zod.object({
   "date": zod.string(),
   "startAyah": zod.int(),
   "endAyah": zod.int(),
+  "startPage": zod.int().min(1).max(getLearningResponsePlansItemTwoTasksItemStartPageMax).optional(),
+  "endPage": zod.int().min(1).max(getLearningResponsePlansItemTwoTasksItemEndPageMax).optional(),
   "completed": zod.boolean()
 }))
 }))),
@@ -170,6 +184,11 @@ export const createPlanBodySurahMax = 114;
 
 
 
+export const createPlanBodyTargetUnitDefault = `ayah`;
+export const createPlanBodyStartPageMax = 604;
+
+export const createPlanBodyEndPageMax = 604;
+
 export const createPlanBodyDailyTargetMax = 100;
 
 export const createPlanBodyStudyDaysItemMin = 0;
@@ -183,6 +202,9 @@ export const CreatePlanBody = zod.object({
   "surah": zod.int().min(1).max(createPlanBodySurahMax),
   "startAyah": zod.int().min(1),
   "endAyah": zod.int().min(1),
+  "targetUnit": zod.enum(['ayah', 'page']).default(createPlanBodyTargetUnitDefault),
+  "startPage": zod.int().min(1).max(createPlanBodyStartPageMax).optional(),
+  "endPage": zod.int().min(1).max(createPlanBodyEndPageMax).optional(),
   "dailyTarget": zod.int().min(1).max(createPlanBodyDailyTargetMax),
   "startDate": zod.string(),
   "targetDate": zod.string().nullish(),
@@ -195,11 +217,20 @@ export const createPlanResponseOneSurahMax = 114;
 
 
 
+export const createPlanResponseOneTargetUnitDefault = `ayah`;
+export const createPlanResponseOneStartPageMax = 604;
+
+export const createPlanResponseOneEndPageMax = 604;
+
 export const createPlanResponseOneDailyTargetMax = 100;
 
 export const createPlanResponseOneStudyDaysItemMin = 0;
 export const createPlanResponseOneStudyDaysItemMax = 6;
 
+
+export const createPlanResponseTwoTasksItemStartPageMax = 604;
+
+export const createPlanResponseTwoTasksItemEndPageMax = 604;
 
 
 
@@ -208,6 +239,9 @@ export const CreatePlanResponse = zod.object({
   "surah": zod.int().min(1).max(createPlanResponseOneSurahMax),
   "startAyah": zod.int().min(1),
   "endAyah": zod.int().min(1),
+  "targetUnit": zod.enum(['ayah', 'page']).default(createPlanResponseOneTargetUnitDefault),
+  "startPage": zod.int().min(1).max(createPlanResponseOneStartPageMax).optional(),
+  "endPage": zod.int().min(1).max(createPlanResponseOneEndPageMax).optional(),
   "dailyTarget": zod.int().min(1).max(createPlanResponseOneDailyTargetMax),
   "startDate": zod.string(),
   "targetDate": zod.string().nullish(),
@@ -222,6 +256,8 @@ export const CreatePlanResponse = zod.object({
   "date": zod.string(),
   "startAyah": zod.int(),
   "endAyah": zod.int(),
+  "startPage": zod.int().min(1).max(createPlanResponseTwoTasksItemStartPageMax).optional(),
+  "endPage": zod.int().min(1).max(createPlanResponseTwoTasksItemEndPageMax).optional(),
   "completed": zod.boolean()
 }))
 }))
@@ -235,6 +271,10 @@ export const UpdatePlanParams = zod.object({
 export const updatePlanBodySurahMax = 114;
 
 
+
+export const updatePlanBodyStartPageMax = 604;
+
+export const updatePlanBodyEndPageMax = 604;
 
 export const updatePlanBodyDailyTargetMax = 100;
 
@@ -250,6 +290,9 @@ export const UpdatePlanBody = zod.object({
   "surah": zod.int().min(1).max(updatePlanBodySurahMax).optional(),
   "startAyah": zod.int().min(1).optional(),
   "endAyah": zod.int().min(1).optional(),
+  "targetUnit": zod.enum(['ayah', 'page']).optional(),
+  "startPage": zod.int().min(1).max(updatePlanBodyStartPageMax).optional(),
+  "endPage": zod.int().min(1).max(updatePlanBodyEndPageMax).optional(),
   "dailyTarget": zod.int().min(1).max(updatePlanBodyDailyTargetMax).optional(),
   "startDate": zod.string().optional(),
   "studyDays": zod.array(zod.int().min(updatePlanBodyStudyDaysItemMin).max(updatePlanBodyStudyDaysItemMax)).min(1).optional(),
@@ -262,11 +305,20 @@ export const updatePlanResponseOneSurahMax = 114;
 
 
 
+export const updatePlanResponseOneTargetUnitDefault = `ayah`;
+export const updatePlanResponseOneStartPageMax = 604;
+
+export const updatePlanResponseOneEndPageMax = 604;
+
 export const updatePlanResponseOneDailyTargetMax = 100;
 
 export const updatePlanResponseOneStudyDaysItemMin = 0;
 export const updatePlanResponseOneStudyDaysItemMax = 6;
 
+
+export const updatePlanResponseTwoTasksItemStartPageMax = 604;
+
+export const updatePlanResponseTwoTasksItemEndPageMax = 604;
 
 
 
@@ -275,6 +327,9 @@ export const UpdatePlanResponse = zod.object({
   "surah": zod.int().min(1).max(updatePlanResponseOneSurahMax),
   "startAyah": zod.int().min(1),
   "endAyah": zod.int().min(1),
+  "targetUnit": zod.enum(['ayah', 'page']).default(updatePlanResponseOneTargetUnitDefault),
+  "startPage": zod.int().min(1).max(updatePlanResponseOneStartPageMax).optional(),
+  "endPage": zod.int().min(1).max(updatePlanResponseOneEndPageMax).optional(),
   "dailyTarget": zod.int().min(1).max(updatePlanResponseOneDailyTargetMax),
   "startDate": zod.string(),
   "targetDate": zod.string().nullish(),
@@ -289,6 +344,8 @@ export const UpdatePlanResponse = zod.object({
   "date": zod.string(),
   "startAyah": zod.int(),
   "endAyah": zod.int(),
+  "startPage": zod.int().min(1).max(updatePlanResponseTwoTasksItemStartPageMax).optional(),
+  "endPage": zod.int().min(1).max(updatePlanResponseTwoTasksItemEndPageMax).optional(),
   "completed": zod.boolean()
 }))
 }))
@@ -318,11 +375,20 @@ export const completeMemorisationResponseOneSurahMax = 114;
 
 
 
+export const completeMemorisationResponseOneTargetUnitDefault = `ayah`;
+export const completeMemorisationResponseOneStartPageMax = 604;
+
+export const completeMemorisationResponseOneEndPageMax = 604;
+
 export const completeMemorisationResponseOneDailyTargetMax = 100;
 
 export const completeMemorisationResponseOneStudyDaysItemMin = 0;
 export const completeMemorisationResponseOneStudyDaysItemMax = 6;
 
+
+export const completeMemorisationResponseTwoTasksItemStartPageMax = 604;
+
+export const completeMemorisationResponseTwoTasksItemEndPageMax = 604;
 
 
 
@@ -331,6 +397,9 @@ export const CompleteMemorisationResponse = zod.object({
   "surah": zod.int().min(1).max(completeMemorisationResponseOneSurahMax),
   "startAyah": zod.int().min(1),
   "endAyah": zod.int().min(1),
+  "targetUnit": zod.enum(['ayah', 'page']).default(completeMemorisationResponseOneTargetUnitDefault),
+  "startPage": zod.int().min(1).max(completeMemorisationResponseOneStartPageMax).optional(),
+  "endPage": zod.int().min(1).max(completeMemorisationResponseOneEndPageMax).optional(),
   "dailyTarget": zod.int().min(1).max(completeMemorisationResponseOneDailyTargetMax),
   "startDate": zod.string(),
   "targetDate": zod.string().nullish(),
@@ -345,6 +414,8 @@ export const CompleteMemorisationResponse = zod.object({
   "date": zod.string(),
   "startAyah": zod.int(),
   "endAyah": zod.int(),
+  "startPage": zod.int().min(1).max(completeMemorisationResponseTwoTasksItemStartPageMax).optional(),
+  "endPage": zod.int().min(1).max(completeMemorisationResponseTwoTasksItemEndPageMax).optional(),
   "completed": zod.boolean()
 }))
 }))
@@ -524,6 +595,33 @@ export const GetChaptersResponseItem = zod.object({
   "revelation": zod.string()
 })
 export const GetChaptersResponse = zod.array(GetChaptersResponseItem)
+
+
+export const getSurahPagesQuerySurahMax = 114;
+
+
+
+export const GetSurahPagesQueryParams = zod.object({
+  "surah": zod.coerce.number().int().min(1).max(getSurahPagesQuerySurahMax)
+})
+
+export const getSurahPagesResponseSurahMax = 114;
+
+export const getSurahPagesResponsePagesItemPageMax = 604;
+
+
+
+
+
+
+export const GetSurahPagesResponse = zod.object({
+  "surah": zod.int().min(1).max(getSurahPagesResponseSurahMax),
+  "pages": zod.array(zod.object({
+  "page": zod.int().min(1).max(getSurahPagesResponsePagesItemPageMax),
+  "startAyah": zod.int().min(1),
+  "endAyah": zod.int().min(1)
+})).min(1)
+})
 
 
 

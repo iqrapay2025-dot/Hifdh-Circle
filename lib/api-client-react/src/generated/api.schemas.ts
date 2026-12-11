@@ -373,6 +373,14 @@ export interface ProfileInput {
   intervals: number[];
 }
 
+export type PlanInputTargetUnit = typeof PlanInputTargetUnit[keyof typeof PlanInputTargetUnit];
+
+
+export const PlanInputTargetUnit = {
+  ayah: 'ayah',
+  page: 'page',
+} as const;
+
 export interface PlanInput {
   /** @maxLength 100 */
   name?: string;
@@ -385,6 +393,17 @@ export interface PlanInput {
   startAyah: number;
   /** @minimum 1 */
   endAyah: number;
+  targetUnit?: PlanInputTargetUnit;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  startPage?: number;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  endPage?: number;
   /**
      * @minimum 1
      * @maximum 100
@@ -409,6 +428,14 @@ export const PlanUpdateStatus = {
   paused: 'paused',
 } as const;
 
+export type PlanUpdateTargetUnit = typeof PlanUpdateTargetUnit[keyof typeof PlanUpdateTargetUnit];
+
+
+export const PlanUpdateTargetUnit = {
+  ayah: 'ayah',
+  page: 'page',
+} as const;
+
 export interface PlanUpdate {
   /** @minLength 1 */
   name?: string;
@@ -422,6 +449,17 @@ export interface PlanUpdate {
   startAyah?: number;
   /** @minimum 1 */
   endAyah?: number;
+  targetUnit?: PlanUpdateTargetUnit;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  startPage?: number;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  endPage?: number;
   /**
      * @minimum 1
      * @maximum 100
@@ -443,6 +481,16 @@ export interface PlanTask {
   date: string;
   startAyah: number;
   endAyah: number;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  startPage?: number;
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  endPage?: number;
   completed: boolean;
 }
 
@@ -453,6 +501,28 @@ export type Plan = PlanInput & {
   completedAyahs: number;
   tasks: PlanTask[];
 };
+
+export interface SurahPageRange {
+  /**
+     * @minimum 1
+     * @maximum 604
+     */
+  page: number;
+  /** @minimum 1 */
+  startAyah: number;
+  /** @minimum 1 */
+  endAyah: number;
+}
+
+export interface SurahPages {
+  /**
+     * @minimum 1
+     * @maximum 114
+     */
+  surah: number;
+  /** @minItems 1 */
+  pages: SurahPageRange[];
+}
 
 export interface Revision {
   id: string;
@@ -620,6 +690,14 @@ export interface AdminReport {
 export interface ReportReviewUpdate {
   reviewed: boolean;
 }
+
+export type GetSurahPagesParams = {
+/**
+ * @minimum 1
+ * @maximum 114
+ */
+surah: number;
+};
 
 export type GetPassageParams = {
 /**

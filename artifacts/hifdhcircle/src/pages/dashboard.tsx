@@ -7,7 +7,7 @@ import { PlanDialog } from '@/components/plan-dialog';
 import { ReviewCard } from '@/components/review-card';
 import { RuleNote, WatchList, overdueCount } from '@/components/watch-list';
 import { useToast } from '@/hooks/use-toast';
-import { errorMessage, fmtDay, fmtInstant, hourIn, isDue, safeTz, useTimezone, rangeLabel, readerHref, surahLabel, todayISO, useChapterMap, useInvalidateLearning } from '@/lib/hifdh';
+import { errorMessage, fmtDay, fmtInstant, hourIn, isDue, planProgress, safeTz, useTimezone, taskPassageLabel, readerHref, surahLabel, todayISO, useChapterMap, useInvalidateLearning } from '@/lib/hifdh';
 
 function greeting(tz: string) {
   const h = hourIn(tz);
@@ -28,7 +28,8 @@ function TodayTask({ plan }: { plan: Plan }) {
   const today = todayISO(tz);
   const isLate = next.date.slice(0, 10) < today;
   const isFuture = next.date.slice(0, 10) > today;
-  const total = plan.endAyah - plan.startAyah + 1;
+  const progress = planProgress(plan);
+  const taskLabel = taskPassageLabel(next, plan.targetUnit);
 
   return (
     <div className="lift group rounded-2xl border border-card-border bg-card p-5" data-testid={`card-today-${plan.id}`}>
@@ -36,16 +37,16 @@ function TodayTask({ plan }: { plan: Plan }) {
         <div>
           <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{plan.name}</p>
           <p className="mt-1 font-display text-2xl font-medium">{surahLabel(chapters, plan.surah)}</p>
-          <p className="text-sm text-muted-foreground">{rangeLabel(next.startAyah, next.endAyah)}</p>
+          <p className="text-sm text-muted-foreground">{taskLabel}</p>
         </div>
         <span className={`rounded-full px-2.5 py-1 font-mono text-[11px] ${isLate ? 'bg-[hsl(var(--rose)/0.12)] text-[hsl(var(--rose))]' : isFuture ? 'bg-secondary text-secondary-foreground' : 'bg-accent text-accent-foreground'}`}>
           {isLate ? 'catching up' : isFuture ? `next: ${fmtDay(next.date, tz, { weekday: 'short', day: 'numeric', month: 'short' })}` : 'today'}
         </span>
       </div>
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-[hsl(var(--dawn))] transition-transform duration-700" style={{ width: '100%', transform: `translateX(-${100 - (plan.completedAyahs / total) * 100}%)` }} />
+        <div className="h-full rounded-full bg-[hsl(var(--dawn))] transition-transform duration-700" style={{ width: '100%', transform: `translateX(-${100 - (progress.completed / progress.total) * 100}%)` }} />
       </div>
-      <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">{plan.completedAyahs} / {total} ayahs</p>
+      <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">{progress.completed} / {progress.total} {progress.unit}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Link href={readerHref(plan.surah, next.startAyah, next.endAyah)} className="press inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted" data-testid={`link-read-task-${plan.id}`}>
           <BookOpen className="h-4 w-4" /> Read and listen
@@ -55,7 +56,7 @@ function TodayTask({ plan }: { plan: Plan }) {
           disabled={complete.isPending}
           onClick={() =>
             complete.mutate({ id: plan.id, data: { taskId: next.id } }, {
-              onSuccess: () => { invalidate(); toast({ title: 'Memorised', description: `${rangeLabel(next.startAyah, next.endAyah)} added to your revision queue.` }); },
+              onSuccess: () => { invalidate(); toast({ title: 'Memorised', description: `${taskLabel} added to your revision queue.` }); },
               onError: (e) => toast({ title: 'Could not mark complete', description: errorMessage(e), variant: 'destructive' }),
             })
           }

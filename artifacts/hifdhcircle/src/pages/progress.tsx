@@ -3,7 +3,7 @@ import { Link } from 'wouter';
 import { LineChart } from 'lucide-react';
 import { useGetLearning } from '@workspace/api-client-react';
 import { EmptyState, ErrorState, PageHeader, PageSkeleton, Panel, PanelTitle } from '@/components/brand';
-import { OUTCOME_META, addDaysKey, dayKeyIn, fmtDay, fmtInstant, safeTz, todayIn, surahLabel, useChapterMap } from '@/lib/hifdh';
+import { OUTCOME_META, addDaysKey, dayKeyIn, fmtDay, fmtInstant, planProgress, safeTz, todayIn, surahLabel, useChapterMap } from '@/lib/hifdh';
 import { cn } from '@/lib/utils';
 
 export default function Progress() {
@@ -94,12 +94,12 @@ export default function Progress() {
               {data.plans.length === 0 ? <p className="text-sm text-muted-foreground">No plans yet.</p> : (
                 <ul className="space-y-4">
                   {data.plans.map((p) => {
-                    const total = p.endAyah - p.startAyah + 1;
+                    const progress = planProgress(p);
                     return (
                       <li key={p.id}>
-                        <div className="flex justify-between text-sm"><Link href={`/plans/${p.id}`} className="font-semibold hover:underline">{p.name}</Link><span className="font-mono text-xs text-muted-foreground">{p.completedAyahs}/{total}</span></div>
+                        <div className="flex justify-between text-sm"><Link href={`/plans/${p.id}`} className="font-semibold hover:underline">{p.name}</Link><span className="font-mono text-xs text-muted-foreground">{progress.completed}/{progress.total} {progress.unit}</span></div>
                         <p className="text-xs text-muted-foreground">{surahLabel(chapters, p.surah)}</p>
-                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${(p.completedAyahs / total) * 100}%` }} /></div>
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${(progress.completed / progress.total) * 100}%` }} /></div>
                       </li>
                     );
                   })}

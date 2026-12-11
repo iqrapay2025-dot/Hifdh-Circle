@@ -5,17 +5,23 @@ import {
   UpdatePlanBody, UpdatePlanResponse, CompleteMemorisationBody, CompleteMemorisationResponse, ReviewRevisionBody, ReviewRevisionResponse,
   CreateCircleBody, CreateCircleResponse, JoinCircleBody, JoinCircleResponse, UpdateCircleBody, UpdateCircleResponse,
   GetChaptersResponse, GetRecitersResponse, GetPassageQueryParams, GetPassageResponse, CreateReportBody,
+  GetSurahPagesQueryParams, GetSurahPagesResponse,
 } from "@workspace/api-zod";
 import { normalizeReviewIntervals } from "@workspace/api-zod";
-import { getChapters, getPassage, getReciters, validateRange } from "../lib/quran";
+import { getChapters, getPassage, getReciters, getSurahPages, resolvePageRange, validateRange } from "../lib/quran";
 import { aggregate, circleView, event, findPlan, getLearning, hashInvite, inviteCode, inviteExpiry, mutateLearner, transact, validateProfile, type StoredCircle } from "../lib/learning-store";
-import { generateTasks, nextReview } from "../lib/scheduler";
+import { generatePageTasks, generateTasks, nextReview } from "../lib/scheduler";
 import { assertPlanPassageEditable, removePlanPreservingHistory } from "../lib/plan-policy";
 import { handle, limitInviteAttempts, pid, protect, uid } from "../lib/http";
 
 const router: IRouter = Router();
 
 router.get("/quran/chapters", handle(async (_req, res) => { res.json(GetChaptersResponse.parse(await getChapters())); }));
+router.get("/quran/pages", handle(async (req, res) => {
+  const input = GetSurahPagesQueryParams.parse(req.query);
+  res.setHeader("Cache-Control", "public, max-age=21600");
+  res.json(GetSurahPagesResponse.parse(await getSurahPages(input.surah)));
+}));
 router.get("/quran/reciters", handle(async (_req, res) => {
   res.setHeader("Cache-Control", "public, max-age=21600");
   res.json(GetRecitersResponse.parse(await getReciters()));
@@ -42,32 +48,74 @@ router.patch("/profile", protect, handle(async (req, res) => {
 
 router.post("/plans", protect, handle(async (req, res) => {
   const input = CreatePlanBody.parse(req.body);
-  await validateRange(input.surah, input.startAyah, input.endAyah);
+  const targetUnit = input.targetUnit ?? "ayah";
+  let startAyah = input.startAyah;
+  let endAyah = input.endAyah;
+  let pageMap;
+  if (targetUnit === "page") {
+    if (input.startPage === undefined || input.endPage === undefined) throw new Error("Choose a page range");
+    pageMap = await getSurahPages(input.surah);
+    ({ startAyah, endAyah } = resolvePageRange(pageMap.pages, input.startPage, input.endPage));
+  }
+  await validateRange(input.surah, startAyah, endAyah);
   const chapters = await getChapters();
-  const plan = { ...input, name: input.name?.trim() || chapters.find(c => c.id === input.surah)!.name, id: randomUUID(), status: "active", completedAyahs: 0, tasks: generateTasks(input.startAyah, input.endAyah, input.dailyTarget, input.startDate, input.studyDays, input.targetDate) };
+  const { startPage, endPage, ...baseInput } = input;
+  const tasks = targetUnit === "page"
+    ? generatePageTasks(pageMap!.pages, startPage!, endPage!, input.dailyTarget, input.startDate, input.studyDays, input.targetDate)
+    : generateTasks(startAyah, endAyah, input.dailyTarget, input.startDate, input.studyDays, input.targetDate);
+  const plan = {
+    ...baseInput,
+    ...(targetUnit === "page" ? { startPage, endPage } : {}),
+    targetUnit,
+    startAyah,
+    endAyah,
+    name: input.name?.trim() || chapters.find(c => c.id === input.surah)!.name,
+    id: randomUUID(),
+    status: "active",
+    completedAyahs: 0,
+    tasks,
+  };
   await mutateLearner(uid(req), data => { data.plans.push(plan); });
   res.status(201).json(CreatePlanResponse.parse(plan));
 }));
 router.patch("/plans/:id", protect, handle(async (req, res) => {
   const input = UpdatePlanBody.parse(req.body);
-  const passageFields = [input.surah, input.startAyah, input.endAyah];
-  const hasPassageUpdate = passageFields.some(value => value !== undefined);
-  if (hasPassageUpdate && passageFields.some(value => value === undefined)) {
-    throw new Error("Choose a Surah and complete Ayah range together");
+  const existing = (await getLearning(uid(req))).plans.find(item => item.id === pid(req));
+  if (!existing) throw Object.assign(new Error("Plan not found"), { status: 404 });
+  const targetUnit = input.targetUnit ?? existing.targetUnit ?? "ayah";
+  const surah = input.surah ?? existing.surah;
+  let startAyah = input.startAyah ?? existing.startAyah;
+  let endAyah = input.endAyah ?? existing.endAyah;
+  const startPage = targetUnit === "page" ? input.startPage ?? existing.startPage : undefined;
+  const endPage = targetUnit === "page" ? input.endPage ?? existing.endPage : undefined;
+  let pageMap;
+  if (targetUnit === "page") {
+    if (startPage === undefined || endPage === undefined) throw new Error("Choose a page range");
+    pageMap = await getSurahPages(surah);
+    ({ startAyah, endAyah } = resolvePageRange(pageMap.pages, startPage, endPage));
   }
-  if (hasPassageUpdate) await validateRange(input.surah!, input.startAyah!, input.endAyah!);
+  await validateRange(surah, startAyah, endAyah);
   const result = await mutateLearner(uid(req), data => {
     const plan = findPlan(data, pid(req));
-    const passageChanged = hasPassageUpdate && (
-      input.surah !== plan.surah ||
-      input.startAyah !== plan.startAyah ||
-      input.endAyah !== plan.endAyah
-    );
+    const currentUnit = plan.targetUnit ?? "ayah";
+    const passageChanged = targetUnit !== currentUnit ||
+      surah !== plan.surah ||
+      startAyah !== plan.startAyah ||
+      endAyah !== plan.endAyah ||
+      (targetUnit === "page" && (startPage !== plan.startPage || endPage !== plan.endPage));
     if (passageChanged) {
       assertPlanPassageEditable(plan);
-      plan.surah = input.surah!;
-      plan.startAyah = input.startAyah!;
-      plan.endAyah = input.endAyah!;
+      plan.surah = surah;
+      plan.startAyah = startAyah;
+      plan.endAyah = endAyah;
+      plan.targetUnit = targetUnit;
+      if (targetUnit === "page") {
+        plan.startPage = startPage;
+        plan.endPage = endPage;
+      } else {
+        delete plan.startPage;
+        delete plan.endPage;
+      }
     }
     if (input.name !== undefined) { if (!input.name.trim()) throw new Error("Enter a plan name"); plan.name = input.name; }
     if (input.status) plan.status = input.status;
@@ -78,8 +126,16 @@ router.patch("/plans/:id", protect, handle(async (req, res) => {
       const days = input.studyDays ?? plan.studyDays;
       const start = input.startDate ?? pending?.date ?? plan.startDate;
       const deadline = input.targetDate !== undefined ? input.targetDate : plan.targetDate;
-      if (passageChanged) plan.tasks = generateTasks(plan.startAyah, plan.endAyah, target, start, days, deadline);
-      else if (pending) plan.tasks = [...completed, ...generateTasks(pending.startAyah, plan.endAyah, target, start, days, deadline)];
+      if (passageChanged) {
+        plan.tasks = targetUnit === "page"
+          ? generatePageTasks(pageMap!.pages, startPage!, endPage!, target, start, days, deadline)
+          : generateTasks(plan.startAyah, plan.endAyah, target, start, days, deadline);
+      } else if (pending) {
+        const remainingTasks = targetUnit === "page"
+          ? generatePageTasks(pageMap!.pages, pending.startPage ?? startPage!, endPage!, target, start, days, deadline)
+          : generateTasks(pending.startAyah, plan.endAyah, target, start, days, deadline);
+        plan.tasks = [...completed, ...remainingTasks];
+      }
       plan.dailyTarget = target;
       plan.studyDays = days;
       if (input.startDate !== undefined && !completed.length) plan.startDate = input.startDate;
