@@ -19,7 +19,7 @@ export const TESTIMONIALS = [
   },
   {
     id: "saeeda-saeed",
-    quote: "I would prefer the Hifdh planner to include pages for those who like to memorise page by page instead of Ayah by Ayah.",
+    quote: "Great job, sir. Allahumma baarik. May Allah make it be beneficial to the ummah. I would prefer the Hifdh planner to also include pages for those who like to memorise page by page instead of Ayah by Ayah.",
     name: "Saeeda Saeed",
     location: "Kaduna",
   },
