@@ -159,8 +159,17 @@ router.post("/feedback/:id/comments", protect, handle(async (req, res) => {
     if (!row || !canWriteFeedback(row, userId)) throw feedbackUnavailable();
     if (row.data.comments.length >= 200) throw new Error("This passage has reached its feedback limit. Ask the learner for a new invitation.");
     const reviewer = await loadLearner(client, userId);
-    row.data.comments.push({ id: randomUUID(), authorName: reviewer.profile.displayName, comment: comment.trim(), createdAt: new Date().toISOString() });
+    const commentId = randomUUID();
+    row.data.comments.push({ id: commentId, authorName: reviewer.profile.displayName, comment: comment.trim(), createdAt: new Date().toISOString() });
     await client.query("UPDATE hc_feedback_shares SET data=$2 WHERE id=$1", [id, JSON.stringify(row.data)]);
+    await createUserNotification(client, {
+      recipientId: row.owner_id,
+      actorId: userId,
+      kind: "teacher_feedback_added",
+      targetType: "feedback_share",
+      targetId: id,
+      eventKey: `teacher-feedback:${commentId}`,
+    });
     return feedbackShareWithNotes(client, row, userId);
   });
   res.status(201).json(AddTeacherFeedbackResponse.parse(result));

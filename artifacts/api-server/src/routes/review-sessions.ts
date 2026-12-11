@@ -23,6 +23,7 @@ import {
 } from "../lib/review-session-policy";
 import { handle, protect, uid } from "../lib/http";
 import { loadLearner, transact } from "../lib/learning-store";
+import { createUserNotification } from "../lib/notification-store";
 
 const router: IRouter = Router();
 const unavailable = () => Object.assign(new Error("This review session is unavailable or access has changed"), { status: 404 });
@@ -201,6 +202,16 @@ router.post("/review-sessions", protect, handle(async (req, res) => {
         "INSERT INTO hc_review_session_participants(session_id,user_id,response,responded_at) VALUES($1,$2,$3,$4)",
         [id, participantId, isCreator ? "confirmed" : "pending", isCreator ? new Date() : null],
       );
+      if (!isCreator) {
+        await createUserNotification(client, {
+          recipientId: participantId,
+          actorId: userId,
+          kind: "review_session_proposed",
+          targetType: "review_session",
+          targetId: id,
+          eventKey: `review-session-proposed:${id}:${participantId}`,
+        });
+      }
     }
     const created = await getSession(client, id);
     return sessionView(client, created ?? rows[0], userId);

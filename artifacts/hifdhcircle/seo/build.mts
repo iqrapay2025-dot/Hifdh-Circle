@@ -7,8 +7,8 @@ import { renderSeoHtml } from './html.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve(root, 'dist/public');
-const basePath = process.env.BASE_PATH;
-if (!basePath) throw new Error('BASE_PATH is required.');
+const basePath = process.env.BASE_PATH ?? '/';
+if (!basePath.startsWith('/')) throw new Error(`Invalid BASE_PATH value: "${basePath}"`);
 const template = await readFile(resolve(output, 'index.html'), 'utf8');
 const server = await createServer({ configFile: resolve(root, 'vite.config.ts'), server: { middlewareMode: true, watch: null }, appType: 'custom', logLevel: 'error' });
 try {

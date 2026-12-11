@@ -10,6 +10,8 @@ export type NotificationKind = typeof NotificationKind[keyof typeof Notification
 
 export const NotificationKind = {
   weekly_review_published: 'weekly_review_published',
+  teacher_feedback_added: 'teacher_feedback_added',
   learner_note_added: 'learner_note_added',
   learner_recording_uploaded: 'learner_recording_uploaded',
+  review_session_proposed: 'review_session_proposed',
 } as const;
