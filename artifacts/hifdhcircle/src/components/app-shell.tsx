@@ -40,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     : NAV;
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-1">
+    <nav aria-label="Primary" className="sidebar-scroll -mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-1 pb-2">
       {navItems.map(({ href, label, icon: Icon }) => {
         const active = location === href || location.startsWith(href + '/');
         return (
@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={() => setOpen(false)}
             data-testid={`link-nav-${label.toLowerCase()}`}
             className={cn(
-              'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors',
+              'group relative flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-medium transition-colors',
               active ? 'bg-sidebar-primary text-sidebar-primary-foreground font-semibold' : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground',
             )}
           >
@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   const footer = (
-    <div className="mt-6 border-t border-sidebar-border pt-4">
+    <div className="mt-4 shrink-0 border-t border-sidebar-border pt-4">
       <div className="mb-3 flex items-center gap-3 px-1">
         <div className="grid h-9 w-9 place-items-center rounded-full bg-sidebar-primary font-display text-sm font-semibold text-sidebar-primary-foreground">
           {name.slice(0, 1).toUpperCase()}
@@ -95,8 +95,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="grain min-h-[100dvh] bg-background">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-[hsl(var(--lime))] focus:px-4 focus:py-2 focus:font-semibold focus:text-[hsl(var(--forest))]">Skip to content</a>
       <aside className="fixed inset-y-3 left-3 z-30 hidden w-60 flex-col overflow-hidden rounded-[1.75rem] bg-sidebar p-5 md:flex">
-        <div className="relative mb-8 px-1"><Link href="/dashboard" aria-label="HifdhCircle home"><Wordmark light iconOnly /></Link></div>
-        <div className="relative flex flex-1 flex-col">{nav}{footer}</div>
+        <div className="relative mb-5 shrink-0 px-1"><Link href="/dashboard" aria-label="HifdhCircle home"><Wordmark light iconOnly /></Link></div>
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">{nav}{footer}</div>
       </aside>
 
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/85 px-4 py-3 backdrop-blur md:hidden">
@@ -106,13 +106,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       {open && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="absolute inset-0 bg-[hsl(var(--ink)/0.5)] animate-in fade-in" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar p-5 animate-in slide-in-from-left duration-300">
-            <div className="mb-8 flex items-center justify-between">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col overflow-hidden bg-sidebar p-5 animate-in slide-in-from-left duration-300">
+            <div className="mb-5 flex shrink-0 items-center justify-between">
               <Wordmark light iconOnly />
               <button onClick={() => setOpen(false)} className="rounded-full p-2 text-sidebar-foreground hover:bg-sidebar-accent" aria-label="Close menu" data-testid="button-close-menu"><X className="h-5 w-5" /></button>
             </div>
-            {nav}
-            {footer}
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{nav}{footer}</div>
           </aside>
         </div>
       )}

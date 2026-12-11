@@ -66,7 +66,7 @@ export default function WeeklyReviews() {
     query: { queryKey: getGetFeedbackSharesQueryKey() },
   });
   const { data: reviews, isLoading, isError, refetch } = useGetWeeklyReviews({
-    query: { queryKey: getGetWeeklyReviewsQueryKey() },
+    query: { queryKey: getGetWeeklyReviewsQueryKey(), refetchInterval: 30_000, refetchOnWindowFocus: true, staleTime: 0 },
   });
   const detail = useGetWeeklyReview(reviewId, {
     query: { enabled: !!reviewId, queryKey: getGetWeeklyReviewQueryKey(reviewId) },
@@ -142,6 +142,7 @@ export default function WeeklyReviews() {
         onSuccess: async () => {
           await queryClient.invalidateQueries({ queryKey: getGetWeeklyReviewsQueryKey() });
           await queryClient.invalidateQueries({ queryKey: getGetWeeklyReviewQueryKey(selectedReview.id) });
+          setCreating(false);
           setSuccessMessage('Draft saved. It is still private until you publish it.');
           toast({ title: 'Draft saved', description: 'Your review remains private.' });
         },

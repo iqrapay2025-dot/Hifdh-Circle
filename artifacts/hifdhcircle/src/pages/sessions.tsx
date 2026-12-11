@@ -5,6 +5,7 @@ import { CalendarClock, Check, Clock3, Users, X, BookOpen, Plus, ShieldCheck } f
 import {
   getGetFeedbackSharesQueryKey,
   getGetLearningQueryKey,
+  getGetNotificationsQueryKey,
   getGetReviewSessionsQueryKey,
   useCancelReviewSession,
   useCreateReviewSession,
@@ -116,6 +117,7 @@ export default function Sessions() {
   const afterMutation = () => {
     void queryClient.invalidateQueries({ queryKey: getGetReviewSessionsQueryKey() });
     void queryClient.invalidateQueries({ queryKey: getGetLearningQueryKey() });
+    void queryClient.invalidateQueries({ queryKey: getGetNotificationsQueryKey() });
   };
   const submit = () => {
     setFormError('');

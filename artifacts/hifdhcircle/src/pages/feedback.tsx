@@ -432,7 +432,7 @@ function ShareDetail({ share, tz, onRevoked }: { share: FeedbackShare; tz: strin
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] text-muted-foreground">{comment.trim().length}/2000</span>
             <Button className="press rounded-full" disabled={!valid || add.isPending} onClick={() => add.mutate({ id: share.id, data: { comment: comment.trim() } }, {
-              onSuccess: () => { invalidate(); setComment(''); toast({ title: 'Feedback sent' }); },
+              onSuccess: () => { invalidate(); void qc.invalidateQueries({ queryKey: getGetNotificationsQueryKey() }); setComment(''); toast({ title: 'Feedback sent' }); },
               onError: (e) => { invalidate(); toast({ title: 'Feedback not sent', description: errorMessage(e), variant: 'destructive' }); },
             })} data-testid="button-add-comment">{add.isPending ? 'Sending...' : 'Send feedback'}</Button>
           </div>
@@ -484,8 +484,8 @@ export default function Feedback() {
     const st = shareStatus(s);
     return (
       <li>
-          <button type="button" onClick={() => { setSelectedId(s.id); if (requestedShare) setLocation('/feedback'); }} aria-current={selectedId === s.id}
-          className={cn('flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-colors', selectedId === s.id ? 'bg-[hsl(var(--forest))] text-[hsl(var(--cream))]' : 'hover:bg-muted')}
+          <button type="button" onClick={() => { setSelectedId(s.id); if (requestedShare) setLocation('/feedback'); }} aria-current={selected?.id === s.id}
+          className={cn('flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-colors', selected?.id === s.id ? 'bg-[hsl(var(--forest))] text-[hsl(var(--cream))]' : 'hover:bg-muted')}
           data-testid={`button-share-${s.id}`}>
           <span className="min-w-0">
             <span className="block truncate font-semibold">{surahLabel(chapters, s.surah)} <span className="font-normal opacity-70">{s.startAyah}&ndash;{s.endAyah}</span></span>

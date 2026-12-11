@@ -1287,8 +1287,8 @@ export const getNotificationsResponseUnreadCountMin = 0;
 export const GetNotificationsResponse = zod.object({
   "items": zod.array(zod.object({
   "id": zod.string(),
-  "kind": zod.enum(['weekly_review_published', 'learner_note_added', 'learner_recording_uploaded']),
-  "targetType": zod.enum(['weekly_review', 'feedback_share']),
+  "kind": zod.enum(['weekly_review_published', 'teacher_feedback_added', 'learner_note_added', 'learner_recording_uploaded', 'review_session_proposed']),
+  "targetType": zod.enum(['weekly_review', 'feedback_share', 'review_session']),
   "targetId": zod.string(),
   "actorName": zod.string(),
   "createdAt": zod.coerce.date(),
@@ -1307,8 +1307,8 @@ export const MarkNotificationReadParams = zod.object({
 
 export const MarkNotificationReadResponse = zod.object({
   "id": zod.string(),
-  "kind": zod.enum(['weekly_review_published', 'learner_note_added', 'learner_recording_uploaded']),
-  "targetType": zod.enum(['weekly_review', 'feedback_share']),
+  "kind": zod.enum(['weekly_review_published', 'teacher_feedback_added', 'learner_note_added', 'learner_recording_uploaded', 'review_session_proposed']),
+  "targetType": zod.enum(['weekly_review', 'feedback_share', 'review_session']),
   "targetId": zod.string(),
   "actorName": zod.string(),
   "createdAt": zod.coerce.date(),

@@ -11,4 +11,5 @@ export type NotificationTargetType = typeof NotificationTargetType[keyof typeof 
 export const NotificationTargetType = {
   weekly_review: 'weekly_review',
   feedback_share: 'feedback_share',
+  review_session: 'review_session',
 } as const;

@@ -7,8 +7,13 @@ type NotificationClient = {
 type NotificationInput = {
   recipientId: string;
   actorId: string;
-  kind: "weekly_review_published" | "learner_note_added" | "learner_recording_uploaded";
-  targetType: "weekly_review" | "feedback_share";
+  kind:
+    | "weekly_review_published"
+    | "teacher_feedback_added"
+    | "learner_note_added"
+    | "learner_recording_uploaded"
+    | "review_session_proposed";
+  targetType: "weekly_review" | "feedback_share" | "review_session";
   targetId: string;
   eventKey: string;
 };

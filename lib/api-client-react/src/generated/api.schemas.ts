@@ -306,8 +306,10 @@ export type NotificationKind = typeof NotificationKind[keyof typeof Notification
 
 export const NotificationKind = {
   weekly_review_published: 'weekly_review_published',
+  teacher_feedback_added: 'teacher_feedback_added',
   learner_note_added: 'learner_note_added',
   learner_recording_uploaded: 'learner_recording_uploaded',
+  review_session_proposed: 'review_session_proposed',
 } as const;
 
 export type NotificationTargetType = typeof NotificationTargetType[keyof typeof NotificationTargetType];
@@ -316,6 +318,7 @@ export type NotificationTargetType = typeof NotificationTargetType[keyof typeof 
 export const NotificationTargetType = {
   weekly_review: 'weekly_review',
   feedback_share: 'feedback_share',
+  review_session: 'review_session',
 } as const;
 
 export interface Notification {

@@ -15,8 +15,8 @@ export const userNotificationsTable = pgTable("hc_notifications", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   readAt: timestamp("read_at", { withTimezone: true }),
 }, table => [
-  check("notification_kind", sql`${table.kind} IN ('weekly_review_published', 'learner_note_added', 'learner_recording_uploaded')`),
-  check("notification_target_type", sql`${table.targetType} IN ('weekly_review', 'feedback_share')`),
+  check("notification_kind", sql`${table.kind} IN ('weekly_review_published', 'teacher_feedback_added', 'learner_note_added', 'learner_recording_uploaded', 'review_session_proposed')`),
+  check("notification_target_type", sql`${table.targetType} IN ('weekly_review', 'feedback_share', 'review_session')`),
   index("notifications_recipient_created_idx").on(table.recipientId, table.createdAt),
   index("notifications_recipient_unread_idx").on(table.recipientId, table.readAt),
   pgPolicy("notification_recipient_access", {
@@ -32,12 +32,28 @@ export const userNotificationsTable = pgTable("hc_notifications", {
           AND r.status = 'published'
       ))
       OR
+      (${table.kind} = 'teacher_feedback_added' AND ${table.targetType} = 'feedback_share' AND EXISTS (
+        SELECT 1 FROM hc_feedback_shares s
+        WHERE s.id = ${table.targetId}
+          AND s.owner_id = ${table.recipientId}
+          AND s.reviewer_id = ${table.actorId}
+          AND NOT s.revoked
+      ))
+      OR
       (${table.kind} IN ('learner_note_added', 'learner_recording_uploaded') AND ${table.targetType} = 'feedback_share' AND EXISTS (
         SELECT 1 FROM hc_feedback_shares s
         WHERE s.id = ${table.targetId}
           AND s.owner_id = ${table.actorId}
           AND s.reviewer_id = ${table.recipientId}
           AND NOT s.revoked
+      ))
+      OR
+      (${table.kind} = 'review_session_proposed' AND ${table.targetType} = 'review_session' AND EXISTS (
+        SELECT 1 FROM hc_review_sessions rs
+        JOIN hc_review_session_participants rsp ON rsp.session_id = rs.id
+        WHERE rs.id = ${table.targetId}
+          AND rs.creator_id = ${table.actorId}
+          AND rsp.user_id = ${table.recipientId}
       ))
       )
     )`,

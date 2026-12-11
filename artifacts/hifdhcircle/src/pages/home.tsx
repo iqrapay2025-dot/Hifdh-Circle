@@ -41,7 +41,7 @@ const REVIEW_FEATURES = [
   { icon: MessageSquareText, title: 'Notes for this passage', body: 'Notes on the shared passage are visible to you and its accepted assessor.' },
   { icon: Mic, title: 'Optional audio or a session', body: 'Attach a recording to the passage or arrange a review session for later.' },
   { icon: FileText, title: 'A weekly review you can keep', body: 'Assessors use only active shared passages. Drafts stay private until published; then you can print or save a PDF.' },
-  { icon: Bell, title: 'In-app notices', body: 'Assessors are notified when notes or audio arrive; learners when a review is published.' },
+  { icon: Bell, title: 'In-app notices', body: 'Assessors are notified when notes or audio arrive; learners when feedback, weekly reviews, or review sessions arrive.' },
   { icon: Lock, title: 'Your private history stays yours', body: 'Personal revision notes and full history stay private. Revoke assessor access at any time.' },
 ];
 
