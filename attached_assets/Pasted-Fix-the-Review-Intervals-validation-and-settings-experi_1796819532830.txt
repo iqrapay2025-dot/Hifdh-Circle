@@ -1,0 +1,67 @@
+Fix the Review Intervals validation and settings experience in Hifdh Circle.
+
+Problem:
+When a user tries to save their study preferences with review intervals such as "14, 30", the application displays:
+
+"Review intervals must begin at 0 and increase, for example 0, 1, 3, 7, 14, 30."
+
+The current validation requires the sequence to begin at "0", but the UI allows users to enter intervals without automatically including it.
+
+Required fixes:
+
+1. Fix the input handling
+   
+   - Review intervals must always begin at "0".
+   - When a user enters intervals such as "14, 30", automatically prepend "0" before saving.
+   - Do not create duplicate zero values if the user already entered "0".
+
+2. Validate the intervals
+   
+   - Accept comma-separated positive integers, including zero.
+   - Reject negative numbers, decimals, empty entries and non-numeric values.
+   - Ensure values are strictly increasing with no duplicates.
+   - Ensure the first value is "0".
+
+3. Improve the user experience
+   
+   - Display a helpful example below the input: "0, 1, 3, 7, 14, 30".
+   - Explain that these values represent review intervals in days.
+   - If the input is invalid, show a clear inline error explaining exactly what needs to change.
+   - Do not rely solely on a temporary red toast notification.
+
+4. Preserve existing settings
+   
+   - Do not overwrite a user's existing valid review schedule unnecessarily.
+   - Keep the Reset to default action working.
+   - Ensure the +14d and +30d shortcuts continue to work and produce valid sequences.
+
+5. Fix the underlying save logic
+   
+   - Check both frontend validation and backend/API validation.
+   - Ensure the same interval rules are applied consistently everywhere.
+   - Save the normalized interval array rather than an unvalidated raw string.
+   - Ensure the settings persist correctly after refreshing or logging back in.
+
+Testing requirements:
+
+Test these cases:
+
+- "14, 30" → automatically normalize to "0, 14, 30".
+- "0, 14, 30" → accept.
+- "0, 1, 3, 7, 14, 30" → accept.
+- "0, 7, 3, 14" → reject because the order is incorrect.
+- "0, 7, 7, 14" → reject duplicate intervals.
+- "-1, 7, 14" → reject negative values.
+- "0, 1.5, 7" → reject decimals.
+- "abc, 7, 14" → reject non-numeric values.
+
+Important instructions:
+
+- First inspect the existing codebase and identify the settings component, validation schema, save handler and backend logic.
+- Follow the existing project architecture and design system.
+- Do not redesign unrelated parts of Hifdh Circle.
+- Do not introduce unnecessary dependencies.
+- Do not merely hide or bypass the validation error.
+- Implement the actual fix, run the relevant tests and report the files changed and test results.
+
+The goal is to make review interval settings intuitive, reliable and consistent across the entire application.
