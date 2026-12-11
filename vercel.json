@@ -1,0 +1,9 @@
+{
+  "buildCommand": "pnpm --filter @workspace/hifdhcircle run build",
+  "outputDirectory": "artifacts/hifdhcircle/dist/public",
+  "rewrites": [
+    { "source": "/privacy", "destination": "/privacy/index.html" },
+    { "source": "/terms", "destination": "/terms/index.html" },
+    { "source": "/(.*)", "destination": "/app.html" }
+  ]
+}
