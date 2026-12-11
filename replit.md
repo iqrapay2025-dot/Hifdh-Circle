@@ -31,7 +31,7 @@ _Populate as you build — non-obvious choices a reader couldn't infer from the 
 
 ## Product
 
-The public homepage leads into managed Clerk sign-in and onboarding. Learners create Ayah- or Madani Mushaf-page-based plans within a selected Surah, mark explicit tasks as memorised, revise with Strong / Needs practice / Weak outcomes, and join private circles with individually opted-in progress summaries.
+The public homepage leads into managed Clerk sign-in and onboarding. Learners create Ayah- or Madani Mushaf-page-based plans within a selected Surah, read source verses by Ayah or grouped Madani Mushaf page, mark explicit tasks as memorised, revise with Strong / Needs practice / Weak outcomes, and join private circles with individually opted-in progress summaries.
 
 - Web app: `artifacts/hifdhcircle`, root preview.
 - Contract: `lib/api-spec/openapi.yaml`; regenerate with the command above after changes.

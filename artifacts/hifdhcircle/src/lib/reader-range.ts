@@ -1,5 +1,33 @@
 export const READER_PAGE_SIZE = 50;
 
+export type ReaderPageBoundary = { page: number; startAyah: number; endAyah: number };
+
+export function resolveReaderPageRange(pages: ReaderPageBoundary[], startPage: number, endPage: number) {
+  const selected = pages.filter((page) => page.page >= startPage && page.page <= endPage);
+  if (
+    !Number.isInteger(startPage) ||
+    !Number.isInteger(endPage) ||
+    startPage < 1 ||
+    endPage < startPage ||
+    selected.length !== endPage - startPage + 1 ||
+    selected[0]?.page !== startPage ||
+    selected.at(-1)?.page !== endPage
+  ) return null;
+  return {
+    startPage,
+    endPage,
+    startAyah: selected[0].startAyah,
+    endAyah: selected.at(-1)!.endAyah,
+  };
+}
+
+export function readerPagesForAyahRange(pages: ReaderPageBoundary[], startAyah: number, endAyah: number) {
+  if (!Number.isInteger(startAyah) || !Number.isInteger(endAyah) || startAyah < 1 || endAyah < startAyah) return null;
+  const selected = pages.filter((page) => page.endAyah >= startAyah && page.startAyah <= endAyah);
+  if (!selected.length) return null;
+  return resolveReaderPageRange(pages, selected[0].page, selected.at(-1)!.page);
+}
+
 export function readerPage(from: number, to: number, requestedPage = 1) {
   const pages = Math.max(1, Math.ceil((to - from + 1) / READER_PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, Math.trunc(requestedPage) || 1));
