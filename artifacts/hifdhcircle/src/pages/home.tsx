@@ -48,7 +48,7 @@ const REVIEW_FEATURES = [
 
 export default function Home() {
   return (
-    <main className="grain min-h-[100dvh] bg-background text-foreground">
+    <main className="grain min-h-[100dvh] overflow-x-clip bg-background text-foreground">
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-[hsl(var(--lime))] focus:px-4 focus:py-2 focus:font-semibold focus:text-[hsl(var(--forest))]">Skip to content</a>
 
       {/* HERO: rounded image stage like an editorial cover */}
