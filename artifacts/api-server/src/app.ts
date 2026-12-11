@@ -33,10 +33,11 @@ app.use(cors({ credentials: true, origin: false }));
 app.use(express.json({ limit: "32kb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(clerkMiddleware((req) => ({
-  publishableKey: publishableKeyFromHost(
+  publishableKey: process.env.MY_CLERK_PUBLISHABLE_KEY || publishableKeyFromHost(
     getClerkProxyHost(req) ?? "",
     process.env.CLERK_PUBLISHABLE_KEY,
   ),
+  secretKey: process.env.MY_CLERK_SECRET_KEY || process.env.CLERK_SECRET_KEY,
 })));
 
 app.use("/api", router);
