@@ -201,12 +201,54 @@ content_type = "image/png"
 id = "FJqCZBl77hfZfK6axXla1"
 uri = "file://attached_assets/generated_images/hifdhcircle-day3-review-loop-no-eyes.png"
 type = "image"
-title = "Revised Day 3 review-flow image"
-description = "The learner and assessor illustrations now have no visible eyes; the passage, audio, assessor review, and return-flow graphics remain intact."
+title = "HifdhCircle: Learner and assessor flow"
+description = "Eye-free illustration of a learner recording a passage and an assessor returning feedback."
 logical_id = "d93dabc9-7630-4119-accf-c332bd61ebb7"
 content_hash = "sha256:683edd7491a2309062d77d2ae07877a29305bdc567045808db448a6e759b2f4c"
 size = 953404
 mtime_ms = 1796910195117
-storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/d93dabc9-7630-4119-accf-c332bd61ebb7/2ede4645-ca28-4277-b4db-37da0a5acffe"
-storage_version_token = "1796910205249787"
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/d93dabc9-7630-4119-accf-c332bd61ebb7/dc5f4d6b-0e42-44bf-86bd-cfd9bb8a885b"
+storage_version_token = "1796989860999590"
+content_type = "image/png"
+
+[[outputs]]
+id = "3Qo7mIE3I3iTBiPGxeJLJ"
+uri = "file://attached_assets/generated_images/hifdhcircle-plan-review-cycle.png"
+type = "image"
+title = "HifdhCircle: Plan and review cycle"
+description = "Illustration of the learner’s planning, practice, and review loop."
+logical_id = "4e0d18de-031a-4390-98d7-fe038bf18786"
+content_hash = "sha256:eea4973822d2b2871506f5010edca1f089572d29d6dc2e8ca5eb18d7fa3f5e60"
+size = 896532
+mtime_ms = 1796989826103
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/4e0d18de-031a-4390-98d7-fe038bf18786/bd42a3d5-2a38-46de-ae3e-59469d46fd59"
+storage_version_token = "1796989859333874"
+content_type = "image/png"
+
+[[outputs]]
+id = "U1qIloWbh5TYh_H-NqcX4"
+uri = "file://attached_assets/generated_images/hifdhcircle-reader-controls.png"
+type = "image"
+title = "HifdhCircle: Focused Quran reader"
+description = "Illustration of passage selection, recitation playback, and Ayah repeat controls."
+logical_id = "9efd946a-8308-4ad3-a203-49aafec5bcc4"
+content_hash = "sha256:f7f3fd6e6db7ee50d6634dcc11bf66dd2a5fd6959fb3b74324b479629c41fcd9"
+size = 933200
+mtime_ms = 1796989829819
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/9efd946a-8308-4ad3-a203-49aafec5bcc4/f9392950-e2bc-45e3-b11f-8f64b876e090"
+storage_version_token = "1796989859891987"
+content_type = "image/png"
+
+[[outputs]]
+id = "BWmvJYoCAY3GH0vRvIh5Y"
+uri = "file://attached_assets/generated_images/hifdhcircle-private-weekly-review.png"
+type = "image"
+title = "HifdhCircle: Private weekly review"
+description = "Illustration of selected-passage audio, assessor feedback, privacy, and downloadable review."
+logical_id = "2aefd9cc-5fbf-4872-92fd-fea942323f5b"
+content_hash = "sha256:36cce4a9547d6e10b7ea7301c48a985edadb941831a5ba3dfb597b92dfd6c6c3"
+size = 905300
+mtime_ms = 1796989827143
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/2aefd9cc-5fbf-4872-92fd-fea942323f5b/deabbca6-2886-46e7-b304-0aff503777b5"
+storage_version_token = "1796989860459183"
 content_type = "image/png"
