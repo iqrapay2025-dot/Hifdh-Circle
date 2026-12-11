@@ -252,3 +252,73 @@ mtime_ms = 1796989827143
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/2aefd9cc-5fbf-4872-92fd-fea942323f5b/deabbca6-2886-46e7-b304-0aff503777b5"
 storage_version_token = "1796989860459183"
 content_type = "image/png"
+
+[[outputs]]
+id = "lqCxlDJfxRfZ0Y5jRuX3U"
+uri = "file://attached_assets/generated_images/hifdhcircle-share-01-home.jpg"
+type = "image"
+title = "HifdhCircle screenshot: HifdhCircle homepage"
+description = "Real homepage screenshot: the product purpose, private-by-default promise, and daily learning view."
+logical_id = "818891e1-7314-4857-8bc8-1034932cc08b"
+content_hash = "sha256:dfc2cc4c29faf0a967762c59e1937f66f57faa41c70d6f3a0d7de75a75a8cfa8"
+size = 133700
+mtime_ms = 1796990226215
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/818891e1-7314-4857-8bc8-1034932cc08b/f542eb2a-d2e8-4ca9-b54b-d277a0ff4408"
+storage_version_token = "1796990245814697"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "kPLU8cp9PQ8CRNc6gnFrH"
+uri = "file://attached_assets/generated_images/hifdhcircle-share-02-learning-loop.jpg"
+type = "image"
+title = "HifdhCircle screenshot: Plan, read, memorise, review"
+description = "Real website section explaining the learner flow in four plain-language steps."
+logical_id = "51988f90-dcd0-471c-8c02-207d74eb7af9"
+content_hash = "sha256:ae967384834859a1d22687c996044164943ebb20192e94f4298e54cca87c2c24"
+size = 118825
+mtime_ms = 1796990196719
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/51988f90-dcd0-471c-8c02-207d74eb7af9/12e7bf1e-c196-46bb-a26e-0484992be7d3"
+storage_version_token = "1796990246355771"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "-E2cJpagsVoZkBwnfnE28"
+uri = "file://attached_assets/generated_images/hifdhcircle-share-03-review-schedule.jpg"
+type = "image"
+title = "HifdhCircle screenshot: Review schedule and outcomes"
+description = "Real website section explaining adjustable intervals and how Strong, Needs practice, and Weak affect the next review."
+logical_id = "0355dfa2-36cb-46af-9423-6306de953df6"
+content_hash = "sha256:0fdafbbe23ab5ca308c80f4f7b035d35eb4c18bd8e77c9c49dfd144128108e7a"
+size = 69089
+mtime_ms = 1796990196939
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/0355dfa2-36cb-46af-9423-6306de953df6/ec3c18da-3ad0-48df-80d2-e72e4d7a5d7f"
+storage_version_token = "1796990246908393"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "819OVzRFVkHg9bq1pBlif"
+uri = "file://attached_assets/generated_images/hifdhcircle-share-04-private-circles.jpg"
+type = "image"
+title = "HifdhCircle screenshot: Private circles"
+description = "Real website section explaining invite-only circles, opt-in progress sharing, and shared weekly goals."
+logical_id = "8bfcfa8b-2579-4e87-ac3b-97b1f2904906"
+content_hash = "sha256:2788dc8d0a4c9d758eedc891d369616165dcab5f7ff0c06085971a7830a633be"
+size = 149978
+mtime_ms = 1796990197183
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/8bfcfa8b-2579-4e87-ac3b-97b1f2904906/08ec1c10-2888-4205-922e-40d0ba279d04"
+storage_version_token = "1796990247426497"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "eFL6ZHNPmkzBbu0-blzXY"
+uri = "file://attached_assets/generated_images/hifdhcircle-share-05-teacher-feedback.jpg"
+type = "image"
+title = "HifdhCircle screenshot: Trusted assessor feedback"
+description = "Real website section explaining selected-passage sharing, notes, optional recordings, weekly reviews, and privacy boundaries."
+logical_id = "4b77fab3-681c-4990-9b70-e82572a15ed3"
+content_hash = "sha256:96f79a0200f07cfef026bf83501215b96438e593df13ffdc7c38ed833e5b4ea2"
+size = 199539
+mtime_ms = 1796990226455
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:ab9e3ffc-fb7c-4393-bb29-e1865e2f63a0/4b77fab3-681c-4990-9b70-e82572a15ed3/7ba03726-dd4e-4bc4-9b3f-674ca6edbdcc"
+storage_version_token = "1796990247956140"
+content_type = "image/jpeg"
