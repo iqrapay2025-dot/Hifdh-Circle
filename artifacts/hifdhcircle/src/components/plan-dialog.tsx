@@ -62,7 +62,7 @@ export function PlanDialog({ trigger }: { trigger: ReactNode }) {
   const { toast } = useToast();
   const invalidate = useInvalidateLearning();
   const { data: chapters, isLoading: chLoading } = useGetChapters();
-  const { data: learning } = useGetLearning();
+  const { data: learning, isLoading: learningLoading, isError: learningError } = useGetLearning();
   const create = useCreatePlan();
   const reset = () => { setName(''); setSurah(1); setTargetUnit('ayah'); setStartAyah(1); setEndAyah(7); setStartPage(0); setEndPage(0); setPageRangeSurah(null); setDailyTarget(3); setStartDate(todayISO(tz)); setTargetDate(''); };
 
@@ -219,6 +219,33 @@ export function PlanDialog({ trigger }: { trigger: ReactNode }) {
             <Label>Study days</Label>
             <DayPicker value={studyDays} onChange={setStudyDays} testPrefix="plan-day" />
           </div>
+          <section className="space-y-3 rounded-2xl border border-card-border bg-secondary/40 p-4" aria-labelledby="plan-review-spacing-title" data-testid="plan-review-spacing">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 id="plan-review-spacing-title" className="font-medium">Review spacing</h3>
+                <p className="mt-1 text-xs text-muted-foreground">Your account-wide schedule after a portion is marked memorised.</p>
+              </div>
+              <a href="/settings" target="_blank" rel="noreferrer" className="text-xs font-semibold text-primary underline-offset-4 hover:underline" data-testid="link-plan-review-settings">Manage in Settings</a>
+            </div>
+            {learning?.profile.intervals?.length ? (
+              <>
+                <ol className="flex flex-wrap items-center gap-2" aria-label="Current review intervals">
+                  {learning.profile.intervals.map((day, index) => (
+                    <li key={`${day}-${index}`} className="rounded-full border border-card-border bg-card px-3 py-1.5 text-xs font-medium" data-testid={`plan-review-interval-${index}`}>
+                      {day === 0 ? 'Same day' : `${day} ${day === 1 ? 'day' : 'days'}`}
+                    </li>
+                  ))}
+                </ol>
+                <p className="text-xs text-muted-foreground">Strong advances to the next step. Needs practice and Weak return sooner. Change this schedule in Settings; it applies to all your passages.</p>
+              </>
+            ) : learningLoading ? (
+              <p className="text-sm text-muted-foreground" role="status">Loading your saved review spacing…</p>
+            ) : learningError ? (
+              <p className="text-sm text-destructive" role="alert">Your saved review spacing could not be loaded.</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">No review spacing is saved yet. Set it in Settings before marking a passage memorised.</p>
+            )}
+          </section>
           <div className="rounded-xl bg-[hsl(var(--dawn-soft)/0.5)] px-4 py-3 text-sm">
               {valid ? (
               <div data-testid="text-plan-estimate">
