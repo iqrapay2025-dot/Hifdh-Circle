@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -24,21 +24,16 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { EmptyState, ErrorState, PageHeader, PageSkeleton, Panel } from '@/components/brand';
 import { errorMessage, rangeLabel, surahLabel, useChapterMap } from '@/lib/hifdh';
+import { formatWeekEndLabel, isSevenDayInclusiveRange, localDateInputValue, weekEndDate } from '@/lib/weekly-review-dates';
 import { useToast } from '@/hooks/use-toast';
 
 type PassageDraft = { shareId: string; feedback: string };
-type ReviewFormValues = { weekStart: string; weekEnd: string; summary: string };
-const today = () => new Date().toISOString().slice(0, 10);
+type ReviewFormValues = { weekStart: string; summary: string };
 const weekAgo = () => {
   const d = new Date();
   d.setDate(d.getDate() - 6);
-  return d.toISOString().slice(0, 10);
+  return localDateInputValue(d);
 };
-
-function dateRangeIsSevenDays(start: string, end: string) {
-  if (!start || !end) return false;
-  return Math.round((new Date(`${end}T00:00:00`).getTime() - new Date(`${start}T00:00:00`).getTime()) / 86400000) === 6;
-}
 
 function PassageFeedback({ review, chapters }: { review: WeeklyReview; chapters: ReturnType<typeof useChapterMap> }) {
   return (
@@ -75,16 +70,19 @@ export default function WeeklyReviews() {
   const update = useUpdateWeeklyReview();
   const publish = usePublishWeeklyReview();
   const form = useForm<ReviewFormValues>({
-    defaultValues: { weekStart: weekAgo(), weekEnd: today(), summary: '' },
+    defaultValues: { weekStart: weekAgo(), summary: '' },
   });
 
   const [creating, setCreating] = useState(false);
   const [relationshipKey, setRelationshipKey] = useState('');
   const weekStart = form.watch('weekStart');
-  const weekEnd = form.watch('weekEnd');
+  const weekEnd = weekEndDate(weekStart);
   const summary = form.watch('summary');
   const [passages, setPassages] = useState<PassageDraft[]>([]);
   const [successMessage, setSuccessMessage] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [focusDraftAfterSave, setFocusDraftAfterSave] = useState(false);
+  const draftPanelRef = useRef<HTMLElement | null>(null);
   const selectedReview = (reviews ?? []).find((r) => r.id === reviewId) ?? detail.data;
   const editing = creating && selectedReview?.status === 'draft';
   const relationships = useMemo(() => {
@@ -100,18 +98,22 @@ export default function WeeklyReviews() {
 
   const startDraft = () => {
     setCreating(true);
+    setFocusDraftAfterSave(false);
     setLocation('/weekly-reviews');
     setRelationshipKey(relationships[0]?.[0] ?? '');
-    form.reset({ weekStart: weekAgo(), weekEnd: today(), summary: '' });
+    form.reset({ weekStart: weekAgo(), summary: '' });
     setPassages([]);
     setSuccessMessage('');
+    setSaveError('');
   };
   const openReview = (review: WeeklyReview) => {
     setCreating(false);
+    setFocusDraftAfterSave(false);
     setSuccessMessage('');
+    setSaveError('');
     setLocation(`/weekly-reviews?id=${encodeURIComponent(review.id)}`);
     if (review.status === 'draft') {
-      form.reset({ weekStart: review.weekStart, weekEnd: review.weekEnd, summary: review.summary });
+      form.reset({ weekStart: review.weekStart, summary: review.summary });
       setPassages(review.passages.map((p) => ({ shareId: p.shareId, feedback: p.feedback })));
     }
   };
@@ -122,31 +124,45 @@ export default function WeeklyReviews() {
     );
     const activeIds = new Set(match?.[1].shares.map((share) => share.id) ?? []);
     setRelationshipKey(match?.[0] ?? '');
-    form.reset({ weekStart: review.weekStart, weekEnd: review.weekEnd, summary: review.summary });
+    form.reset({ weekStart: review.weekStart, summary: review.summary });
     setPassages(review.passages.filter((passage) => activeIds.has(passage.shareId)).map((passage) => ({ shareId: passage.shareId, feedback: passage.feedback })));
+    setSaveError('');
     setCreating(true);
   };
-  const closeForm = () => { setCreating(false); setLocation('/weekly-reviews'); setSuccessMessage(''); };
+  const closeForm = () => { setCreating(false); setLocation('/weekly-reviews'); setSuccessMessage(''); setSaveError(''); setFocusDraftAfterSave(false); };
   const groupShares = relationships.find(([key]) => key === relationshipKey)?.[1].shares ?? [];
   const isLearnerFacing = selectedReview?.status === 'published';
   const isAssessorDraft = selectedReview?.status === 'draft';
   const canSave = !!relationshipKey && summary.trim().length >= 3 && passages.length > 0 &&
-    passages.every((p) => p.feedback.trim().length >= 3) && dateRangeIsSevenDays(weekStart, weekEnd);
+    passages.every((p) => p.feedback.trim().length >= 3) && isSevenDayInclusiveRange(weekStart, weekEnd);
+
+  useEffect(() => {
+    if (!focusDraftAfterSave || creating || selectedReview?.status !== 'draft') return;
+    draftPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setFocusDraftAfterSave(false);
+  }, [creating, focusDraftAfterSave, selectedReview?.id, selectedReview?.status]);
 
   const saveDraft = (values: ReviewFormValues) => {
     if (!canSave) return;
     setSuccessMessage('');
-    const payload = { weekStart: values.weekStart, weekEnd: values.weekEnd, summary: values.summary.trim(), passages: passages.map((p) => ({ shareId: p.shareId, feedback: p.feedback.trim() })) };
+    setSaveError('');
+    const payload = { weekStart: values.weekStart, weekEnd: weekEndDate(values.weekStart), summary: values.summary.trim(), passages: passages.map((p) => ({ shareId: p.shareId, feedback: p.feedback.trim() })) };
     if (editing && selectedReview) {
       update.mutate({ id: selectedReview.id, data: payload }, {
         onSuccess: async () => {
           await queryClient.invalidateQueries({ queryKey: getGetWeeklyReviewsQueryKey() });
           await queryClient.invalidateQueries({ queryKey: getGetWeeklyReviewQueryKey(selectedReview.id) });
           setCreating(false);
+          setLocation(`/weekly-reviews?id=${encodeURIComponent(selectedReview.id)}`);
+          setFocusDraftAfterSave(true);
           setSuccessMessage('Draft saved. It is still private until you publish it.');
           toast({ title: 'Draft saved', description: 'Your review remains private.' });
         },
-        onError: (e) => toast({ title: 'Could not save draft', description: errorMessage(e), variant: 'destructive' }),
+        onError: (e) => {
+          const message = errorMessage(e);
+          setSaveError(message);
+          toast({ title: 'Could not save draft', description: message, variant: 'destructive' });
+        },
       });
     } else {
       create.mutate({ data: { relationshipKey, ...payload } }, {
@@ -155,9 +171,14 @@ export default function WeeklyReviews() {
           setSuccessMessage('Draft saved. It is still private until you publish it.');
           setLocation(`/weekly-reviews?id=${encodeURIComponent(result.id)}`);
           setCreating(false);
+          setFocusDraftAfterSave(true);
           toast({ title: 'Draft saved', description: 'Your review remains private.' });
         },
-        onError: (e) => toast({ title: 'Could not save draft', description: errorMessage(e), variant: 'destructive' }),
+        onError: (e) => {
+          const message = errorMessage(e);
+          setSaveError(message);
+          toast({ title: 'Could not save draft', description: message, variant: 'destructive' });
+        },
       });
     }
   };
@@ -188,6 +209,7 @@ export default function WeeklyReviews() {
       {successMessage && <div role="status" aria-live="polite" className="rounded-2xl border border-[hsl(var(--forest)/0.18)] bg-[hsl(var(--lime)/0.16)] px-4 py-3 text-sm" data-testid="status-weekly-review-success"><Check className="mr-2 inline h-4 w-4" />{successMessage}</div>}
 
       {selectedReview && !creating ? (
+        <section ref={draftPanelRef} className="scroll-mt-6">
         <Panel className="rise print-report">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -209,6 +231,7 @@ export default function WeeklyReviews() {
           <PassageFeedback review={selectedReview} chapters={chapters} />
           <p className="mt-5 flex items-center gap-2 text-xs text-muted-foreground print:hidden"><LockKeyhole className="h-3.5 w-3.5" />Only this review and its selected passage feedback are included when printed.</p>
         </Panel>
+        </section>
       ) : (creating || editing) ? (
         <Panel className="rise">
           <div className="mb-6 flex items-start justify-between gap-4">
@@ -225,9 +248,9 @@ export default function WeeklyReviews() {
               </div>}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5"><Label htmlFor="review-week-start">Week begins</Label><Input id="review-week-start" type="date" required {...form.register('weekStart')} data-testid="input-review-week-start" /></div>
-                <div className="space-y-1.5"><Label htmlFor="review-week-end">Week ends</Label><Input id="review-week-end" type="date" required {...form.register('weekEnd')} data-testid="input-review-week-end" /></div>
+                <p className="flex min-h-11 items-center text-sm font-medium text-foreground" aria-live="polite" data-testid="text-review-week-end">{formatWeekEndLabel(weekEnd)}</p>
               </div>
-              <p className={`text-xs ${dateRangeIsSevenDays(weekStart, weekEnd) ? 'text-muted-foreground' : 'text-[hsl(var(--rose))]'}`} role="status" data-testid="text-review-date-range">{dateRangeIsSevenDays(weekStart, weekEnd) ? 'Seven days, inclusive.' : 'Choose a seven-day inclusive range.'}</p>
+              <p className={`text-xs ${isSevenDayInclusiveRange(weekStart, weekEnd) ? 'text-muted-foreground' : 'text-[hsl(var(--rose))]'}`} role="status" data-testid="text-review-date-range">{isSevenDayInclusiveRange(weekStart, weekEnd) ? 'Seven days, inclusive.' : 'Choose a seven-day inclusive range.'}</p>
               <fieldset className="space-y-3">
                 <legend className="font-display text-lg font-semibold">Passages for this review</legend>
                 {groupShares.map((share) => {
@@ -244,8 +267,10 @@ export default function WeeklyReviews() {
               </fieldset>
               <div className="space-y-1.5"><Label htmlFor="review-summary">Weekly summary</Label><Textarea id="review-summary" maxLength={4000} required {...form.register('summary')} placeholder="A considered note on this week’s work" className="min-h-32" data-testid="input-review-summary" /><p className="text-right font-mono text-[11px] text-muted-foreground">{summary.length}/4000</p></div>
               <div className="rounded-2xl border border-dashed border-[hsl(var(--forest)/0.24)] bg-[hsl(var(--lime)/0.1)] p-4 text-sm text-muted-foreground"><LockKeyhole className="mr-2 inline h-4 w-4 text-primary" />This draft is private to you until you publish it. It includes only the passages selected above.</div>
-              <div className="flex flex-wrap justify-end gap-2">
+              {saveError && <p role="alert" aria-live="assertive" className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" data-testid="text-weekly-review-save-error">{saveError}</p>}
+              <div className="flex flex-col items-end gap-2">
                 <Button type="submit" variant="outline" disabled={!canSave || create.isPending || update.isPending} data-testid="button-save-weekly-review">{create.isPending || update.isPending ? 'Saving…' : 'Save private draft'}</Button>
+                <p className="text-right text-xs text-muted-foreground">After saving, open the draft to publish it.</p>
               </div>
             </form>
             </Form>
