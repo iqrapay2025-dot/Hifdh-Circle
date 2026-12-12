@@ -13,6 +13,7 @@ export * from './circle';
 export * from './circleInput';
 export * from './circleUpdate';
 export * from './completionInput';
+export * from './errorResponse';
 export * from './feedbackInvitation';
 export * from './feedbackInviteInput';
 export * from './feedbackRecording';

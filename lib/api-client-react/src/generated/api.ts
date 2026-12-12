@@ -31,6 +31,7 @@ import type {
   CircleInput,
   CircleUpdate,
   CompletionInput,
+  ErrorResponse,
   FeedbackInvitation,
   FeedbackInviteInput,
   FeedbackRecordingCompleteInput,
@@ -1043,7 +1044,7 @@ export const getGetChaptersQueryKey = () => {
     }
 
 
-export const getGetChaptersQueryOptions = <TData = Awaited<ReturnType<typeof getChapters>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetChaptersQueryOptions = <TData = Awaited<ReturnType<typeof getChapters>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1062,10 +1063,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetChaptersQueryResult = NonNullable<Awaited<ReturnType<typeof getChapters>>>
-export type GetChaptersQueryError = ErrorType<unknown>
+export type GetChaptersQueryError = ErrorType<ErrorResponse>
 
 
-export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, TError = ErrorType<unknown>>(
+export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, TError = ErrorType<ErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapters>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getChapters>>,
@@ -1075,7 +1076,7 @@ export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, TError = ErrorType<unknown>>(
+export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, TError = ErrorType<ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapters>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getChapters>>,
@@ -1085,12 +1086,12 @@ export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, TError = ErrorType<unknown>>(
+export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, TError = ErrorType<ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, TError = ErrorType<unknown>>(
+export function useGetChapters<TData = Awaited<ReturnType<typeof getChapters>>, TError = ErrorType<ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -1145,7 +1146,7 @@ export const getGetSurahPagesQueryKey = (params?: GetSurahPagesParams,) => {
     }
 
 
-export const getGetSurahPagesQueryOptions = <TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<unknown>>(params: GetSurahPagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetSurahPagesQueryOptions = <TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<ErrorResponse>>(params: GetSurahPagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1164,10 +1165,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetSurahPagesQueryResult = NonNullable<Awaited<ReturnType<typeof getSurahPages>>>
-export type GetSurahPagesQueryError = ErrorType<unknown>
+export type GetSurahPagesQueryError = ErrorType<ErrorResponse>
 
 
-export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<unknown>>(
+export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<ErrorResponse>>(
  params: GetSurahPagesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getSurahPages>>,
@@ -1177,7 +1178,7 @@ export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<unknown>>(
+export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<ErrorResponse>>(
  params: GetSurahPagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getSurahPages>>,
@@ -1187,12 +1188,12 @@ export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<unknown>>(
+export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<ErrorResponse>>(
  params: GetSurahPagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<unknown>>(
+export function useGetSurahPages<TData = Awaited<ReturnType<typeof getSurahPages>>, TError = ErrorType<ErrorResponse>>(
  params: GetSurahPagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSurahPages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -1240,7 +1241,7 @@ export const getGetRecitersQueryKey = () => {
     }
 
 
-export const getGetRecitersQueryOptions = <TData = Awaited<ReturnType<typeof getReciters>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReciters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetRecitersQueryOptions = <TData = Awaited<ReturnType<typeof getReciters>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReciters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1259,10 +1260,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetRecitersQueryResult = NonNullable<Awaited<ReturnType<typeof getReciters>>>
-export type GetRecitersQueryError = ErrorType<unknown>
+export type GetRecitersQueryError = ErrorType<ErrorResponse>
 
 
-export function useGetReciters<TData = Awaited<ReturnType<typeof getReciters>>, TError = ErrorType<unknown>>(
+export function useGetReciters<TData = Awaited<ReturnType<typeof getReciters>>, TError = ErrorType<ErrorResponse>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReciters>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getReciters>>,
@@ -1272,7 +1273,7 @@ export function useGetReciters<TData = Awaited<ReturnType<typeof getReciters>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetReciters<TData = Awaited<ReturnType<typeof getReciters>>, TError = ErrorType<unknown>>(
+export function useGetReciters<TData = Awaited<ReturnType<typeof getReciters>>, TError = ErrorType<ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReciters>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getReciters>>,
@@ -1282,12 +1283,12 @@ export function useGetReciters<TData = Awaited<ReturnType<typeof getReciters>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetReciters<TData = Awaited<ReturnType<typeof getReciters>>, TError = ErrorType<unknown>>(
+export function useGetReciters<TData = Awaited<ReturnType<typeof getReciters>>, TError = ErrorType<ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReciters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetReciters<TData = Awaited<ReturnType<typeof getReciters>>, TError = ErrorType<unknown>>(
+export function useGetReciters<TData = Awaited<ReturnType<typeof getReciters>>, TError = ErrorType<ErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReciters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -1342,7 +1343,7 @@ export const getGetPassageQueryKey = (params?: GetPassageParams,) => {
     }
 
 
-export const getGetPassageQueryOptions = <TData = Awaited<ReturnType<typeof getPassage>>, TError = ErrorType<unknown>>(params: GetPassageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetPassageQueryOptions = <TData = Awaited<ReturnType<typeof getPassage>>, TError = ErrorType<ErrorResponse>>(params: GetPassageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1361,10 +1362,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetPassageQueryResult = NonNullable<Awaited<ReturnType<typeof getPassage>>>
-export type GetPassageQueryError = ErrorType<unknown>
+export type GetPassageQueryError = ErrorType<ErrorResponse>
 
 
-export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TError = ErrorType<unknown>>(
+export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TError = ErrorType<ErrorResponse>>(
  params: GetPassageParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassage>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPassage>>,
@@ -1374,7 +1375,7 @@ export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TE
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TError = ErrorType<unknown>>(
+export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TError = ErrorType<ErrorResponse>>(
  params: GetPassageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassage>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPassage>>,
@@ -1384,12 +1385,12 @@ export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TE
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TError = ErrorType<unknown>>(
+export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TError = ErrorType<ErrorResponse>>(
  params: GetPassageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TError = ErrorType<unknown>>(
+export function useGetPassage<TData = Awaited<ReturnType<typeof getPassage>>, TError = ErrorType<ErrorResponse>>(
  params: GetPassageParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPassage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -3182,7 +3183,7 @@ return customFetch<HealthStatus>(getCreateReportUrl(),
 
 export const getCreateReportMutationKey = () => ['createReport'] as const;
 
-export const getCreateReportMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateReportMutationOptions = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReport>>, TError,CreateReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createReport>>, TError,CreateReportMutationVariables, TContext> => {
 
@@ -3211,10 +3212,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateReportMutationResult = NonNullable<Awaited<ReturnType<typeof createReport>>>
     export type CreateReportMutationBody = BodyType<ReportInput>
-    export type CreateReportMutationError = ErrorType<unknown>
+    export type CreateReportMutationError = ErrorType<ErrorResponse>
     export type CreateReportMutationVariables = {data: BodyType<ReportInput>}
 
-    export const useCreateReport = <TError = ErrorType<unknown>,
+    export const useCreateReport = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReport>>, TError,CreateReportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createReport>>,

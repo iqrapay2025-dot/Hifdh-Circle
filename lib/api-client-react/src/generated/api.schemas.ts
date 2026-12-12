@@ -4,6 +4,10 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+export interface ErrorResponse {
+  error: string;
+}
+
 export interface FeedbackShareInput {
   /** @minLength 1 */
   revisionId: string;

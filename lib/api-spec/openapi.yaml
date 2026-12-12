@@ -161,6 +161,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Chapter" }
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /quran/pages:
     get:
       operationId: getSurahPages
@@ -172,6 +177,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SurahPages" }
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /quran/reciters:
     get:
       operationId: getReciters
@@ -183,6 +193,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Reciter" }
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /quran/passage:
     get:
       operationId: getPassage
@@ -197,6 +212,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Passage" }
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /feedback:
     get:
       operationId: getFeedbackShares
@@ -484,6 +504,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/HealthStatus" }
+        "429":
+          description: Report submission limit exceeded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /admin/access:
     get:
       operationId: getAdminAccess
@@ -536,6 +561,11 @@ paths:
           description: Report not found
 components:
   schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
     FeedbackShareInput:
       type: object
       required: [revisionId]

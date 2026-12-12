@@ -23,15 +23,23 @@ A responsive Qur’an memorisation companion focused on personal Hifdh, transpar
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Web routes, pages and shared UI: `artifacts/hifdhcircle/src`; global theme and styles: `artifacts/hifdhcircle/src/index.css`.
+- API route handlers and request middleware: `artifacts/api-server/src/routes` and `artifacts/api-server/src/lib`.
+- Database schema and connection: `lib/db/src`; database changes are not needed for the in-memory rate limits.
+- API source of truth: `lib/api-spec/openapi.yaml`; generated Zod schemas and client hooks live in `lib/api-zod` and `lib/api-client-react`.
+- Product requirements and release evidence: `docs/prd-audit.md`; demo and submission guidance: `docs/demo-rehearsal.md` and `docs/submission-notes.md`.
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Qur’anic Arabic and translations come from the configured source providers; the app does not generate or persist Qur’anic text.
+- Private learner history, notes and recordings stay separate from explicitly shared passage feedback; sharing is narrow and revocable.
+- Review outcomes are learner self-assessments. Review intervals are adjustable aids, not objective memory scores or religious rulings.
+- Browser API requests use Clerk’s session cookies; do not add bearer-token handling to this web client.
+- The current Quran/report rate limits are process-local best-effort controls, not shared quotas across serverless instances.
 
 ## Product
 
-The public homepage leads into managed Clerk sign-in and onboarding. Learners create Ayah- or Madani Mushaf-page-based plans within a selected Surah, read source verses by Ayah or grouped Madani Mushaf page, mark explicit tasks as memorised, revise with Strong / Needs practice / Weak outcomes, and join private circles with individually opted-in progress summaries.
+The public homepage leads into Clerk sign-in and onboarding. Learners create Ayah- or Madani Mushaf-page-based plans within a selected Surah, read source verses by Ayah or grouped Madani Mushaf page, mark explicit tasks as memorised, revise with Strong / Needs practice / Weak outcomes, and join private circles with individually opted-in progress summaries.
 
 - Web app: `artifacts/hifdhcircle`, root preview.
 - Contract: `lib/api-spec/openapi.yaml`; regenerate with the command above after changes.
@@ -48,6 +56,7 @@ The public homepage leads into managed Clerk sign-in and onboarding. Learners cr
 - Keep the existing React/Vite, Express, Clerk and PostgreSQL stack: the PRD's alternative stack is a recommendation, not an instruction to replace this project's database.
 - PRD audit and verification evidence: `docs/prd-audit.md`. The under-four-minute demo and submission notes are in `docs/demo-rehearsal.md` and `docs/submission-notes.md`.
 - SEO launch policy: keep previews and unconfigured builds noindex. Activate public indexing only after obtaining the verified production origin; never substitute a development domain. See `docs/seo.md`.
+- Public Quran endpoints are limited to 1,200 requests per client IP per 15 minutes; authenticated report submissions are limited to 20 per user per hour. These in-memory controls reset on process restart and are not a substitute for a shared production rate-limit store.
 
 ## Buildathon submission constraints
 

@@ -13,20 +13,29 @@ import { aggregate, circleView, event, findPlan, getLearning, hashInvite, invite
 import { generatePageTasks, generateTasks, nextReview } from "../lib/scheduler";
 import { assertPlanPassageEditable, removePlanPreservingHistory } from "../lib/plan-policy";
 import { handle, limitInviteAttempts, pid, protect, uid } from "../lib/http";
+import { createRateLimitMiddleware, InMemoryWindowRateLimiter } from "../lib/rate-limit";
 
 const router: IRouter = Router();
+const quranRateLimit = createRateLimitMiddleware(
+  new InMemoryWindowRateLimiter(1200, 15 * 60 * 1000),
+  (req) => req.ip || "unknown",
+);
+const reportRateLimit = createRateLimitMiddleware(
+  new InMemoryWindowRateLimiter(20, 60 * 60 * 1000),
+  (req) => uid(req),
+);
 
-router.get("/quran/chapters", handle(async (_req, res) => { res.json(GetChaptersResponse.parse(await getChapters())); }));
-router.get("/quran/pages", handle(async (req, res) => {
+router.get("/quran/chapters", quranRateLimit, handle(async (_req, res) => { res.json(GetChaptersResponse.parse(await getChapters())); }));
+router.get("/quran/pages", quranRateLimit, handle(async (req, res) => {
   const input = GetSurahPagesQueryParams.parse(req.query);
   res.setHeader("Cache-Control", "public, max-age=21600");
   res.json(GetSurahPagesResponse.parse(await getSurahPages(input.surah)));
 }));
-router.get("/quran/reciters", handle(async (_req, res) => {
+router.get("/quran/reciters", quranRateLimit, handle(async (_req, res) => {
   res.setHeader("Cache-Control", "public, max-age=21600");
   res.json(GetRecitersResponse.parse(await getReciters()));
 }));
-router.get("/quran/passage", handle(async (req, res) => {
+router.get("/quran/passage", quranRateLimit, handle(async (req, res) => {
   const input = GetPassageQueryParams.parse(req.query);
   res.setHeader("Cache-Control", "no-store");
   res.json(GetPassageResponse.parse(await getPassage(input.surah, input.from, input.to, input.reciterId)));
@@ -231,7 +240,7 @@ router.patch("/circles/:id", protect, handle(async (req, res) => {
   });
   res.json(UpdateCircleResponse.parse(result));
 }));
-router.post("/reports", protect, handle(async (req, res) => {
+router.post("/reports", protect, reportRateLimit, handle(async (req, res) => {
   const input = CreateReportBody.parse(req.body);
   await transact(uid(req), async client => { await client.query("INSERT INTO hc_reports(id,user_id,reference,message) VALUES($1,$2,$3,$4)", [randomUUID(), uid(req), input.reference, input.message]); });
   res.status(201).json({ status: "Report received for manual review" });

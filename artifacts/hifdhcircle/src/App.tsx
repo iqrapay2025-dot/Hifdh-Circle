@@ -72,8 +72,8 @@ const clerkAppearance = {
     borderRadius: '0.9rem',
   },
   elements: {
-    rootBox: 'w-full flex justify-center',
-    cardBox: 'bg-[hsl(60_25%_98.5%)] rounded-3xl w-[440px] max-w-full overflow-hidden border border-[hsl(90_14%_86%)] shadow-xl',
+    rootBox: '!w-full !max-w-[440px] flex justify-center',
+    cardBox: 'bg-[hsl(60_25%_98.5%)] rounded-3xl !w-full !max-w-[440px] overflow-hidden border border-[hsl(90_14%_86%)] shadow-xl',
     card: '!shadow-none !border-0 !bg-transparent !rounded-none',
     footer: '!shadow-none !border-0 !bg-transparent !rounded-none',
     headerTitle: 'font-[Bricolage_Grotesque] text-[1.7rem] font-medium text-[hsl(158_38%_12%)]',
@@ -178,7 +178,7 @@ function SignUpPage() {
 
 function HomeRedirect() {
   const { isLoaded } = useAuth();
-  if (!isLoaded) return <BrandLoader fullScreen label="Loading HifdhCircle" />;
+  if (!isLoaded) return <Home />;
   return (
     <>
       <Show when="signed-in"><Redirect to="/dashboard" /></Show>
