@@ -52,6 +52,22 @@ export function getClerkProxyHost(req: {
   return firstHop || req.headers.host?.trim() || undefined;
 }
 
+export function getClerkProxyUrl(
+  req: { headers: IncomingHttpHeaders },
+  publicProxyPath = process.env.CLERK_PUBLIC_PROXY_PATH,
+): string {
+  const protocol = req.headers['x-forwarded-proto'] || 'https';
+  const host = getClerkProxyHost(req) || '';
+  return `${protocol}://${host}${publicProxyPath || CLERK_PROXY_PATH}`;
+}
+
+export function getClerkMiddlewareProxyUrl(
+  req: { headers: IncomingHttpHeaders },
+  publicProxyPath = process.env.CLERK_PUBLIC_PROXY_PATH,
+): string | undefined {
+  return publicProxyPath ? getClerkProxyUrl(req, publicProxyPath) : undefined;
+}
+
 export function clerkProxyMiddleware(): RequestHandler {
   // Only run proxy in production — Clerk proxying doesn't work for dev instances
   if (process.env.NODE_ENV !== 'production') {
@@ -73,11 +89,7 @@ export function clerkProxyMiddleware(): RequestHandler {
       path.replace(new RegExp(`^${CLERK_PROXY_PATH}`), ''),
     on: {
       proxyReq: (proxyReq, req) => {
-        const protocol = req.headers['x-forwarded-proto'] || 'https';
-        const host = getClerkProxyHost(req) || '';
-        const proxyUrl = `${protocol}://${host}${CLERK_PROXY_PATH}`;
-
-        proxyReq.setHeader('Clerk-Proxy-Url', proxyUrl);
+        proxyReq.setHeader('Clerk-Proxy-Url', getClerkProxyUrl(req));
         proxyReq.setHeader('Clerk-Secret-Key', secretKey);
 
         const xff = req.headers['x-forwarded-for'];

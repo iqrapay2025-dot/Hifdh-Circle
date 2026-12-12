@@ -5,7 +5,7 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 import { clerkMiddleware } from "@clerk/express";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
-import { CLERK_PROXY_PATH, clerkProxyMiddleware, getClerkProxyHost } from "./middlewares/clerkProxyMiddleware";
+import { CLERK_PROXY_PATH, clerkProxyMiddleware, getClerkMiddlewareProxyUrl, getClerkProxyHost } from "./middlewares/clerkProxyMiddleware";
 
 const app: Express = express();
 app.set("trust proxy", 1);
@@ -39,6 +39,7 @@ app.use(clerkMiddleware((req) => ({
     process.env.CLERK_PUBLISHABLE_KEY,
   ),
   secretKey: process.env.MY_CLERK_SECRET_KEY || process.env.CLERK_SECRET_KEY,
+  proxyUrl: getClerkMiddlewareProxyUrl(req),
 })));
 
 app.use("/api", router);
