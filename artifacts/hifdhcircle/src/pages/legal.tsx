@@ -31,7 +31,7 @@ export function Privacy() {
     <LegalShell title="Privacy">
       <p>HifdhCircle is an early, minimum viable version. This page describes plainly what it does with your information today.</p>
       <h2>Sign-in</h2>
-      <p>Accounts are handled by a managed sign-in provider (Clerk). It processes your email address and any social sign-in you choose, and sets session cookies so the app knows it is you. We do not see your password.</p>
+      <p>Accounts are handled by Clerk. It processes your email address and sign-in method, and sets session cookies so the app knows it is you. We do not see your password.</p>
       <h2>Learning records</h2>
       <p>Your profile (display name, timezone, study days, review intervals), plans, completed sessions, revision outcomes and any notes you add are stored on our server so they are available across your devices.</p>
       <h2>Circles</h2>

@@ -36,11 +36,11 @@ The contribution is the connected retention workflow and learner-controlled shar
 For an independently accessible submission, the final published app must allow the judge to:
 
 1. Open the submitted live link and select **Start free**.
-2. Create an account with one of the enabled sign-up methods and complete any verification shown.
+2. Sign in with the test accounts listed in the submission, or create an account with email and password. Complete any verification shown.
 3. Save a display name and timezone, then open **New plan**.
 4. Follow the demo’s Al-Mulk example or choose another range.
 
-If the organiser prefers ready-made demonstration accounts, prepare dedicated non-personal learner/reviewer accounts through normal sign-up on the **published site** and provide those instructions through the submission portal. Do not put shared passwords in the public app, repository or these notes.
+Prepare dedicated non-personal learner/reviewer accounts through normal sign-up on the **published site** before submitting. Provide their credentials only through the judge submission flow; do not put shared passwords in the public app, repository or these notes.
 
 Development test identities and Preview data are not evidence that production accounts have been prepared.
 

@@ -97,6 +97,12 @@ const clerkAppearance = {
     otpCodeFieldInput: 'border-[hsl(90_12%_80%)] text-[hsl(158_38%_12%)]',
     formFieldRow: 'gap-3',
     main: 'gap-5',
+    ...(import.meta.env.PROD
+      ? {
+          socialButtonsRoot: { display: 'none' },
+          dividerRow: { display: 'none' },
+        }
+      : {}),
   },
 };
 
