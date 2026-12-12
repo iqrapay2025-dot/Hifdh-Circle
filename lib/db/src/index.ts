@@ -10,6 +10,10 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
+// node-postgres parses PostgreSQL DATE values as JavaScript Date objects by
+// default. Keep calendar dates as their original YYYY-MM-DD strings instead.
+pg.types.setTypeParser(1082, (value: string) => value);
+
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 export const db = drizzle(pool, { schema });
 

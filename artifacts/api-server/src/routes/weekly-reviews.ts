@@ -19,8 +19,13 @@ import { canReadWeeklyReview, validateSharedPassageSelection, validateWeeklyRang
 import { handle, protect, uid } from "../lib/http";
 import { loadLearner, transact } from "../lib/learning-store";
 
-const router: IRouter = Router();
 const unavailable = () => Object.assign(new Error("This weekly review is unavailable or access has changed."), { status: 404 });
+
+type WeeklyReviewRouterAuth = {
+  protect: typeof protect;
+  uid: typeof uid;
+};
+
 function requestWeekDate(rawValue: unknown, parsedValue: Date) {
   if (typeof rawValue !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(rawValue)) {
     throw new Error("Choose valid start and end dates for the review week.");
@@ -157,143 +162,149 @@ function conflictForDuplicateWeek(error: unknown): never {
   throw error;
 }
 
-router.get("/weekly-reviews", protect, handle(async (req, res) => {
-  const userId = uid(req);
-  const reviews = await transact(userId, async (client) => {
-    const { rows } = await client.query(
-      `SELECT * FROM hc_assessor_reports
-       WHERE (owner_id=$1 AND status='published') OR reviewer_id=$1
-       ORDER BY created_at DESC
-       LIMIT 100`,
-      [userId],
-    );
-    const visible: WeeklyReview[] = [];
-    for (const row of rows as ReviewRow[]) {
-      try {
-        visible.push(await reviewView(client, row, userId));
-      } catch (error: any) {
-        if (error.status !== 404) throw error;
-      }
-    }
-    return visible;
-  });
-  res.json(GetWeeklyReviewsResponse.parse(reviews));
-}));
+export function createWeeklyReviewsRouter(auth: WeeklyReviewRouterAuth = { protect, uid }): IRouter {
+  const router: IRouter = Router();
 
-router.post("/weekly-reviews", protect, handle(async (req, res) => {
-  const input = CreateWeeklyReviewBody.parse(req.body);
-  const weekStart = requestWeekDate(req.body?.weekStart, input.weekStart);
-  const weekEnd = requestWeekDate(req.body?.weekEnd, input.weekEnd);
-  validateWeeklyRange(weekStart, weekEnd);
-  validateReportText(input.summary, input.passages);
-  const userId = uid(req);
-
-  try {
-    const created = await transact(userId, async (client) => {
-      const { rows: owners } = await client.query(
-        "SELECT DISTINCT owner_id FROM hc_feedback_shares WHERE reviewer_id=$1 AND NOT revoked",
+  router.get("/weekly-reviews", auth.protect, handle(async (req, res) => {
+    const userId = auth.uid(req);
+    const reviews = await transact(userId, async (client) => {
+      const { rows } = await client.query(
+        `SELECT * FROM hc_assessor_reports
+         WHERE (owner_id=$1 AND status='published') OR reviewer_id=$1
+         ORDER BY created_at DESC
+         LIMIT 100`,
         [userId],
       );
-      const ownerId = owners.find((row: any) => feedbackRelationshipKey(row.owner_id, userId) === input.relationshipKey)?.owner_id;
-      if (!ownerId) throw Object.assign(new Error("This learner relationship is no longer active."), { status: 404 });
-      const shares = await selectActiveShares(
-        client,
-        ownerId,
-        userId,
-        input.passages.map((passage) => passage.shareId),
-      );
-      if (!shares.length) throw unavailable();
-      await loadLearner(client, ownerId);
-      await loadLearner(client, userId);
-      const id = randomUUID();
-      const { rows } = await client.query(
-        `INSERT INTO hc_assessor_reports(id,owner_id,reviewer_id,week_start,week_end,status,summary)
-         VALUES($1,$2,$3,$4,$5,'draft',$6) RETURNING *`,
-        [id, ownerId, userId, weekStart, weekEnd, input.summary.trim()],
-      );
-      for (const passage of input.passages) {
-        await client.query(
-          "INSERT INTO hc_assessor_report_passages(report_id,share_id,feedback) VALUES($1,$2,$3)",
-          [id, passage.shareId, passage.feedback.trim()],
-        );
+      const visible: WeeklyReview[] = [];
+      for (const row of rows as ReviewRow[]) {
+        try {
+          visible.push(await reviewView(client, row, userId));
+        } catch (error: any) {
+          if (error.status !== 404) throw error;
+        }
       }
-      return reviewView(client, rows[0] as ReviewRow, userId);
+      return visible;
     });
-    res.status(201).json(CreateWeeklyReviewResponse.parse(created));
-  } catch (error) {
-    conflictForDuplicateWeek(error);
-  }
-}));
+    res.json(GetWeeklyReviewsResponse.parse(reviews));
+  }));
 
-router.get("/weekly-reviews/:id", protect, handle(async (req, res) => {
-  const { id } = GetWeeklyReviewParams.parse(req.params);
-  const userId = uid(req);
-  const review = await transact(userId, async (client) => {
-    const row = await getReport(client, id);
-    if (!row) throw unavailable();
-    return reviewView(client, row, userId);
-  });
-  res.json(GetWeeklyReviewResponse.parse(review));
-}));
+  router.post("/weekly-reviews", auth.protect, handle(async (req, res) => {
+    const input = CreateWeeklyReviewBody.parse(req.body);
+    const weekStart = requestWeekDate(req.body?.weekStart, input.weekStart);
+    const weekEnd = requestWeekDate(req.body?.weekEnd, input.weekEnd);
+    validateWeeklyRange(weekStart, weekEnd);
+    validateReportText(input.summary, input.passages);
+    const userId = auth.uid(req);
 
-router.patch("/weekly-reviews/:id", protect, handle(async (req, res) => {
-  const { id } = UpdateWeeklyReviewParams.parse(req.params);
-  const input = UpdateWeeklyReviewBody.parse(req.body);
-  const weekStart = requestWeekDate(req.body?.weekStart, input.weekStart);
-  const weekEnd = requestWeekDate(req.body?.weekEnd, input.weekEnd);
-  validateWeeklyRange(weekStart, weekEnd);
-  validateReportText(input.summary, input.passages);
-  const userId = uid(req);
+    try {
+      const created = await transact(userId, async (client) => {
+        const { rows: owners } = await client.query(
+          "SELECT DISTINCT owner_id FROM hc_feedback_shares WHERE reviewer_id=$1 AND NOT revoked",
+          [userId],
+        );
+        const ownerId = owners.find((row: any) => feedbackRelationshipKey(row.owner_id, userId) === input.relationshipKey)?.owner_id;
+        if (!ownerId) throw Object.assign(new Error("This learner relationship is no longer active."), { status: 404 });
+        const shares = await selectActiveShares(
+          client,
+          ownerId,
+          userId,
+          input.passages.map((passage) => passage.shareId),
+        );
+        if (!shares.length) throw unavailable();
+        await loadLearner(client, ownerId);
+        await loadLearner(client, userId);
+        const id = randomUUID();
+        const { rows } = await client.query(
+          `INSERT INTO hc_assessor_reports(id,owner_id,reviewer_id,week_start,week_end,status,summary)
+           VALUES($1,$2,$3,$4,$5,'draft',$6) RETURNING *`,
+          [id, ownerId, userId, weekStart, weekEnd, input.summary.trim()],
+        );
+        for (const passage of input.passages) {
+          await client.query(
+            "INSERT INTO hc_assessor_report_passages(report_id,share_id,feedback) VALUES($1,$2,$3)",
+            [id, passage.shareId, passage.feedback.trim()],
+          );
+        }
+        return reviewView(client, rows[0] as ReviewRow, userId);
+      });
+      res.status(201).json(CreateWeeklyReviewResponse.parse(created));
+    } catch (error) {
+      conflictForDuplicateWeek(error);
+    }
+  }));
 
-  try {
-    const updated = await transact(userId, async (client) => {
+  router.get("/weekly-reviews/:id", auth.protect, handle(async (req, res) => {
+    const { id } = GetWeeklyReviewParams.parse(req.params);
+    const userId = auth.uid(req);
+    const review = await transact(userId, async (client) => {
+      const row = await getReport(client, id);
+      if (!row) throw unavailable();
+      return reviewView(client, row, userId);
+    });
+    res.json(GetWeeklyReviewResponse.parse(review));
+  }));
+
+  router.patch("/weekly-reviews/:id", auth.protect, handle(async (req, res) => {
+    const { id } = UpdateWeeklyReviewParams.parse(req.params);
+    const input = UpdateWeeklyReviewBody.parse(req.body);
+    const weekStart = requestWeekDate(req.body?.weekStart, input.weekStart);
+    const weekEnd = requestWeekDate(req.body?.weekEnd, input.weekEnd);
+    validateWeeklyRange(weekStart, weekEnd);
+    validateReportText(input.summary, input.passages);
+    const userId = auth.uid(req);
+
+    try {
+      const updated = await transact(userId, async (client) => {
+        const row = await lockReport(client, id);
+        if (!row || row.reviewer_id !== userId || row.status !== "draft") throw unavailable();
+        await replacePassages(client, id, row.owner_id, userId, input.passages);
+        const { rows } = await client.query(
+          `UPDATE hc_assessor_reports SET week_start=$2,week_end=$3,summary=$4,updated_at=now()
+           WHERE id=$1 AND reviewer_id=$5 AND status='draft' RETURNING *`,
+          [id, weekStart, weekEnd, input.summary.trim(), userId],
+        );
+        if (!rows[0]) throw unavailable();
+        return reviewView(client, rows[0] as ReviewRow, userId);
+      });
+      res.json(UpdateWeeklyReviewResponse.parse(updated));
+    } catch (error) {
+      conflictForDuplicateWeek(error);
+    }
+  }));
+
+  router.post("/weekly-reviews/:id/publish", auth.protect, handle(async (req, res) => {
+    const { id } = PublishWeeklyReviewParams.parse(req.params);
+    const userId = auth.uid(req);
+    const published = await transact(userId, async (client) => {
       const row = await lockReport(client, id);
       if (!row || row.reviewer_id !== userId || row.status !== "draft") throw unavailable();
-      await replacePassages(client, id, row.owner_id, userId, input.passages);
+      const passages = await reportPassages(client, id);
+      await selectActiveShares(
+        client,
+        row.owner_id,
+        userId,
+        passages.map((passage) => passage.share_id),
+      );
       const { rows } = await client.query(
-        `UPDATE hc_assessor_reports SET week_start=$2,week_end=$3,summary=$4,updated_at=now()
-         WHERE id=$1 AND reviewer_id=$5 AND status='draft' RETURNING *`,
-        [id, weekStart, weekEnd, input.summary.trim(), userId],
+        `UPDATE hc_assessor_reports SET status='published',published_at=now(),updated_at=now()
+         WHERE id=$1 AND reviewer_id=$2 AND status='draft' RETURNING *`,
+        [id, userId],
       );
       if (!rows[0]) throw unavailable();
+      await createUserNotification(client, {
+        recipientId: row.owner_id,
+        actorId: userId,
+        kind: "weekly_review_published",
+        targetType: "weekly_review",
+        targetId: id,
+        eventKey: `weekly-review-published:${id}`,
+      });
       return reviewView(client, rows[0] as ReviewRow, userId);
     });
-    res.json(UpdateWeeklyReviewResponse.parse(updated));
-  } catch (error) {
-    conflictForDuplicateWeek(error);
-  }
-}));
+    res.json(PublishWeeklyReviewResponse.parse(published));
+  }));
 
-router.post("/weekly-reviews/:id/publish", protect, handle(async (req, res) => {
-  const { id } = PublishWeeklyReviewParams.parse(req.params);
-  const userId = uid(req);
-  const published = await transact(userId, async (client) => {
-    const row = await lockReport(client, id);
-    if (!row || row.reviewer_id !== userId || row.status !== "draft") throw unavailable();
-    const passages = await reportPassages(client, id);
-    await selectActiveShares(
-      client,
-      row.owner_id,
-      userId,
-      passages.map((passage) => passage.share_id),
-    );
-    const { rows } = await client.query(
-      `UPDATE hc_assessor_reports SET status='published',published_at=now(),updated_at=now()
-       WHERE id=$1 AND reviewer_id=$2 AND status='draft' RETURNING *`,
-      [id, userId],
-    );
-    if (!rows[0]) throw unavailable();
-    await createUserNotification(client, {
-      recipientId: row.owner_id,
-      actorId: userId,
-      kind: "weekly_review_published",
-      targetType: "weekly_review",
-      targetId: id,
-      eventKey: `weekly-review-published:${id}`,
-    });
-    return reviewView(client, rows[0] as ReviewRow, userId);
-  });
-  res.json(PublishWeeklyReviewResponse.parse(published));
-}));
+  return router;
+}
 
-export default router;
+export default createWeeklyReviewsRouter();
